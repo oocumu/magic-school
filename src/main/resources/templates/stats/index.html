@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('별자리 통계')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('stats')}"></nav>
+
+<main class="container">
+    <div class="toolbar"><h1>🔮 별자리 통계</h1><span class="spacer"></span>
+        <button sec:authorize="hasRole('ADMIN')" class="btn lav" id="aggregate-btn" type="button">🕯️ 지금 다시 가공하기 (관리자)</button>
+    </div>
+
+    <div class="pixel-box stained" style="margin-bottom:22px">
+        <h3 class="box-title">🧪 통계는 이렇게 만들어져요</h3>
+        <div class="pipeline">
+            <div class="step"><b>① 수집</b>입장·퇴장·타이머·응원·물약 공방·비밀<br><small>event_log · room_visit · focus_session · alchemy_log · secret_discovery</small></div>
+            <span class="arrow">▶</span>
+            <div class="step"><b>② 가공</b>구간 자르기 · 스윕 라인<br><small>StatsAggregator (10분마다 / 단독 실행)</small></div>
+            <span class="arrow">▶</span>
+            <div class="step"><b>③ 저장</b>하루 요약 · 시간대 혼잡도 · 칭호 · 물약 경제<br><small>daily_stat · room_hourly_stat · member_badge · daily_alchemy_stat</small></div>
+            <span class="arrow">▶</span>
+            <div class="step"><b>④ 보여주기</b>랭킹 · 기숙사 컵 · 물약 경제 · 히트맵<br><small>이 화면 · 마이페이지</small></div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="pixel-box lavender">
+            <h3 class="box-title">🏆 이번 주 집중 랭킹 <span class="tag">최근 7일</span></h3>
+            <ol class="rank-list" th:unless="${#lists.isEmpty(ranking)}">
+                <li th:each="e : ${ranking}">
+                    <span class="rank" th:text="${e.rank}">1</span>
+                    <span th:style="'width:14px;height:14px;border:2px solid #2b1d4a;background:' + ${e.member.houseColor}"></span>
+                    <b th:text="${e.member.nickname}">닉네임</b>
+                    <span class="time" th:text="${@fmt.duration(e.focusSeconds)}">3시간</span>
+                </li>
+            </ol>
+            <p class="empty" th:if="${#lists.isEmpty(ranking)}">아직 기록이 없어요.</p>
+        </div>
+
+        <div class="pixel-box">
+            <h3 class="box-title">🏰 기숙사 컵 <span class="tag">최근 7일 집중 시간 합</span></h3>
+            <div class="house-cup">
+                <div class="cup-row" th:each="entry : ${houseCup}">
+                    <b th:text="${entry.key.label}">기숙사</b>
+                    <div class="cup-track"><div class="cup-fill" th:style="'width:' + ${@fmt.percent(entry.value, houseCupMax)} + '%;background:' + ${entry.key.color}"></div></div>
+                    <span class="v" th:text="${@fmt.duration(entry.value)}">0분</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title" id="economy"><th:block th:text="#{stats.economy}">⚗️ 물약 경제</th:block> <small style="font-size:12px;color:var(--lavender)" th:text="#{stats.economy.note}">최근 7일 · daily_alchemy_stat 에서 읽어요</small></h2>
+    <div class="stats-grid economy">
+        <div class="pixel-box">
+            <h3 class="box-title"><th:block th:text="#{stats.economy.totals}">🪙 공방 살림</th:block> <span class="tag" th:text="#{stats.economy.totals.tag}">최근 7일 합계</span></h3>
+            <div class="mini-stats eco-stats">
+                <div class="mini-stat"><div class="num" th:text="#{unit.items(${economy.gathered})}">0개</div><div class="lbl" th:text="#{stats.economy.gathered}">🌿 채집한 재료</div></div>
+                <div class="mini-stat"><div class="num" th:text="#{unit.bottles(${economy.brewed})}">0병</div><div class="lbl" th:text="#{stats.economy.brewed}">🧪 만든 물약</div></div>
+                <div class="mini-stat"><div class="num" th:text="${economy.coinsEarned} + 'G'">0G</div><div class="lbl" th:text="#{stats.economy.earned}">💰 판매로 번 골드</div></div>
+                <div class="mini-stat"><div class="num" th:text="${economy.coinsSpent} + 'G'">0G</div><div class="lbl" th:text="#{stats.economy.spent}">🛒 상점에 쓴 골드</div></div>
+                <div class="mini-stat"><div class="num" th:text="#{unit.times(${economy.perfectBrews})}">0번</div><div class="lbl" th:text="#{stats.economy.perfect}">✨ 완벽한 조합</div></div>
+                <div class="mini-stat"><div class="num" th:text="#{unit.items(${economy.secretsFound})}">0개</div><div class="lbl" th:text="#{stats.economy.secrets}">🗝️ 찾은 성의 비밀</div></div>
+            </div>
+            <p class="eco-top"><th:block th:text="#{stats.economy.top}">가장 많이 캔 재료</th:block>
+                <b th:text="${economy.topIngredient != null ? economy.topIngredient : #messages.msg('stats.economy.none')}">🍄 독버섯</b></p>
+        </div>
+        <div class="pixel-box lavender">
+            <h3 class="box-title"><th:block th:text="#{stats.economy.brewers}">⚗️ 이번 주 조합왕</th:block> <span class="tag" th:text="#{stats.economy.brewers.tag}">만든 물약 수</span></h3>
+            <ol class="rank-list" th:unless="${#lists.isEmpty(economy.topBrewers)}">
+                <li th:each="b : ${economy.topBrewers}">
+                    <span class="rank" th:text="${b.rank}">1</span>
+                    <span th:style="'width:14px;height:14px;border:2px solid #2b1d4a;background:' + ${b.member.houseColor}"></span>
+                    <b th:text="${b.member.nickname}">닉네임</b>
+                    <span class="time" th:text="#{stats.economy.brewer.line(${b.brewed}, ${b.coinsEarned})}">3병</span>
+                </li>
+            </ol>
+            <p class="empty" th:if="${#lists.isEmpty(economy.topBrewers)}" th:text="#{stats.economy.brewers.empty}">아직 물약을 만든 사람이 없어요.</p>
+        </div>
+    </div>
+
+    <h2 class="section-title">자습실별 붐비는 시간 <small style="font-size:12px;color:var(--lavender)">최근 14일 평균 방문자 · 진할수록 북적</small></h2>
+    <div class="pixel-box">
+        <div class="heat-room" th:each="entry : ${heatmaps}">
+            <h4 th:text="${entry.key.title}">방</h4>
+            <div class="heat"><div th:each="lv, st : ${entry.value}" th:class="'l' + ${lv}" th:title="${st.index} + '시'"></div></div>
+        </div>
+        <div class="heat-axis"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+<script>
+    const btn = document.getElementById('aggregate-btn');
+    if (btn) btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+            const r = await api('POST', '/api/stats/aggregations');
+            toast(`가공 완료! daily_stat ${r.dailyStats}행, room_hourly_stat ${r.hourlyStats}행, daily_alchemy_stat ${r.alchemyStats}행, 새 칭호 ${r.newBadges}개 (${r.elapsedMillis}ms)`);
+            setTimeout(() => location.reload(), 1500);
+        } catch (e) { toast(e.message, true); btn.disabled = false; }
+    });
+</script>
+</body>
+</html>

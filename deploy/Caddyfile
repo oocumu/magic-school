@@ -1,0 +1,9 @@
+# /etc/caddy/Caddyfile
+# your-name 을 DuckDNS 에서 만든 이름으로 바꾸세요. Caddy 가 HTTPS 인증서를 자동으로 받습니다.
+your-name.duckdns.org {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy localhost:8080
+}

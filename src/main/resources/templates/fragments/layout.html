@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  모든 화면이 함께 쓰는 조각(fragment)들.
+  다른 템플릿에서 th:replace="~{fragments/layout :: head('제목')}" 처럼 가져다 쓴다.
+-->
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- CSRF 토큰: 자바스크립트 fetch 요청에 같이 실어 보낸다 -->
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <title th:text="${title} + ' · ' + ${@siteInfo.name}">노크턴</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/house.css}">
+    <link rel="stylesheet" th:href="@{/css/house-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/typography.css}">
+    <!-- 로그인한 사람의 기숙사 색으로 강조색을 바꾼다 (house-theme.css) -->
+    <script th:if="${navHouse != null}" th:inline="javascript">document.documentElement.dataset.house = /*[[${navHouse}]]*/ 'STAR';</script>
+</head>
+
+<body>
+
+<!-- 배경: 밤하늘, 별, 성 실루엣 -->
+<th:block th:fragment="background">
+    <div class="sky"></div><div class="stars"></div><div class="stars2"></div><div class="castle"></div>
+</th:block>
+
+<!-- 왼쪽 사이드바 메뉴 + 위쪽 인사 줄. 로그인 여부에 따라 다른 메뉴가 보인다.
+     (th:block 이라서 <aside> 와 <header> 두 덩어리가 그대로 들어간다) -->
+<th:block th:fragment="nav(active)">
+<aside class="sidenav">
+    <a class="logo" th:href="@{/}">
+        <img th:src="@{/images/logo.svg}" alt="">
+        <span><span th:text="${@siteInfo.name}">노크턴</span><small th:text="${@siteInfo.englishName}">NOCTURNE</small></span>
+    </a>
+    <nav class="side-links">
+        <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'"><i>🕯️</i><span th:text="#{nav.guide}">학교 안내</span></a>
+        <a th:href="@{/castle}" th:classappend="${active == 'castle'} ? 'active'"><i>🏰</i><span th:text="#{nav.castle}">등교하기</span></a>
+        <a th:href="@{/rooms}" th:classappend="${active == 'rooms'} ? 'active'"><i>📜</i><span th:text="#{nav.rooms}">방 목록</span></a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/rooms/lounge}" th:classappend="${active == 'lounge'} ? 'active'"><i>🛋️</i><span th:text="#{nav.lounge}">내 휴게실</span></a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/timetables}" th:classappend="${active == 'timetables'} ? 'active'"><i>🗓️</i><span th:text="#{nav.timetables}">하루 표</span></a>
+        <a th:href="@{/stats}" th:classappend="${active == 'stats'} ? 'active'"><i>📊</i><span th:text="#{nav.stats}">통계</span></a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/me}" th:classappend="${active == 'me'} ? 'active'"><i>🧙</i><span th:text="#{nav.me}">마이페이지</span></a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/me/avatar}" th:classappend="${active == 'avatar'} ? 'active'"><i>🎩</i><span th:text="#{nav.avatar}">꾸미기</span></a>
+        <th:block sec:authorize="isAnonymous()">
+            <a th:href="@{/login}" th:classappend="${active == 'login'} ? 'active'"><i>🗝️</i><span th:text="#{nav.login}">로그인</span></a>
+            <a th:href="@{/signup}" th:classappend="${active == 'signup'} ? 'active'"><i>✉️</i><span th:text="#{nav.signup}">입학 신청</span></a>
+        </th:block>
+    </nav>
+    <div class="side-tip" id="side-tip">
+        <b th:text="#{nav.tip.title}">🕯️ 오늘의 팁</b>
+        <p th:attr="data-tips=#{nav.tips}" data-tips="25분 집중하고 5분 쉬면 촛불이 오래 타요.|자리비움을 켜면 그 시간은 하루 표에 남지 않아요.|친구 캐릭터를 누르면 응원을 보낼 수 있어요.|의자를 누르면 그 자리에 앉아요.|하루 표를 저장해서 친구들과 나눠 보세요.|성 어딘가에 숨은 방이 있다는 소문이 있어요…">25분 집중하고 5분 쉬면 촛불이 오래 타요.</p>
+    </div>
+    <div class="side-foot">
+        <a class="lang" th:href="${#locale.language == 'en'} ? '?lang=ko' : '?lang=en'" th:text="#{nav.lang}">English</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" id="logout-form">
+            <button class="side-logout" type="submit" th:text="#{nav.logout}">로그아웃</button>
+        </form>
+    </div>
+</aside>
+<!-- 하교하기(로그아웃) 확인 창: 버튼을 누르면 바로 로그아웃하지 않고 한 번 물어본다 -->
+<div class="logout-modal" id="logout-modal" hidden sec:authorize="isAuthenticated()">
+    <div class="lm-window" role="dialog" aria-modal="true" aria-labelledby="lm-title">
+        <div class="lm-bar"><b id="lm-title" th:text="#{logout.title}">🌙 하교하기</b><button type="button" class="lm-x" data-lm-close th:aria-label="#{common.close}" aria-label="닫기">✕</button></div>
+        <div class="lm-body">
+            <p class="lm-icon">🕯️</p>
+            <p><b th:text="#{logout.lead}">로그인된 계정에서 로그아웃해요.</b></p>
+            <p class="lm-sub" th:text="#{logout.sub}">오늘도 수고했어요! 정말 하교할까요?</p>
+            <div class="lm-actions">
+                <button type="button" class="btn ghost" data-lm-close th:text="#{logout.no}">아니요</button>
+                <button type="button" class="btn" id="lm-yes" th:text="#{logout.yes}">예, 하교할게요</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script sec:authorize="isAuthenticated()">
+(() => {
+  const form = document.getElementById('logout-form'), modal = document.getElementById('logout-modal');
+  if (!form || !modal) return;
+  const open = () => { modal.hidden = false; setTimeout(() => document.getElementById('lm-yes').focus(), 0); };
+  const close = () => { modal.hidden = true; };
+  form.addEventListener('submit', (e) => { if (!form.dataset.ok) { e.preventDefault(); open(); } });
+  document.getElementById('lm-yes').addEventListener('click', () => { form.dataset.ok = '1'; form.submit(); });
+  modal.querySelectorAll('[data-lm-close]').forEach(b => b.addEventListener('click', close));
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
+})();
+</script>
+
+<header class="topstrip">
+    <div class="ts-hello">
+        <th:block sec:authorize="isAuthenticated()">
+            <h2><span class="ts-greet" id="ts-greet">좋은 밤이에요</span>, <b sec:authentication="principal.nickname">닉네임</b> <th:block th:text="#{top.hello.suffix}">님</th:block></h2>
+            <p class="ts-sub" th:switch="${active}">
+                <span th:case="'castle'" th:text="#{top.sub.castle}">복도를 걸어 다니며 들어갈 방을 골라 보세요</span>
+                <span th:case="'rooms'" th:text="#{top.sub.rooms}">지금 열려 있는 방들이에요</span>
+                <span th:case="'timetables'" th:text="#{top.sub.timetables}">친구들의 하루를 구경해요</span>
+                <span th:case="'stats'" th:text="#{top.sub.stats}">모두의 기록이 별자리가 되었어요</span>
+                <span th:case="'me'" th:text="#{top.sub.me}">오늘의 마법 노트</span>
+                <span th:case="'avatar'" th:text="#{top.sub.avatar}">거울 앞에서 모습을 바꿔요</span>
+                <span th:case="*" th:text="#{top.sub.default}">오늘도 촛불 아래에서 함께해요</span>
+            </p>
+        </th:block>
+        <th:block sec:authorize="isAnonymous()">
+            <h2><span th:text="${@siteInfo.name}">노크턴</span><th:block th:text="#{top.welcome}">에 오신 걸 환영해요</th:block></h2>
+            <p class="ts-sub" th:text="#{top.welcome.sub}">밤의 마법 학교에서 같이 공부해요</p>
+        </th:block>
+    </div>
+    <div class="ts-right">
+        <div class="ts-clock" th:title="#{top.clock}" title="지금 시각">
+            <span class="ts-date" id="ts-date">12월 1일 (월)</span>
+            <b class="ts-time" id="ts-time">00:00</b>
+        </div>
+        <a sec:authorize="isAuthenticated()" class="ts-avatar" th:href="@{/me}" th:title="#{top.mypage}" title="마이페이지">
+            <span>🧙</span>
+            <img th:if="${navHasAvatar}" th:src="@{/api/members/{id}/avatar(id=${#authentication.principal.id})}" alt="" onerror="this.remove()">
+        </a>
+        <th:block sec:authorize="isAnonymous()">
+            <a class="btn small ghost" th:href="@{/login}" th:text="#{nav.login}">로그인</a>
+            <a class="btn small" th:href="@{/signup}" th:text="#{nav.signup}">입학 신청</a>
+        </th:block>
+    </div>
+</header>
+</th:block>
+
+<!-- 리다이렉트 후 한 번 보여 줄 알림 (flash attribute) -->
+<th:block th:fragment="flash">
+    <div id="toast-zone"></div>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        window.__flash = { ok: /*[[${toast}]]*/ null, err: /*[[${toastError}]]*/ null };
+        /*]]>*/
+    </script>
+</th:block>
+
+<!-- 대연회장(공용 방) 고정 카드 -->
+<a class="pixel-box hall-card" th:fragment="hallCard(hall)" th:if="${hall != null}" th:href="@{/rooms/{id}(id=${hall.id})}">
+    <div class="art"></div>
+    <div class="info">
+        <h3><span th:text="${hall.title}">🏰 대연회장</span></h3>
+        <p th:text="${hall.description ?: '노크턴의 모든 마법사가 함께 앉는 공용 연회장이에요.'}">설명</p>
+        <span class="live" th:text="'지금 ' + ${hall.currentMembers} + '명이 촛불 아래에 있어요'">지금 0명</span>
+    </div>
+    <span class="go btn">입장하기 →</span>
+</a>
+
+<!-- 기숙사 휴게실 4칸: 내 기숙사는 크게, 나머지는 잠금 -->
+<section class="lounge-section" th:fragment="loungeGrid(lounges, myHouse)" th:unless="${#lists.isEmpty(lounges)}">
+    <h2 class="lounge-title">🛋️ 기숙사 휴게실 <small>같은 기숙사 마법사끼리만 모이는 방</small></h2>
+    <div class="lounge-grid">
+        <!-- 내 기숙사 휴게실을 맨 앞에 -->
+        <a class="pixel-box lounge-card mine" th:each="l : ${lounges}" th:if="${myHouse != null and l.house == myHouse}"
+           th:href="@{/rooms/{id}(id=${l.id})}" th:classappend="${l.house}">
+            <div class="lounge-art"><th:block th:replace="~{fragments/layout :: themeIcon(${l.theme})}"></th:block></div>
+            <div class="lounge-info">
+                <span class="mine-tag">내 기숙사</span>
+                <h3 th:text="${l.title}">휴게실</h3>
+                <p th:text="${l.description}">설명</p>
+                <span class="live" th:text="'지금 ' + ${l.currentMembers} + '명이 모여 있어요'">지금 0명</span>
+            </div>
+            <span class="go btn">들어가기 →</span>
+        </a>
+        <!-- 나머지는 잠긴 문 (비회원은 4개 모두) -->
+        <div class="pixel-box lounge-card locked" th:each="l : ${lounges}" th:unless="${myHouse != null and l.house == myHouse}"
+             th:classappend="${l.house}"
+             th:title="${myHouse == null} ? '로그인하면 내 기숙사 휴게실에 들어갈 수 있어요' : '다른 기숙사의 휴게실이에요'">
+            <div class="lounge-art"><th:block th:replace="~{fragments/layout :: themeIcon(${l.theme})}"></th:block></div>
+            <div class="lounge-info">
+                <h3><span th:text="${l.title}">휴게실</span> <span class="lock">🔒</span></h3>
+                <p th:text="${myHouse == null} ? '로그인하면 내 기숙사 휴게실 문이 열려요' : (${l.houseLabel} + ' 마법사만 들어갈 수 있어요')">잠김</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 방 테마 아이콘 -->
+<th:block th:fragment="themeIcon(theme)" th:switch="${theme}"><th:block th:case="'LIBRARY'">📚</th:block><th:block th:case="'GREENHOUSE'">🌿</th:block><th:block th:case="'OBSERVATORY'">🔭</th:block><th:block th:case="'GREAT_HALL'">🏰</th:block><th:block th:case="'GRAND_LIBRARY'">📚</th:block><th:block th:case="'STAR_COMMON'">⭐</th:block><th:block th:case="'MOON_COMMON'">🌙</th:block><th:block th:case="'DAWN_COMMON'">🌅</th:block><th:block th:case="'FOREST_COMMON'">🍃</th:block><th:block th:case="*">🧪</th:block></th:block>
+
+<!-- 하는 일 종류 목록을 자바스크립트로 (하루 표 색) -->
+<script th:fragment="ttCategories" th:inline="javascript">
+    /*<![CDATA[*/
+    window.TT_CATEGORIES = [
+        /*[# th:each="c : ${T(com.academy.domain.TaskCategory).values()}"]*/
+        { name: /*[[${c.name()}]]*/ 'STUDY', code: /*[[${'' + c.code}]]*/ 'S', label: /*[[${c.label}]]*/ '공부',
+          emoji: /*[[${c.emoji}]]*/ '📖', color: /*[[${c.color}]]*/ '#000' },
+        /*[/]*/
+    ];
+    /*]]>*/
+</script>
+
+<!-- 하루 표 범례 -->
+<div class="legend" th:fragment="ttLegend">
+    <span th:each="c : ${T(com.academy.domain.TaskCategory).values()}"><i th:style="'background:' + ${c.color}"></i><span th:text="${c.emoji} + ' ' + ${c.label}">공부</span></span>
+    <span><i class="present"></i>방에서 쉬는 중</span>
+    <span><i style="background:#efe3c8"></i>기록 없음·자리비움</span>
+</div>
+
+<footer class="foot" th:fragment="footer">
+    ✦ <span th:text="${@siteInfo.name}">노크턴</span> · 웹프로그래밍 기말 프로젝트 · Spring Boot + SQLite + Three.js ✦
+</footer>
+
+</body>
+</html>

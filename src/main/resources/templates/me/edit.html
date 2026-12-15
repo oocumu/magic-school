@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('프로필 고치기')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('me')}"></nav>
+
+<main class="container">
+    <div class="form-wrap">
+        <div class="pixel-box stained" style="margin-bottom:22px">
+            <div class="form-head"><div class="emoji">🖼️</div><h1>초상화 걸기</h1><p>프로필 사진을 올려요 (이미지, 10MB까지)</p></div>
+            <div class="avatar" th:style="'background:' + ${member.house.color}">
+                <img th:if="${member.avatarFileName != null}" th:src="@{/api/members/{id}/avatar(id=${member.id})}" alt="">
+                <span th:unless="${member.avatarFileName != null}">🧙</span>
+            </div>
+            <!-- 파일 업로드: enctype 이 multipart/form-data 여야 한다 -->
+            <form th:action="@{/me/avatar}" method="post" enctype="multipart/form-data" class="file-form" style="justify-content:center">
+                <input type="file" name="image" accept="image/*" required>
+                <button class="btn small lav" type="submit">올리기</button>
+            </form>
+        </div>
+
+        <div class="pixel-box">
+            <div class="form-head"><div class="emoji">✏️</div><h1>프로필 고치기</h1></div>
+            <form th:action="@{/me}" th:method="put" th:object="${form}" novalidate>
+                <div class="field" th:classappend="${#fields.hasErrors('nickname')} ? 'error'">
+                    <label for="nickname">마법사 이름</label>
+                    <input class="input" th:field="*{nickname}">
+                    <div class="field-error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('house')} ? 'error'">
+                    <label>기숙사</label>
+                    <div class="choice-grid">
+                        <label class="choice" th:each="h : ${houses}">
+                            <input type="radio" th:field="*{house}" th:value="${h}">
+                            <span><i class="swatch" th:style="'background:' + ${h.color}"></i><small th:text="${h.label}">기숙사</small></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('bio')} ? 'error'">
+                    <label for="bio">한 줄 소개</label>
+                    <input class="input" th:field="*{bio}" maxlength="100">
+                    <div class="field-error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></div>
+                </div>
+                <div class="form-actions">
+                    <a class="btn ghost" th:href="@{/me}">취소</a>
+                    <button class="btn big" type="submit">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

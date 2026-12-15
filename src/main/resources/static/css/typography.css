@@ -1,0 +1,20 @@
+/* ════════════════════════════════════════════════════════════
+   줄바꿈 규칙 (모든 화면 공통, style.css 다음에 읽힌다)
+   - 한글은 단어(띄어쓰기) 단위로만 줄을 바꾼다: "등교 / 하기"처럼 단어가 쪼개지지 않게.
+   - 버튼·탭·칩·키 안내 같은 '짧은 이름'은 절대 두 줄이 되지 않는다.
+   ════════════════════════════════════════════════════════════ */
+html, body, input, textarea, select, button { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
+/* 사람이 쓴 긴 글(채팅·할 일·파일 이름)은 아주 긴 영어/링크만 예외로 끊는다 */
+.task .content, .msg-body, .chat-log li, .speech-bubble, .file-list a, .tt-memo, .desc { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ── 짧은 이름은 한 줄로 ── */
+button, .btn, a.btn, [role=button], kbd, th, .cat, .theme-chip, .lang, .side-logout,
+[data-tab], .gtabs button, .side-links a, .side-links a span, .box-title .more, .section-title a,
+.lm-bar b, .lm-actions .btn, .badge-pill, .pill, .chip, .tag, .seg, .key {
+  white-space: nowrap;
+}
+.btn, button.btn, a.btn { flex-shrink: 0; }
+.btn > *, button > * { white-space: nowrap; }
+/* 버튼 여러 개가 한 줄에 다 안 들어가면 버튼째로 다음 줄로 (글자가 쪼개지지 않게) */
+.actions, .form-actions, .lm-actions, .toolbar, .card-actions, .hero .actions { flex-wrap: wrap; }
+.nobr { white-space: nowrap; }

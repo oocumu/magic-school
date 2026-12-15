@@ -1,0 +1,26 @@
+# Fly.io 용 (선택). app 이름을 바꾸고:  fly launch --no-deploy → fly volumes create nocturne_data --size 1 → fly deploy
+app = "nocturne-academy"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SPRING_PROFILES_ACTIVE = "prod"
+  TZ = "Asia/Seoul"
+
+[mounts]
+  source = "nocturne_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

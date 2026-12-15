@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('내 마법 노트')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('me')}"></nav>
+
+<main class="container">
+    <!-- 대시보드: 12칸 그리드 위에 둥근 카드들 -->
+    <div class="dash">
+        <!-- 프로필 -->
+        <section class="pixel-box span-4">
+            <div class="profile-card">
+                <div class="avatar" th:style="'background:' + ${member.house.color}">
+                    <img th:if="${member.avatarFileName != null}" th:src="@{/api/members/{id}/avatar(id=${member.id})}" alt="프로필 사진">
+                    <span th:unless="${member.avatarFileName != null}">🧙</span>
+                </div>
+                <div style="min-width:0">
+                    <h2 th:text="${member.nickname}">닉네임</h2>
+                    <span class="house-name theme-chip" th:style="'background:' + ${member.house.color}" th:text="${member.house.crest} + ' ' + ${member.house.label}">기숙사</span>
+                    <p class="bio" th:text="${member.bio ?: '한 줄 소개를 적어 보세요.'}">소개</p>
+                    <div class="acts">
+                        <a class="btn small lav" th:href="@{/me/edit}">✏️ 프로필</a>
+                        <a class="btn small" th:href="@{/me/avatar}">🎩 꾸미기</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 오늘의 집중 -->
+        <section class="pixel-box span-4">
+            <h3 class="box-title"><span class="ic">⏳</span>오늘의 집중</h3>
+            <div class="mini-stats">
+                <div class="mini-stat"><div class="num" th:text="${@fmt.duration(summary.todaySeconds)}">0분</div><div class="lbl">오늘</div></div>
+                <div class="mini-stat"><div class="num" th:text="${@fmt.duration(summary.weekSeconds)}">0분</div><div class="lbl">최근 7일</div></div>
+                <div class="mini-stat"><div class="num" th:text="${summary.streakDays} + '일'">0일</div><div class="lbl">🔥 연속 집중</div></div>
+                <div class="mini-stat"><div class="num" th:text="${summary.cheersReceived} + '개'">0개</div><div class="lbl">받은 응원</div></div>
+            </div>
+        </section>
+
+        <!-- 목표 (진행 막대) -->
+        <section class="pixel-box span-4">
+            <h3 class="box-title"><span class="ic">🎯</span>이번 주 목표</h3>
+            <div class="goal-row"><span>오늘 2시간 집중</span><small th:text="${summary.todaySeconds / 60} + ' / 120분'">0/120</small>
+                <div class="pbar"><i th:style="'width:' + ${@fmt.percent(summary.todaySeconds, 7200)} + '%'"></i></div></div>
+            <div class="goal-row"><span>일주일 10시간</span><small th:text="${summary.weekSeconds / 3600} + ' / 10시간'">0/10</small>
+                <div class="pbar"><i th:style="'width:' + ${@fmt.percent(summary.weekSeconds, 36000)} + '%'"></i></div></div>
+            <div class="goal-row"><span>7일 연속 집중</span><small th:text="${summary.streakDays} + ' / 7일'">0/7</small>
+                <div class="pbar"><i th:style="'width:' + ${@fmt.percent(summary.streakDays, 7)} + '%'"></i></div></div>
+            <div class="goal-row"><span>칭호 모으기</span><small th:text="${#sets.size(earned)} + ' / ' + ${badges.length}">0/8</small>
+                <div class="pbar"><i th:style="'width:' + ${@fmt.percent(#sets.size(earned), badges.length)} + '%'"></i></div></div>
+        </section>
+
+        <!-- 10분 하루 표 -->
+        <section class="pixel-box span-8">
+            <h3 class="box-title"><span class="ic">🗓️</span>10분 단위 하루 표 <span class="tag">자리비움 시간은 표시되지 않아요</span><a class="more" th:href="@{/timetables}">게시판 →</a></h3>
+            <div class="tt-head">
+                <input class="input small" type="date" id="tt-date" th:value="${timetable.date}">
+                <span class="spacer"></span>
+                <button class="btn small ghost" type="button" id="tt-png" th:data-name="${member.nickname}">🖼️ 그림으로 저장</button>
+            </div>
+            <div id="tt-grid"></div>
+            <div class="tt-sum" id="tt-sum"></div>
+            <div th:replace="~{fragments/layout :: ttLegend}"></div>
+            <div class="share-row">
+                <input class="input" id="tt-comment" maxlength="80" placeholder="친구들에게 한마디 (예: 오늘은 코딩의 날!)">
+                <button class="btn" type="button" id="tt-share">📜 저장·공유</button>
+            </div>
+        </section>
+
+        <div class="span-4" style="display:flex;flex-direction:column;gap:20px">
+            <!-- 내 휴게실 -->
+            <a class="pixel-box lounge-mini" th:href="@{/rooms/lounge}">
+                <span class="ic" th:style="'background:' + ${member.house.color}" th:text="${member.house.crest}">⭐</span>
+                <span style="min-width:0"><b th:text="${member.house.loungeName}">휴게실</b>
+                    <small th:text="${member.house.lounge}">설명</small></span>
+            </a>
+
+            <!-- 물약 공방 -->
+            <a class="pixel-box alchemy-mini" th:href="@{/castle}" th:if="${alchemy != null}" title="성 안의 물약 교실과 상점">
+                <h3 class="box-title"><span class="ic">🧪</span>물약 공방</h3>
+                <span class="am-row"><span>🪙 골드</span><b th:text="${alchemy.coins}">20</b></span>
+                <span class="am-row"><span>⚗️ 만든 물약</span><b th:text="${alchemy.brewed} + '병'">0병</b></span>
+                <span class="am-row"><span>🎒 가방 속 물건</span><b th:text="${alchemyItemCount} + '개'">0개</b></span>
+            </a>
+
+            <!-- 내 자습실 -->
+            <section class="pixel-box">
+                <h3 class="box-title"><span class="ic">🕯️</span>내 자습실<a class="more" th:href="@{/rooms}">모두 보기 →</a></h3>
+                <ul class="room-rows">
+                    <li th:each="r : ${myRooms}"><a th:href="@{/rooms/{id}(id=${r.id})}">
+                        <th:block th:replace="~{fragments/layout :: themeIcon(${r.theme})}"></th:block>
+                        <span th:text="${r.title}">방</span><span class="n" th:text="${r.currentMembers} + ' / ' + ${r.maxMembers} + '명'">0/6</span></a></li>
+                </ul>
+                <p class="empty" th:if="${#lists.isEmpty(myRooms)}">아직 만든 방이 없어요. <a th:href="@{/rooms/new}">✨ 방 만들기</a></p>
+            </section>
+
+            <!-- 공유한 하루 표 -->
+            <section class="pixel-box">
+                <h3 class="box-title"><span class="ic">📜</span>내가 공유한 표<a class="more" th:href="@{/timetables}">모두 보기 →</a></h3>
+                <ul class="shared-list" id="shared-list">
+                    <li th:each="it : ${shared}"><a th:href="${it.url}" th:text="${it.date} + ' · ' + ${@fmt.duration(it.focusSeconds)}">날짜</a><small th:text="${it.comment}"></small></li>
+                    <li class="empty" th:if="${#lists.isEmpty(shared)}">아직 공유한 표가 없어요</li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- 14일 그래프 -->
+        <section class="pixel-box span-7">
+            <h3 class="box-title"><span class="ic">📊</span>14일 집중 그래프
+                <span class="tag" th:text="'누적 ' + ${@fmt.duration(summary.totalSeconds)} + ' · 주로 ' + ${@fmt.hour(summary.peakHour)}">태그</span></h3>
+            <th:block th:with="maxSec=${dailyMax}">
+                <div class="bars">
+                    <div class="bar" th:each="d, st : ${daily}" th:classappend="${st.last} ? 'today'">
+                        <span class="val" th:if="${d.focusSeconds > 0}" th:text="${d.focusSeconds / 60} + '분'">0</span>
+                        <div class="fill" th:style="'height:' + ${@fmt.percent(d.focusSeconds, maxSec)} + '%'"></div>
+                    </div>
+                </div>
+                <div class="bar-labels"><span th:each="d : ${daily}" th:text="${#strings.substring(d.date, 8)}">01</span></div>
+            </th:block>
+            <p style="font-size:12px;color:var(--ink-soft);margin:10px 0 0">※ 통계 프로그램이 원본 로그(입장·퇴장·타이머)를 10분마다 가공해서 만든 값이에요.</p>
+        </section>
+
+        <!-- 최근 집중 기록 (표) -->
+        <section class="pixel-box span-5">
+            <h3 class="box-title"><span class="ic">🕯️</span>최근 집중 기록</h3>
+            <table class="ptable" th:unless="${#lists.isEmpty(recent)}">
+                <thead><tr><th>하는 일</th><th style="text-align:right">시간</th></tr></thead>
+                <tbody><tr th:each="f : ${recent}"><td th:text="${f.label}">라벨</td><td style="text-align:right"><b th:text="${@fmt.duration(f.focusSeconds)}">25분</b></td></tr></tbody>
+            </table>
+            <p class="empty" th:if="${#lists.isEmpty(recent)}">아직 기록이 없어요</p>
+        </section>
+
+        <!-- 칭호 -->
+        <section class="pixel-box span-12">
+            <h3 class="box-title"><span class="ic">🏅</span>마법 칭호 <span class="tag" th:text="${#sets.size(earned)} + ' / ' + ${badges.length}">0/8</span></h3>
+            <div class="badge-grid">
+                <div class="badge" th:each="b : ${badges}" th:classappend="${#sets.contains(earned, b)} ? '' : 'locked'">
+                    <span class="e" th:text="${b.emoji}">🪄</span>
+                    <b th:text="${b.title}">칭호</b>
+                    <small th:text="${b.description}">설명</small>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:replace="~{fragments/layout :: ttCategories}"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/ window.TT_TODAY = /*[[${timetable}]]*/ null; /*]]>*/
+</script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/timetable.js}"></script>
+</body>
+</html>

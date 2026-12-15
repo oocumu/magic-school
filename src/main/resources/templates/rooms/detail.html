@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${room.title})}"></head>
+<!--
+  자습실 = "게임 화면" 레이아웃
+  ┌──────────── 상단 상태바 (방 이름 · 시계 · 인원 · 내 상태 · 버튼) ────────────┐
+  │  3D 자습실 (가운데, 화면 대부분)                  │  오른쪽 탭: 채팅/할 일/자료실/정보 │
+  │  아래 도크: 집중 타이머 · 자리비움 (사람 목록은 상단 🧙 버튼) │                                  │
+  └──────────────────────────────────────────────────────────────────────────────┘
+-->
+<body class="game-body">
+<div class="game">
+
+    <!-- ───────── 상단 상태바 ───────── -->
+    <header class="gbar">
+        <a class="gbar-logo" th:href="@{/castle(from=${room.id})}" title="성 복도로">
+            <img th:src="@{/images/logo.svg}" alt="">
+            <span th:text="${@siteInfo.name}">노크턴</span>
+        </a>
+        <div class="gbar-room">
+            <b th:text="${room.title}">방 이름</b>
+            <span class="theme-chip" th:text="${room.themeLabel}">테마</span>
+            <span class="theme-chip" th:if="${room.visibility != null and room.visibility.toString() == 'PRIVATE'}">🔒 비공개</span>
+        </div>
+        <div class="gbar-clock" title="지금 시각">
+            <b id="game-clock">00:00</b>
+            <small id="game-date">12월 1일 · 깊은 밤</small>
+        </div>
+        <span class="spacer"></span>
+        <div class="people-wrap">
+            <button type="button" class="gbar-pill people-btn" id="people-btn" title="지금 이 방에 있는 마법사 보기" aria-expanded="false">🧙 <b id="people-count">0</b>명 ▾</button>
+            <!-- 함께 있는 사람: 누르면 열리는 작은 창 -->
+            <div class="win people-pop" id="people-pop" hidden>
+                <div class="win-bar"><span>🧙 이 방의 마법사</span><button type="button" class="win-x" data-close="people-pop" title="닫기">✕</button></div>
+                <div class="win-body"><div id="presence-list"></div></div>
+            </div>
+        </div>
+        <span class="gbar-pill status" id="my-status">☕ 쉬는 중</span>
+        <button class="btn small" type="button" id="invite-btn" th:unless="${room.common}">💌 초대장</button>
+        <th:block th:if="${isOwner and !room.common}">
+            <a class="btn small lav" th:href="@{/rooms/{id}/edit(id=${room.id})}" title="방 꾸미기">🎨</a>
+            <!-- DELETE /rooms/{id} : 숨은 _method=delete 필드로 전송 -->
+            <form th:action="@{/rooms/{id}(id=${room.id})}" th:method="delete" onsubmit="return confirm('정말 이 자습실을 닫을까요? 기록도 함께 사라져요.')">
+                <button class="btn small danger" type="submit" title="방 닫기">🗑️</button>
+            </form>
+        </th:block>
+        <a class="btn small ghost" th:href="@{/castle(from=${room.id})}" id="leave-btn">🚪 나가기</a>
+    </header>
+
+    <div class="gmain" id="gmain">
+        <!-- ───────── 가운데: 3D 자습실 + 아래 도크 ───────── -->
+        <section class="gcenter">
+            <div class="gstage" id="stage">
+                <div class="stage-fallback" id="stage-fallback">이 브라우저에서는 3D 방을 그릴 수 없어요 😢<br>위쪽 🧙 버튼으로 함께 있는 친구를 확인해 주세요.</div>
+                <div class="gstage-ctrl">
+                    <button type="button" id="zoom-in" title="가까이 (휠 위로)">＋</button>
+                    <button type="button" id="zoom-out" title="멀리 (휠 아래로)">－</button>
+                    <button type="button" id="zoom-reset" title="카메라 처음대로">⌖</button>
+                </div>
+                <div class="stage-hint"><span><kbd>WASD</kbd>걷기</span><span><kbd>←→</kbd>시점</span><span><kbd>Tab</kbd>자리·친구 선택</span><span><kbd>E</kbd>앉기·응원</span><span><kbd>Enter</kbd>채팅</span><span><kbd>H</kbd>도움말</span></div>
+                <button type="button" class="side-open" id="side-open" title="마법 노트 열기" hidden>📜 노트 <i class="badge" id="side-unread"></i></button>
+            </div>
+
+            <div class="win gdock" id="gdock">
+                <div class="win-bar">
+                    <span>⏳ 집중 모래시계</span>
+                    <span class="win-keys"><span><kbd>F</kbd>시작/멈춤</span><span><kbd>Z</kbd>자리비움</span></span>
+                    <button type="button" class="win-x" id="dock-min" title="접기/펴기">－</button>
+                </div>
+                <div class="win-body dock-body">
+                <div class="dock-timer">
+                    <span class="hourglass" id="hourglass">⏳</span>
+                    <div class="dock-clock">
+                        <div class="clock" id="clock">00:00</div>
+                        <div class="goal" id="timer-goal"></div>
+                    </div>
+                    <div class="presets" id="presets">
+                        <button type="button" data-min="0" class="on">자유</button>
+                        <button type="button" data-min="25">25분</button>
+                        <button type="button" data-min="50">50분</button>
+                    </div>
+                </div>
+                <div class="dock-form">
+                    <select class="input small" id="focus-category" title="하는 일 종류">
+                        <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.emoji} + ' ' + ${c.label}">공부</option>
+                    </select>
+                    <input class="input" id="focus-label" maxlength="60" placeholder="무엇에 집중할까요?">
+                    <button class="btn mint" id="focus-btn" type="button">시작</button>
+                    <button class="btn ghost" id="away-btn" type="button" title="자리비움 시간은 하루 표에 표시되지 않아요">💤 자리비움</button>
+                </div>
+                </div>
+                <div class="away-banner" id="away-banner">💤 자리비움 중이에요. 이 시간은 10분 단위 하루 표에 남지 않아요.</div>
+            </div>
+        </section>
+
+        <!-- ───────── 오른쪽: 탭 패널 ───────── -->
+        <aside class="win gside" id="gside">
+            <div class="win-bar"><span>📜 마법 노트</span><button type="button" class="win-x" id="side-close" title="노트 접기 (방을 넓게)">✕</button></div>
+            <nav class="gtabs" role="tablist">
+                <button type="button" class="on" data-tab="chat">💬 채팅 <i class="badge" id="chat-unread"></i></button>
+                <button type="button" data-tab="tasks">📝 할 일</button>
+                <button type="button" data-tab="files">📦 자료실</button>
+                <button type="button" data-tab="info">🌙 정보</button>
+            </nav>
+
+            <!-- 채팅 -->
+            <section class="gpanel on" data-panel="chat">
+                <div class="chat-head">
+                    <span>📜 이 방의 대화</span>
+                    <span class="chat-filter">
+                        <button type="button" class="on" data-filter="all">전체</button>
+                        <button type="button" data-filter="talk">대화만</button>
+                    </span>
+                </div>
+                <div class="chat-wrap">
+                    <ul class="chat-log" id="chat-log"><li class="chat-empty">아직 조용해요. 먼저 인사해 볼까요? 🕯️</li></ul>
+                    <button type="button" class="chat-new" id="chat-new">새 메시지 ↓</button>
+                </div>
+                <form class="chat-form" id="chat-form" autocomplete="off">
+                    <div class="chat-emoji">
+                        <button type="button" data-emoji="✨">✨</button>
+                        <button type="button" data-emoji="🦉">🦉</button>
+                        <button type="button" data-emoji="🧪">🧪</button>
+                        <button type="button" data-emoji="🍬">🍬</button>
+                        <button type="button" data-emoji="🕯️">🕯️</button>
+                        <span class="chat-count" id="chat-count">0/200</span>
+                    </div>
+                    <div class="chat-row">
+                        <input class="input" id="chat-input" maxlength="200" placeholder="말하기 (Enter)">
+                        <button class="btn small pink" type="submit">말하기</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 할 일 -->
+            <section class="gpanel" data-panel="tasks">
+                <p class="panel-tip">지금 하는 일을 공유하면 친구들이 응원을 보낼 수 있어요.</p>
+                <form class="task-form" id="task-form">
+                    <select class="input small" id="task-category" title="종류">
+                        <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.emoji} + ' ' + ${c.label}">공부</option>
+                    </select>
+                    <input class="input" id="task-input" maxlength="80" placeholder="예) 알고리즘 과제 2번" required>
+                    <button class="btn small" type="submit">공유</button>
+                </form>
+                <ul class="task-list" id="task-list"></ul>
+            </section>
+
+            <!-- 자료실 -->
+            <section class="gpanel" data-panel="files">
+                <p class="panel-tip">공부 자료를 책장에 꽂아 두세요. (10MB까지)</p>
+                <form class="file-form" id="file-form">
+                    <input type="file" id="file-input" name="file" required>
+                    <button class="btn small lav" type="submit">올리기</button>
+                </form>
+                <ul class="file-list" id="file-list"></ul>
+            </section>
+
+            <!-- 정보 -->
+            <section class="gpanel" data-panel="info">
+                <h4 class="panel-title">📖 방 소개</h4>
+                <p class="room-desc" th:text="${room.description ?: '소개가 아직 없어요.'}">소개</p>
+                <p class="panel-tip" th:text="'방장 ' + ${room.owner.nickname} + ' · 정원 ' + ${room.maxMembers} + '명'">방장</p>
+
+                <h4 class="panel-title">🌙 붐비는 시간 <small th:text="${busiestHour >= 0} ? ('가장 붐빔: ' + ${@fmt.hour(busiestHour)}) : '최근 14일 기록 없음'">태그</small></h4>
+                <div class="heat">
+                    <div th:each="lv, st : ${heatmap}" th:class="'l' + ${lv}" th:classappend="${st.index == T(java.time.LocalTime).now().hour} ? 'now'"
+                         th:title="${st.index} + '시'"></div>
+                </div>
+                <div class="heat-axis"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div>
+
+                <div id="invite-panel" style="display:none" th:unless="${room.common}">
+                    <h4 class="panel-title">💌 초대장 <small>7일 동안 쓸 수 있어요</small></h4>
+                    <div class="task-form">
+                        <input class="input" id="invite-msg" maxlength="60" placeholder="초대장에 적을 한마디 (선택)">
+                        <button class="btn small" type="button" id="invite-create">만들기</button>
+                    </div>
+                    <div class="invite-box" id="invite-box">
+                        <input class="input" id="invite-url" readonly>
+                        <button class="btn small mint" type="button" id="invite-copy">📋 복사</button>
+                        <a class="btn small ghost" id="invite-open" target="_blank">열기</a>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+<!-- 서버 값 → 자바스크립트로 전달 -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    window.ROOM = {
+        id: /*[[${room.id}]]*/ 1,
+        theme: /*[[${room.theme}]]*/ 'LIBRARY',
+        house: /*[[${room.house}]]*/ null,
+        ownerId: /*[[${room.owner.id}]]*/ 1,
+        meId: /*[[${#authentication.principal.id}]]*/ 1,
+        running: /*[[${running}]]*/ null,
+        me: /*[[${me}]]*/ null,
+        common: /*[[${room.common}]]*/ false,
+        categories: [
+            /*[# th:each="c : ${categories}"]*/
+            { name: /*[[${c.name()}]]*/ 'STUDY', code: /*[[${'' + c.code}]]*/ 'S', label: /*[[${c.label}]]*/ '공부',
+              emoji: /*[[${c.emoji}]]*/ '📖', color: /*[[${c.color}]]*/ '#000' },
+            /*[/]*/
+        ]
+    };
+    window.CHEERS = { STAR: '✨', OWL: '🦉', POTION: '🧪', CANDY: '🍬' };
+    /*]]>*/
+</script>
+<script type="importmap">
+    { "imports": { "three": "/js/lib/three.module.js" } }
+</script>
+<script th:src="@{/js/common.js}"></script>
+<script type="module" th:src="@{/js/room3d.js}"></script>
+<script th:src="@{/js/room.js}"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('초대장')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('')}"></nav>
+
+<main class="container">
+    <div class="pixel-box letter">
+        <div class="seal">N</div>
+        <h1>노크턴 자습실 초대장</h1>
+        <p class="from"><b th:text="${invite.inviter}">초대한 사람</b> 님이 당신을 초대했어요</p>
+        <div class="room-name"><th:block th:replace="~{fragments/layout :: themeIcon(${room.theme})}"></th:block> <span th:text="${room.title}">방 이름</span></div>
+        <div class="meta" th:text="${room.themeLabel} + ' · 지금 ' + ${room.currentMembers} + ' / ' + ${room.maxMembers} + '명'">테마</div>
+        <p class="msg" th:text="${invite.message != null and !#strings.isEmpty(invite.message)} ? ('“' + ${invite.message} + '”') : '“촛불 아래에서 함께 공부해요.”'">한마디</p>
+        <p class="meta" th:text="'이 초대장은 ' + ${#temporals.format(invite.expiresAt, 'yyyy-MM-dd HH:mm')} + '까지 유효해요'">유효기간</p>
+
+        <div class="actions" th:if="${usable}">
+            <!-- POST /invites/{code}/accept : 로그인 안 했으면 로그인 후 이 화면으로 돌아온다 -->
+            <form th:action="@{/invites/{code}/accept(code=${invite.code})}" method="post" sec:authorize="isAuthenticated()">
+                <button class="btn big" type="submit">🗝️ 초대 받고 입장하기</button>
+            </form>
+            <th:block sec:authorize="isAnonymous()">
+                <a class="btn big" th:href="@{/invites/{code}/login(code=${invite.code})}">🗝️ 로그인하고 입장하기</a>
+                <a class="btn big lav" th:href="@{/signup}">입학 신청</a>
+            </th:block>
+        </div>
+        <div class="alert err" th:unless="${usable}" style="margin-top:20px">이 초대장은 기한이 지났거나 취소되었어요. 초대한 친구에게 새 초대장을 부탁해 보세요.</div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(#{home.title})}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('home')}"></nav>
+
+<!-- 메인 페이지 = 사이트 안내만. 실제 활동은 "등교하기" → 성(/castle) 현관 홀에서 시작한다. -->
+<main class="container guide-home">
+    <div class="alert info" th:if="${param.logout}" th:text="#{home.bye}">🌙 안녕히 가세요! 내일 또 등불 아래서 만나요.</div>
+
+    <section class="hero">
+        <div>
+            <span class="badge" th:text="#{home.hero.badge}">온라인 모각작 마법 학교</span>
+            <h1><span th:text="${@siteInfo.name}">노크턴</span><span class="en" th:text="${@siteInfo.englishName}">NOCTURNE</span></h1>
+            <p th:text="${@siteInfo.tagline}">소개</p>
+            <div class="actions">
+                <!-- 로그인 안 했으면 Spring Security 가 로그인 화면으로 보냈다가, 로그인 후 다시 /castle 로 돌려보낸다 -->
+                <a class="btn big go-school" th:href="@{/castle}" th:text="#{home.go}">🏰 등교하기</a>
+                <a class="btn big lav" sec:authorize="isAnonymous()" th:href="@{/signup}" th:text="#{home.hero.join}">입학 신청하기</a>
+                <a class="btn big lav" sec:authorize="isAuthenticated()" th:if="${commonRoom != null}"
+                   th:href="@{/rooms/{id}(id=${commonRoom.id})}" th:text="#{home.toHall}">🕯️ 바로 대연회장으로</a>
+            </div>
+            <p class="go-note" th:utext="#{home.goNote}">등교하면 성의 <b>현관 홀(로비)</b>에서 시작해요. 복도를 걸어 대연회장, 기숙사 휴게실, 자습실로 들어가요.</p>
+        </div>
+        <div class="hero-art"><img th:src="@{/images/hero.svg}" th:alt="#{home.heroAlt}" alt="장미창이 빛나는 고딕 마법 학교"><img class="rose" th:src="@{/images/rose-window.svg}" alt=""></div>
+    </section>
+
+    <h2 class="section-title" th:text="#{home.howto}">노크턴은 이렇게 써요</h2>
+    <ol class="guide-steps">
+        <li class="pixel-box"><span class="step">1</span><div class="ico">✉️</div><h3 th:text="#{home.step1.title}">입학 신청</h3><p th:utext="#{home.step1.body}">이름을 정하고 네 <span class="nobr">기숙사(⭐별빛</span> · <span class="nobr">🌙달빛</span> · <span class="nobr">🌅새벽</span> · <span class="nobr">🌿숲빛)</span> 중 하나를 골라요. 교복 색이 기숙사 색으로 바뀌어요.</p></li>
+        <li class="pixel-box"><span class="step">2</span><div class="ico">🏰</div><h3 th:text="#{home.step2.title}">등교하기</h3><p th:utext="#{home.step2.body}">성 현관 홀에서 출발해요. 문 앞에 가면 안에 몇 명이 있는지 보이고, 문을 누르면 바로 들어가요. <kbd>M</kbd>으로 지도를 열 수 있어요.</p></li>
+        <li class="pixel-box"><span class="step">3</span><div class="ico">⏳</div><h3 th:text="#{home.step3.title}">같이 집중</h3><p th:utext="#{home.step3.body}">자리에 앉아 모래시계를 뒤집으면 머리 위에 촛불이 켜져요. 채팅으로 인사하고, 친구를 눌러 응원을 보내요.</p></li>
+        <li class="pixel-box"><span class="step">4</span><div class="ico">🗓️</div><h3 th:text="#{home.step4.title}">기록 남기기</h3><p th:utext="#{home.step4.body}">집중한 시간이 10분 단위 하루 표와 통계로 쌓여요. 하루 표를 저장해서 친구들과 나눠 볼 수 있어요.</p></li>
+    </ol>
+
+    <h2 class="section-title" th:text="#{home.map}">성 안내도</h2>
+    <div class="guide-places">
+        <div class="pixel-box place"><div class="ico">🕯️</div><div><h3 th:text="#{home.place.hall.title}">hall</h3><p th:text="#{home.place.hall.body}">설명</p></div></div>
+        <div class="pixel-box place"><div class="ico">🛋️</div><div><h3 th:text="#{home.place.lounge.title}">lounge</h3><p th:text="#{home.place.lounge.body}">설명</p></div></div>
+        <div class="pixel-box place"><div class="ico">📚</div><div><h3 th:text="#{home.place.rooms.title}">rooms</h3><p th:text="#{home.place.rooms.body}">설명</p></div></div>
+        <div class="pixel-box place"><div class="ico">📖</div><div><h3 th:text="#{home.place.library.title}">library</h3><p th:text="#{home.place.library.body}">설명</p></div></div>
+        <div class="pixel-box place"><div class="ico">⚗️</div><div><h3 th:text="#{home.place.potion.title}">potion</h3><p th:text="#{home.place.potion.body}">설명</p></div></div>
+        <div class="pixel-box place"><div class="ico">🔭</div><div><h3 th:text="#{home.place.tower.title}">tower</h3><p th:text="#{home.place.tower.body}">설명</p></div></div>
+        <div class="pixel-box place"><div class="ico">🌀</div><div><h3 th:text="#{home.place.stair.title}">stair</h3><p th:text="#{home.place.stair.body}">설명</p></div></div>
+        <div class="pixel-box place secret"><div class="ico">❓</div><div><h3>???</h3><p th:text="#{home.place.secret.body}">설명</p></div></div>
+    </div>
+
+    <section class="features">
+        <div class="pixel-box feature stained"><div class="icon">🏰</div><h3 th:text="#{home.feature1.title}">같이 있어요</h3><p th:text="#{home.feature1.body}">설명</p></div>
+        <div class="pixel-box feature mint stained"><div class="icon">⏳</div><h3 th:text="#{home.feature2.title}">집중 모래시계</h3><p th:text="#{home.feature2.body}">설명</p></div>
+        <div class="pixel-box feature pink stained"><div class="icon">🦉</div><h3 th:text="#{home.feature3.title}">응원 부엉이</h3><p th:text="#{home.feature3.body}">설명</p></div>
+    </section>
+
+    <section class="pixel-box guide-cta">
+        <div><h3 th:text="#{home.cta.title}">오늘도 등불을 켜 볼까요?</h3><p th:utext="#{home.cta.keys}">조작: <kbd>WASD</kbd> 걷기 · 문/의자 클릭 · <kbd>드래그</kbd> 시점 돌리기 · <kbd>휠</kbd> 확대 · <kbd>E</kbd> 들어가기 · <kbd>M</kbd> 지도</p></div>
+        <a class="btn big go-school" th:href="@{/castle}" th:text="#{home.go}">🏰 등교하기</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

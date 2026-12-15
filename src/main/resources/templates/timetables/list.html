@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('하루 표 게시판')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('timetables')}"></nav>
+
+<main class="container">
+    <div class="toolbar">
+        <h1>📜 하루 표 게시판</h1><span class="spacer"></span>
+        <a class="btn" th:href="@{/me}">🗓️ 내 하루 표 공유하기</a>
+    </div>
+    <div class="pixel-box" style="margin-bottom:22px">
+        <p style="margin:0 0 4px;font-size:14px">친구들이 저장한 10분 단위 하루 표예요. 칸 하나가 10분, 색은 하는 일의 종류예요.</p>
+        <div th:replace="~{fragments/layout :: ttLegend}"></div>
+    </div>
+
+    <div class="tt-feed" th:unless="${#lists.isEmpty(items)}">
+        <a class="pixel-box tt-card" th:each="it : ${items}" th:href="${it.url}">
+            <div class="who">
+                <i class="mini-avatar" th:style="'background:' + ${it.member.houseColor}"></i>
+                <b th:text="${it.member.nickname}">닉네임</b>
+                <small th:text="${it.date}">날짜</small>
+            </div>
+            <p class="comment" th:text="${it.comment}">한마디</p>
+            <div class="mini-strip" th:data-strip="${it.slots}"></div>
+            <div class="mini-axis"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
+            <div class="foot"><span th:text="'🕯️ ' + ${@fmt.duration(it.focusSeconds)} + ' 집중'">집중</span><span th:text="'응원 ' + ${it.cheerCount}">응원</span></div>
+        </a>
+    </div>
+    <div class="pixel-box empty" th:if="${#lists.isEmpty(items)}">아직 공유된 하루 표가 없어요. 마이페이지에서 첫 표를 올려 보세요!</div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:replace="~{fragments/layout :: ttCategories}"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/timetable.js}"></script>
+</body>
+</html>

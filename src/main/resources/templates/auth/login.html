@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('로그인')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('login')}"></nav>
+
+<main class="container">
+    <div class="form-wrap">
+        <div class="pixel-box stained">
+            <div class="form-head">
+                <div class="emoji">🗝️</div>
+                <h1 th:text="#{login.title}">아카데미 정문</h1>
+                <p th:text="#{login.subtitle}">설명</p>
+            </div>
+
+            <div class="alert ok" th:if="${joined}">🎉 <b th:text="${joined}"></b> 님, 입학을 축하해요! 이제 로그인해 주세요.</div>
+            <div class="alert err" th:if="${param.error}" th:text="#{login.error}">로그인 실패</div>
+
+            <!-- 이 폼은 Spring Security 가 처리한다 (SecurityConfig 의 loginProcessingUrl) -->
+            <form th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="username" th:text="#{login.username}">아이디</label>
+                    <input class="input" id="username" name="username" required autofocus autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="password" th:text="#{login.password}">비밀번호</label>
+                    <input class="input" id="password" name="password" type="password" required autocomplete="current-password">
+                </div>
+                <div class="form-actions">
+                    <button class="btn big" type="submit" th:text="#{login.submit}">입장하기</button>
+                </div>
+            </form>
+            <p class="form-foot"><span th:text="#{login.noAccount}">아직?</span> <a th:href="@{/signup}" th:text="#{nav.signup}">입학 신청</a></p>
+            <div class="alert info" style="margin-top:14px;font-size:12px">
+                🔮 <b th:text="#{login.demo}">시연 계정</b> — luna / magic1234 · hoot / magic1234 · 관리자 admin / admin1234
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

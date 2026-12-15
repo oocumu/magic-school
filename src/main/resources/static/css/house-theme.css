@@ -1,0 +1,43 @@
+/* ════════════════════════════════════════════════════════════
+   기숙사 색 테마
+   - 로그인하면 layout.html 이 <html data-house="STAR|MOON|DAWN|FOREST"> 를 붙인다.
+   - 고딕 색은 그대로 두고, 강조색(메뉴 표시, 인사말 이름, 카드 아이콘, 진행 막대, 포커스)만
+     기숙사 교복 색으로 살짝 바꾼다. (wizard.js 의 HOUSE_UNIFORM 과 같은 색)
+   ════════════════════════════════════════════════════════════ */
+
+:root {
+  --house: #d9a441;          /* 기본(비로그인): 황동 */
+  --house-deep: #9c6d22;
+  --house-glow: rgba(217, 164, 65, .35);
+  --house-ink: #1c140f;
+}
+html[data-house="STAR"]   { --house: #e0b84a; --house-deep: #22306a; --house-glow: rgba(224, 184, 74, .35); }
+html[data-house="MOON"]   { --house: #b9acec; --house-deep: #43327a; --house-glow: rgba(185, 172, 236, .35); }
+html[data-house="DAWN"]   { --house: #e8a83e; --house-deep: #8e2232; --house-glow: rgba(232, 168, 62, .32); }
+html[data-house="FOREST"] { --house: #9fd3b4; --house-deep: #1f5e3e; --house-glow: rgba(159, 211, 180, .32); }
+
+/* 왼쪽 메뉴: 선택된 칸의 왼쪽 띠와 아이콘 칸 */
+html[data-house] .side-links a.active { box-shadow: 3px 3px 0 #0c0908, inset 5px 0 0 var(--house-deep); }
+html[data-house] .side-links a.active i { background: var(--house); box-shadow: inset 0 0 0 2px var(--house-deep); }
+
+/* 위쪽 인사말의 이름 + 기숙사 띠 */
+html[data-house] .ts-hello h2 b { color: var(--house); }
+html[data-house] .topstrip { box-shadow: inset 0 -3px 0 var(--house-deep); }
+html[data-house] .ts-avatar { border-color: var(--house) !important; box-shadow: 0 0 0 3px var(--house-deep), 0 0 14px var(--house-glow); }
+
+/* 카드 제목 아이콘 칸: 아래쪽에 기숙사 색 띠 */
+html[data-house] .box-title .ic,
+html[data-house] .card-ic { box-shadow: inset 0 -4px 0 var(--house-deep), 2px 2px 0 #0c0908; }
+
+/* 진행 막대 */
+html[data-house] .pbar > i { background: var(--house); }
+
+/* 메뉴 아래 팁 상자 테두리 */
+html[data-house] .side-tip { border-color: color-mix(in srgb, var(--house) 45%, transparent); }
+html[data-house] .side-tip b { color: var(--house); }
+
+/* 키보드 포커스 링 */
+html[data-house] :focus-visible { outline: 3px solid var(--house); outline-offset: 2px; }
+
+/* 꾸미기 화면: 교복 안내 */
+.uniform-note { margin: 8px 0 0; font-size: 12px; color: var(--house, #d9a441); text-align: center; }

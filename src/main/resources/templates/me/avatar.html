@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('캐릭터 꾸미기')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('avatar')}"></nav>
+
+<main class="container">
+    <div class="toolbar"><h1>🧙 캐릭터 꾸미기</h1><span class="spacer"></span><a class="btn ghost" th:href="@{/me}">← 내 마법 노트</a></div>
+
+    <!-- PUT /me/avatar (숨은 _method=put) -->
+    <form th:action="@{/me/avatar}" th:method="put" th:object="${form}" novalidate class="avatar-layout" id="avatar-form">
+        <section class="pixel-box dark stained">
+            <div id="avatar-preview" th:attr="data-house=${member.house},data-house-color=${member.house.color}"></div>
+            <p class="uniform-note" th:text="${member.house.crest} + ' ' + ${member.house.label} + ' 교복을 입고 있어요. 넥타이, 로브 안감, 모자 띠가 기숙사 색이에요'">기숙사 교복</p>
+            <p class="preview-tip" style="color:#c9b98f">드래그해서 돌려 보세요 · 걷는 방향에 따라 얼굴이 보여요</p>
+        </section>
+
+        <section class="pixel-box">
+            <div class="alert err" th:if="${#fields.hasAnyErrors()}">입력값을 다시 확인해 주세요.</div>
+
+            <div class="field">
+                <label>모자</label>
+                <div class="opt-grid">
+                    <label class="choice" th:each="o : ${hats}"><input type="radio" th:field="*{hat}" th:value="${o}"><span th:text="${o == 'POINTED'} ? '🎩 뾰족 모자' : (${o == 'WIDE'} ? '🧙 넓은 챙' : (${o == 'HOOD'} ? '🧥 후드' : (${o == 'BERET'} ? '🥐 베레모' : '✖ 없음')))">모자</span></label>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('hat')}" th:errors="*{hat}"></div>
+            </div>
+            <div class="field">
+                <label>머리 모양</label>
+                <div class="opt-grid">
+                    <label class="choice" th:each="o : ${hairs}"><input type="radio" th:field="*{hair}" th:value="${o}"><span th:text="${o == 'SHORT'} ? '짧은 머리' : (${o == 'LONG'} ? '긴 머리' : (${o == 'BOB'} ? '단발' : (${o == 'BUN'} ? '똥머리' : '삐죽 머리')))">머리</span></label>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('hair')}" th:errors="*{hair}"></div>
+            </div>
+            <div class="field">
+                <label>눈</label>
+                <div class="opt-grid">
+                    <label class="choice" th:each="o : ${eyesList}"><input type="radio" th:field="*{eyes}" th:value="${o}"><span th:text="${o == 'ROUND'} ? '● ● 동글' : (${o == 'SMILE'} ? '^ ^ 웃음' : (${o == 'SLEEPY'} ? '- - 졸림' : '● ^ 윙크'))">눈</span></label>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('eyes')}" th:errors="*{eyes}"></div>
+            </div>
+            <div class="field">
+                <label>소품</label>
+                <div class="opt-grid">
+                    <label class="choice" th:each="o : ${accessories}"><input type="radio" th:field="*{accessory}" th:value="${o}"><span th:text="${o == 'NONE'} ? '✖ 없음' : (${o == 'GLASSES'} ? '👓 안경' : (${o == 'SCARF'} ? '🧣 기숙사 목도리' : (${o == 'WAND'} ? '🪄 지팡이' : '🦉 부엉이')))">소품</span></label>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('accessory')}" th:errors="*{accessory}"></div>
+            </div>
+
+            <div class="field" th:each="cf : ${ {'hatColor','robeColor','hairColor','skin'} }">
+                <label th:text="${cf == 'hatColor'} ? '모자 색' : (${cf == 'robeColor'} ? '로브 빛깔(살짝)' : (${cf == 'hairColor'} ? '머리 색' : '피부 색'))">색</label>
+                <div class="color-row">
+                    <input type="color" th:name="${cf}" th:id="${cf}" th:value="${cf == 'hatColor'} ? *{hatColor} : (${cf == 'robeColor'} ? *{robeColor} : (${cf == 'hairColor'} ? *{hairColor} : *{skin}))">
+                    <div class="swatches" th:attr="data-target=${cf}">
+                        <th:block th:if="${cf == 'skin'}">
+                            <button type="button" th:each="c : ${ {'#f6d7b8','#f2c9a0','#d9a87c','#b07a52','#7d5236','#5a3a26'} }" th:style="'background:' + ${c}" th:attr="data-color=${c}"></button>
+                        </th:block>
+                        <th:block th:if="${cf == 'hairColor'}">
+                            <button type="button" th:each="c : ${ {'#1c140f','#4a3426','#7a4a2a','#c98a52','#e3c27a','#8f3a45','#c9c3b5'} }" th:style="'background:' + ${c}" th:attr="data-color=${c}"></button>
+                        </th:block>
+                        <th:block th:if="${cf == 'hatColor' or cf == 'robeColor'}">
+                            <button type="button" th:each="c : ${ {'#1c140f','#3a2a5c','#6e2a35','#2f4d37','#2f3f6e','#5a3b24','#b8862e'} }" th:style="'background:' + ${c}" th:attr="data-color=${c}"></button>
+                        </th:block>
+                    </div>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors(cf)}" th:errors="*{__${cf}__}"></div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn ghost" th:href="@{/me}">취소</a>
+                <button class="btn big" type="submit">✨ 이 모습으로 저장</button>
+            </div>
+        </section>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:inline="javascript">
+    /*<![CDATA[*/ window.AVATAR_HOUSE_COLOR = /*[[${member.house.color}]]*/ '#d9a441'; /*]]>*/
+</script>
+<script type="importmap">
+    { "imports": { "three": "/js/lib/three.module.js" } }
+</script>
+<script th:src="@{/js/common.js}"></script>
+<script>
+    // 색 견본 버튼 → color input 값 바꾸고 미리보기 갱신
+    document.querySelectorAll('.swatches').forEach(box => box.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-color]');
+        if (!b) return;
+        const input = document.getElementById(box.dataset.target);
+        input.value = b.dataset.color;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }));
+</script>
+<script type="module" th:src="@{/js/avatar-editor.js}"></script>
+</body>
+</html>

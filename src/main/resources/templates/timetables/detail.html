@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${item.member.nickname} + '의 하루')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('timetables')}"></nav>
+
+<main class="container">
+    <div class="form-wrap wide" style="max-width:860px">
+        <div class="pixel-box stained">
+            <div class="tt-head">
+                <i class="mini-avatar" th:style="'width:34px;height:34px;background:' + ${item.member.houseColor}"></i>
+                <div>
+                    <h2 style="margin:0" th:text="${item.member.nickname} + '의 하루'">닉네임의 하루</h2>
+                    <small style="color:var(--ink-soft)" th:text="${item.date} + ' · 🕯️ ' + ${@fmt.duration(item.focusSeconds)} + ' 집중'">날짜</small>
+                </div>
+                <span class="spacer"></span>
+                <button class="btn small ghost" type="button" id="tt-copy">🔗 링크 복사</button>
+                <button class="btn small ghost" type="button" id="tt-png" th:data-slots-value="${item.slots}" th:data-date="${item.date}" th:data-name="${item.member.nickname}">🖼️ 그림 저장</button>
+            </div>
+            <p class="alert info" th:if="${item.comment != null and !#strings.isEmpty(item.comment)}" th:text="'“' + ${item.comment} + '”'">한마디</p>
+            <div th:data-slots="${item.slots}"></div>
+            <div th:replace="~{fragments/layout :: ttLegend}"></div>
+            <div class="form-actions">
+                <button class="btn pink" type="button" id="tt-cheer" th:data-code="${item.code}" sec:authorize="isAuthenticated()" th:unless="${isMine}">🕯️ 응원하기 (<span id="tt-cheer-count" th:text="${item.cheerCount}">0</span>)</button>
+                <span sec:authorize="isAnonymous()" class="alert info" style="margin:0">응원하려면 <a th:href="@{/login}">로그인</a>해 주세요 · 받은 응원 <b th:text="${item.cheerCount}">0</b></span>
+                <span th:if="${isMine}" class="alert info" style="margin:0">받은 응원 <b th:text="${item.cheerCount}">0</b></span>
+                <button class="btn danger small" type="button" id="tt-delete" th:if="${isMine}" th:data-code="${item.code}">🗑️ 공유 지우기</button>
+                <a class="btn ghost" th:href="@{/timetables}">← 게시판</a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:replace="~{fragments/layout :: ttCategories}"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/timetable.js}"></script>
+</body>
+</html>

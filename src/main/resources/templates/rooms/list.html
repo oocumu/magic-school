@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('자습실')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('rooms')}"></nav>
+
+<main class="container">
+    <div class="toolbar">
+        <h1>🏰 자습실 복도</h1>
+        <span class="spacer"></span>
+        <form class="search" th:action="@{/rooms}" method="get">
+            <input class="input" name="q" th:value="${q}" placeholder="방 이름으로 찾기">
+            <button class="btn lav" type="submit">🔍 찾기</button>
+        </form>
+        <a class="btn" sec:authorize="isAuthenticated()" th:href="@{/rooms/new}">✨ 방 만들기</a>
+    </div>
+
+    <div class="alert info" sec:authorize="isAnonymous()">
+        👀 지금은 구경만 할 수 있어요. 방에 들어가려면 <a th:href="@{/login}"><b>로그인</b></a>하거나 <a th:href="@{/signup}"><b>입학 신청</b></a>을 해 주세요!
+    </div>
+
+    <a th:replace="~{fragments/layout :: hallCard(${commonRoom})}"></a>
+
+    <section th:replace="~{fragments/layout :: loungeGrid(${lounges}, ${myHouse})}"></section>
+
+    <h2 class="lounge-title">🕯️ 마법사들이 만든 자습실</h2>
+
+    <div class="room-grid" th:unless="${#lists.isEmpty(rooms)}">
+        <a class="pixel-box room-card" th:each="r : ${rooms}" th:href="@{/rooms/{id}(id=${r.id})}">
+            <div class="thumb" th:classappend="${r.theme}"
+                 ><th:block th:replace="~{fragments/layout :: themeIcon(${r.theme})}"></th:block></div>
+            <div class="body">
+                <h3 th:text="${r.title}">방 이름</h3>
+                <p class="desc" th:text="${r.description ?: '소개가 아직 없어요.'}">소개</p>
+                <div class="meta">
+                    <span class="theme-chip" th:text="${r.themeLabel}">테마</span>
+                    <span class="theme-chip" th:if="${r.visibility != null and r.visibility.toString() == 'PRIVATE'}">🔒 비공개</span>
+                    <span th:text="'방장 ' + ${r.owner.nickname}">방장</span>
+                </div>
+                <div class="meta">
+                    <span class="seats"><i class="seat" th:each="i : ${#numbers.sequence(1, r.maxMembers)}" th:classappend="${i <= r.currentMembers} ? 'on'"></i></span>
+                    <span th:text="${r.currentMembers} + ' / ' + ${r.maxMembers} + '명'">0 / 6명</span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="pixel-box empty" th:if="${#lists.isEmpty(rooms)}">
+        <p>🕯️ 찾는 자습실이 없어요. 직접 만들어 보는 건 어때요?</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

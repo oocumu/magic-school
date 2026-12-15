@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('입학 신청')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('signup')}"></nav>
+
+<main class="container">
+    <div class="form-wrap wide">
+        <div class="pixel-box stained">
+            <div class="form-head">
+                <div class="emoji">📜</div>
+                <h1 th:text="#{signup.title}">입학 신청서</h1>
+                <p th:text="#{signup.subtitle}">설명</p>
+            </div>
+
+            <!-- th:object 로 SignupForm 과 연결, th:field 가 name/value 를 자동으로 채운다 -->
+            <form th:action="@{/signup}" th:object="${form}" method="post" novalidate>
+                <div class="alert err" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('username')} ? 'error'">
+                    <label for="username"><span th:text="#{signup.username}">아이디</span><span class="hint" th:text="#{signup.username.hint}">힌트</span></label>
+                    <input class="input" th:field="*{username}" autocomplete="username" data-check-username>
+                    <div class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">에러</div>
+                    <div class="field-ok" id="username-check" hidden></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'error'">
+                    <label for="password"><span th:text="#{signup.password}">비밀번호</span><span class="hint" th:text="#{signup.password.hint}">힌트</span></label>
+                    <input class="input" type="password" th:field="*{password}" autocomplete="new-password">
+                    <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">에러</div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('passwordConfirm')} ? 'error'">
+                    <label for="passwordConfirm" th:text="#{signup.passwordConfirm}">비밀번호 확인</label>
+                    <input class="input" type="password" th:field="*{passwordConfirm}" autocomplete="new-password">
+                    <div class="field-error" th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}">에러</div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('nickname')} ? 'error'">
+                    <label for="nickname" th:text="#{signup.nickname}">닉네임</label>
+                    <input class="input" th:field="*{nickname}" placeholder="예) 달토끼 루나">
+                    <div class="field-error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}">에러</div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('house')} ? 'error'">
+                    <label th:text="#{signup.house}">기숙사</label>
+                    <p class="house-hint">기숙사마다 전용 휴게실이 있어요. 같은 기숙사 마법사끼리만 들어가서 모여 이야기할 수 있어요.</p>
+                    <div class="house-grid">
+                        <label class="house-card" th:each="h : ${houses}" th:classappend="${h}" th:style="'--hc:' + ${h.color}">
+                            <input type="radio" th:field="*{house}" th:value="${h}">
+                            <span class="house-body">
+                                <span class="house-crest" th:text="${h.crest}">⭐</span>
+                                <b class="house-name" th:text="${h.label}">기숙사</b>
+                                <span class="house-desc" th:text="${h.description}">설명</span>
+                                <span class="house-lounge">🛋️ <span th:text="${h.loungeName}">휴게실</span>: <span th:text="${h.lounge}">인테리어</span></span>
+                                <span class="house-pick">✓ 이 기숙사로!</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="field-error" th:if="${#fields.hasErrors('house')}" th:errors="*{house}">에러</div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('agree')} ? 'error'">
+                    <label class="checkbox"><input type="checkbox" th:field="*{agree}"> <span th:text="#{signup.agree}">동의</span></label>
+                    <div class="field-error" th:if="${#fields.hasErrors('agree')}" th:errors="*{agree}">에러</div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn big" type="submit" th:text="#{signup.submit}">입학하기</button>
+                </div>
+            </form>
+            <p class="form-foot">이미 입학했다면? <a th:href="@{/login}" th:text="#{nav.login}">로그인</a></p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

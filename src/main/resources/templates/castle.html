@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{castle.title})}"></head>
+<!--
+  노크턴 성 탐험 화면
+  - 복도를 걸어 다니다가 문 앞에 가면 방 안의 인원이 보이고, E(또는 버튼)로 들어간다.
+  - M 키: 성 지도. 곳곳에 숨겨진 비밀(이스터에그)이 있다.
+  - 3D 그리기는 static/js/castle.js, 모양은 static/css/castle.css
+-->
+<body class="castle-body">
+<nav th:replace="~{fragments/layout :: nav('castle')}"></nav>
+<link rel="stylesheet" th:href="@{/css/castle.css}">
+<link rel="stylesheet" th:href="@{/css/alchemy.css}">
+
+<main class="castle-wrap">
+    <div id="castle-stage" class="castle-stage">
+        <div class="castle-loading" id="castle-loading" th:text="#{castle.loading}">🕯️ 성의 촛불을 켜는 중…</div>
+        <div class="castle-fallback" id="castle-fallback"><th:block th:text="#{castle.fallback}">이 브라우저에서는 3D 성을 그릴 수 없어요.</th:block>
+            <a th:href="@{/rooms}" th:text="#{castle.fallback.link}">자습실 목록으로 보기</a></div>
+    </div>
+
+    <!-- 화면 가장자리 어둡게 + 새 구역 이름 -->
+    <div class="cw-vignette" aria-hidden="true"></div>
+    <div class="cw-areabanner" id="cw-areabanner" aria-live="polite"></div>
+
+    <!-- 왼쪽 위: 지금 할 일 + 찾은 비밀 -->
+    <div class="cw-hud-left">
+        <p class="cw-objective"><i>◆</i> <th:block th:text="#{castle.objective}">복도를 걸으며 들어갈 방을 골라 보세요</th:block></p>
+        <p class="cw-objective sub" th:title="#{castle.secrets.tip}" title="성 곳곳에 숨은 비밀"><i>🗝️</i> <th:block th:text="#{castle.secrets}">찾은 비밀</th:block> <b><span id="cw-secret-count">0</span> / <span id="cw-secret-total">6</span></b></p>
+    </div>
+
+    <!-- 오른쪽 위: 버튼 -->
+    <div class="cw-hud-right">
+        <button type="button" class="cw-btn" id="cw-map-btn"><th:block th:text="#{castle.map}">🗺️ 지도</th:block> <kbd>M</kbd></button>
+        <button type="button" class="cw-btn" id="cw-help-btn" th:title="#{castle.help.tip}" title="조작 도움말">⌨️ <kbd>H</kbd></button>
+        <a class="cw-btn" th:href="@{/rooms/lounge}" th:text="#{castle.lounge}">🛋️ 내 휴게실</a>
+        <a class="cw-btn ghost" th:href="@{/rooms}" th:text="#{castle.list}">📜 목록으로 보기</a>
+    </div>
+
+    <!-- 왼쪽 아래: 둥근 작은 지도 + 지금 있는 곳 -->
+    <section class="cw-mini" th:aria-label="#{castle.minimap}" aria-label="작은 지도">
+        <div class="cw-compass">
+            <canvas id="cw-minimap" width="168" height="168"></canvas>
+            <span class="cw-north">N</span>
+            <button type="button" class="cw-x cw-mini-x" id="cw-mini-toggle" th:title="#{castle.minimap.fold}" title="접기">–</button>
+        </div>
+        <div class="cw-areaplate"><b id="cw-area">현관 홀</b></div>
+    </section>
+
+    <!-- 문·소품 위에 뜨는 [E] 안내 -->
+    <div class="cw-prompt" id="cw-prompt" hidden></div>
+
+    <!-- 문 앞 안내 창 -->
+    <section class="cw-window cw-door" id="cw-door" hidden>
+        <header class="cw-title"><span id="cw-door-kind" th:text="#{castle.door}">🚪 문</span><button type="button" class="cw-x" id="cw-door-close" th:title="#{common.close}" title="닫기">✕</button></header>
+        <div class="cw-body">
+            <h3 id="cw-door-name">방 이름</h3>
+            <p class="cw-door-theme" id="cw-door-theme">테마</p>
+            <table class="cw-table">
+                <tr><th th:text="#{castle.door.count}">안에 있는 마법사</th><td id="cw-door-count">0명</td></tr>
+                <tr><th th:text="#{castle.door.focus}">집중 중</th><td id="cw-door-focus">0명</td></tr>
+                <tr><th th:text="#{castle.door.cap}">정원</th><td id="cw-door-cap">-</td></tr>
+            </table>
+            <ul class="cw-pick" id="cw-door-pick" hidden></ul>
+            <p class="cw-lock" id="cw-door-lock" hidden>🔒</p>
+            <div class="cw-actions">
+                <button type="button" class="cw-btn primary" id="cw-door-enter"><th:block th:text="#{castle.enter}">들어가기</th:block> <kbd>E</kbd></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 비밀 발견 창 -->
+    <section class="cw-window cw-secret" id="cw-secret" hidden>
+        <header class="cw-title"><span th:text="#{castle.secret.found}">✨ 비밀 발견!</span><button type="button" class="cw-x" data-close="cw-secret">✕</button></header>
+        <div class="cw-body">
+            <div class="cw-secret-emoji" id="cw-secret-emoji">🗝️</div>
+            <h3 id="cw-secret-label">비밀</h3>
+            <p id="cw-secret-hint"></p>
+            <div class="cw-actions"><button type="button" class="cw-btn primary" data-close="cw-secret" th:text="#{castle.secret.ok}">좋아요!</button></div>
+        </div>
+    </section>
+
+    <!-- 성 지도 -->
+    <div class="cw-overlay" id="cw-map" hidden>
+        <section class="cw-window cw-mapwin">
+            <header class="cw-title"><span th:text="#{castle.map.title}">🗺️ 노크턴 성 지도</span><button type="button" class="cw-x" data-close="cw-map">✕</button></header>
+            <div class="cw-mapbody">
+                <canvas id="cw-mapcanvas" width="900" height="620"></canvas>
+                <aside class="cw-legend">
+                    <h4 th:text="#{castle.map.rooms}">방 목록</h4>
+                    <table class="cw-table" id="cw-legend"></table>
+                    <h4 th:text="#{castle.map.secrets}">찾은 비밀</h4>
+                    <ul class="cw-secrets" id="cw-secret-list"></ul>
+                </aside>
+            </div>
+        </section>
+    </div>
+
+    <p class="cw-help" th:utext="#{castle.keys}"><kbd>WASD</kbd> 걷기 <kbd>←→</kbd> 시점 <kbd>Tab</kbd> 선택 <kbd>E</kbd> 상호작용 <kbd>M</kbd> 지도 <kbd>B</kbd> 가방 <kbd>H</kbd> 도움말</p>
+</main>
+
+<div id="toast-zone"></div>
+<script th:inline="javascript">
+    window.CASTLE = {
+        me: /*[[${me}]]*/ null,
+        from: /*[[${from}]]*/ null,
+        houseColors: /*[[${houseColors}]]*/ {}
+    };
+    // 물약 공방 창(alchemy.js)이 쓰는 문구: messages*.properties 에서 언어에 맞게 채운다
+    window.I18N = {
+        /*[# th:each="k : ${ {'al.bag','al.coins','al.coins.tip','al.bag.keys','al.brew','al.brew.keys','al.shop','al.shop.keys','al.shop.sell','al.shop.buy','al.again','al.tobag','common.close'} }"]*/
+        [[${k}]]: [[${#messages.msg(k)}]],
+        /*[/]*/
+    };
+</script>
+<script type="importmap">
+    { "imports": { "three": "/js/lib/three.module.js" } }
+</script>
+<script th:src="@{/js/common.js}"></script>
+<!-- 물약 공방(가방·가마솥·상점): castle.js 보다 먼저 읽어서 window.Alchemy 를 준비해 둔다 -->
+<script th:src="@{/js/alchemy.js}"></script>
+<script type="module" th:src="@{/js/castle.js}"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# ════════════════════════════════════════════════
+#  노크턴 설정 파일 (YAML 은 한글을 그대로 쓸 수 있어요)
+# ════════════════════════════════════════════════
+
+# ───────── 사이트 정보: 이름은 여기만 바꾸면 모든 화면에 반영 ─────────
+academy:
+  name: 노크턴
+  english-name: Nocturne
+  tagline: 별이 뜨면 문이 열리는 밤의 마법 학교. 촛불 아래 모여 각자의 주문을 연습해요.
+  upload-dir: uploads            # 업로드 파일이 저장되는 폴더
+  demo:
+    enabled: true                # DB 가 비어 있을 때 시연용 계정/방 생성
+    history-days: 14             # 시연용 과거 기록 일수 (0 이면 만들지 않음)
+  stats:
+    interval-ms: 600000          # 통계 자동 가공 주기 (10분)
+
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 60m
+
+spring:
+  application:
+    name: nocturne
+  # ───────── DB: SQLite (프로젝트 폴더/data/academy.db 파일 하나에 모두 저장) ─────────
+  datasource:
+    url: jdbc:sqlite:data/academy.db?busy_timeout=5000
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1       # SQLite 는 동시에 한 명만 쓸 수 있어서 커넥션 1개
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update           # 엔티티를 보고 테이블을 자동으로 만들고/고친다
+    open-in-view: false
+    show-sql: false
+  # ───────── HTML 폼에서도 PUT/DELETE 쓰기 (숨은 _method 필드) ─────────
+  mvc:
+    hiddenmethod:
+      filter:
+        enabled: true
+  # ───────── 파일 업로드 크기 제한 ─────────
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  # ───────── 다국어 메시지 (messages.properties) ─────────
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  thymeleaf:
+    cache: false
+
+# ───────── 로그: 콘솔 + logs/academy.log 파일 ─────────
+logging:
+  file:
+    name: logs/academy.log
+  level:
+    com.academy: INFO

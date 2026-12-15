@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editing} ? '자습실 꾸미기' : '자습실 만들기')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('rooms')}"></nav>
+
+<main class="container">
+    <div class="form-wrap wide">
+        <div class="pixel-box stained">
+            <div class="form-head">
+                <div class="emoji" th:text="${editing} ? '🎨' : '🕯️'">🕯️</div>
+                <h1 th:text="${editing} ? '자습실 꾸미기' : '새 자습실에 등불 밝히기'">자습실 만들기</h1>
+                <p>함께 공부할 친구들을 위한 방을 준비해요</p>
+            </div>
+
+            <!-- 만들 때는 POST /rooms, 고칠 때는 PUT /rooms/{id} (th:method 가 숨은 _method 필드를 만든다) -->
+            <form th:action="${editing} ? @{/rooms/{id}(id=${roomId})} : @{/rooms}"
+                  th:method="${editing} ? 'put' : 'post'" th:object="${form}" novalidate>
+                <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'error'">
+                    <label for="title">방 이름</label>
+                    <input class="input" th:field="*{title}" placeholder="예) 📚 시험기간 도서관" maxlength="40">
+                    <div class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('description')} ? 'error'">
+                    <label for="description">소개 <span class="hint">200자까지</span></label>
+                    <textarea class="input" th:field="*{description}" rows="3" placeholder="어떤 사람들이 모이면 좋을까요?"></textarea>
+                    <div class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('theme')} ? 'error'">
+                    <label>테마 <span class="hint">3D 방의 모습이 바뀌어요</span></label>
+                    <div class="choice-grid four">
+                        <label class="choice" th:each="t : ${themes}" >
+                            <input type="radio" th:field="*{theme}" th:value="${t}">
+                            <span><b th:text="${t.name() == 'LIBRARY'} ? '📚' : (${t.name() == 'GREENHOUSE'} ? '🌿' : (${t.name() == 'OBSERVATORY'} ? '🔭' : '🧪'))">📚</b><small th:text="${t.label}">테마</small></span>
+                        </label>
+                    </div>
+                    <div class="field-error" th:if="${#fields.hasErrors('theme')}" th:errors="*{theme}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('visibility')} ? 'error'">
+                    <label>공개 범위 <span class="hint">비공개 방은 초대장을 받은 친구만 들어올 수 있어요</span></label>
+                    <div class="choice-grid">
+                        <label class="choice"><input type="radio" th:field="*{visibility}" value="PUBLIC"><span><b>🕯️</b><small>공개 (목록에 보여요)</small></span></label>
+                        <label class="choice"><input type="radio" th:field="*{visibility}" value="PRIVATE"><span><b>🔒</b><small>비공개 (초대장으로만)</small></span></label>
+                    </div>
+                    <div class="field-error" th:if="${#fields.hasErrors('visibility')}" th:errors="*{visibility}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('maxMembers')} ? 'error'">
+                    <label for="maxMembers">정원 <span class="hint">2 ~ 12명</span></label>
+                    <input class="input" type="number" th:field="*{maxMembers}" min="2" max="12">
+                    <div class="field-error" th:if="${#fields.hasErrors('maxMembers')}" th:errors="*{maxMembers}"></div>
+                </div>
+                <div class="form-actions">
+                    <a class="btn ghost" th:href="${editing} ? @{/rooms/{id}(id=${roomId})} : @{/rooms}">취소</a>
+                    <button class="btn big" type="submit" th:text="${editing} ? '저장하기' : '✨ 만들기'">만들기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

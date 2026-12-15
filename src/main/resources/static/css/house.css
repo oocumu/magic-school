@@ -1,0 +1,76 @@
+/* ════════════════════════════════════════════════════════════
+   기숙사 (입학 신청 카드 + 자습실 복도의 휴게실 카드)
+   style.css 의 색 변수(--ink, --parchment ...)를 그대로 쓴다.
+   ════════════════════════════════════════════════════════════ */
+
+/* 기숙사마다 대표 색과 휴게실 배경 */
+.STAR   { --hc: #ffd66b; --hbg: linear-gradient(160deg, #1b1f3d 0%, #2c2a55 60%, #4a3a1c 100%); }
+.MOON   { --hc: #b9a6ff; --hbg: linear-gradient(160deg, #1c1830 0%, #2e2546 60%, #3d3550 100%); }
+.DAWN   { --hc: #ff9fb8; --hbg: linear-gradient(160deg, #3a1a1c 0%, #5c2a2a 55%, #8a4a2c 100%); }
+.FOREST { --hc: #8fe3b5; --hbg: linear-gradient(160deg, #142218 0%, #1f3a26 60%, #3e2c18 100%); }
+
+/* ── 입학 신청: 기숙사 카드 4장 ── */
+.house-hint { margin: 2px 0 10px; font-size: 13px; color: var(--ink-soft); }
+.house-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.house-card { position: relative; cursor: var(--cur-pointer); display: block; }
+.house-card input { position: absolute; opacity: 0; pointer-events: none; }
+.house-body {
+  display: flex; flex-direction: column; gap: 6px; height: 100%;
+  padding: 14px 12px 12px; border: 3px solid var(--ink); border-top: 10px solid var(--hc);
+  background: var(--hbg); color: #f3e6c8; box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .1s, box-shadow .1s;
+}
+.house-crest {
+  width: 46px; height: 46px; display: grid; place-items: center; font-size: 26px;
+  background: rgba(0, 0, 0, .35); border: 3px solid var(--hc); box-shadow: 2px 2px 0 #000;
+}
+.house-name { font-size: 16px; color: var(--hc); text-shadow: 2px 2px 0 #000; }
+.house-desc { font-size: 12.5px; line-height: 1.5; }
+.house-lounge { font-size: 11.5px; line-height: 1.5; opacity: .8; border-top: 2px dashed rgba(243, 230, 200, .25); padding-top: 6px; }
+.house-pick { display: none; align-self: flex-start; font-size: 12px; background: var(--hc); color: var(--ink); padding: 2px 8px; border: 2px solid var(--ink); }
+.house-card:hover .house-body { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.house-card input:checked + .house-body { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--ink), 0 0 0 3px var(--hc) inset; }
+.house-card input:checked + .house-body .house-pick { display: inline-block; }
+.house-card input:focus-visible + .house-body { outline: 3px dashed var(--hc); outline-offset: 2px; }
+@media (max-width: 560px) { .house-grid { grid-template-columns: 1fr; } }
+
+/* ── 자습실 복도: 휴게실 섹션 ── */
+.lounge-title { margin: 26px 0 12px; font-size: 18px; color: #f3e6c8; text-shadow: 2px 2px 0 #000; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.lounge-title small { font-size: 12px; opacity: .7; }
+.lounge-section { margin-top: 8px; }
+.lounge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.lounge-card {
+  position: relative; display: flex; gap: 12px; align-items: center; padding: 12px;
+  background: var(--hbg) !important; color: #f3e6c8; border-top: 8px solid var(--hc) !important;
+  text-decoration: none; min-width: 0;
+}
+.lounge-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--hc); text-shadow: 2px 2px 0 #000; }
+.lounge-card p { margin: 0; font-size: 12px; line-height: 1.5; opacity: .85; }
+.lounge-art {
+  flex: none; width: 56px; height: 56px; display: grid; place-items: center; font-size: 28px;
+  background: rgba(0, 0, 0, .35); border: 3px solid var(--hc); box-shadow: 2px 2px 0 #000;
+}
+.lounge-info { min-width: 0; flex: 1; }
+.lounge-card .live { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--hc); }
+
+/* 내 기숙사 휴게실은 한 줄을 다 쓰며 크게 */
+.lounge-card.mine { grid-column: 1 / -1; padding: 18px; gap: 18px; }
+.lounge-card.mine .lounge-art { width: 84px; height: 84px; font-size: 42px; animation: crest-glow 2.4s steps(4) infinite; }
+.lounge-card.mine h3 { font-size: 20px; }
+.lounge-card.mine p { font-size: 13px; }
+.lounge-card.mine .go { flex: none; white-space: nowrap; }
+.lounge-card.mine:hover { transform: translate(-2px, -2px); }
+.mine-tag { display: inline-block; font-size: 11px; background: var(--hc); color: var(--ink); padding: 1px 7px; border: 2px solid var(--ink); margin-bottom: 6px; }
+@keyframes crest-glow { 50% { box-shadow: 2px 2px 0 #000, 0 0 18px var(--hc); } }
+
+/* 다른 기숙사(또는 비회원)는 잠긴 문 */
+.lounge-card.locked { filter: grayscale(.55) brightness(.75); cursor: var(--cur-locked); }
+.lounge-card.locked .lock { font-size: 13px; }
+
+@media (max-width: 860px) {
+  .lounge-grid { grid-template-columns: 1fr; }
+  .lounge-card.mine { flex-wrap: wrap; }
+}
+/* 비회원은 잠긴 카드 4개 → 2열 */
+.lounge-grid:not(:has(.mine)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 860px) { .lounge-grid:not(:has(.mine)) { grid-template-columns: 1fr; } }

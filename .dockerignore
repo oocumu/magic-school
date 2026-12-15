@@ -1,0 +1,11 @@
+target/
+data/
+logs/
+uploads/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.git/
+*.md
