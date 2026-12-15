@@ -25,10 +25,8 @@ RUN groupadd --system app && useradd --system --gid app --home /app app \
  && mkdir -p /app /data/uploads /data/logs && chown -R app:app /app /data
 WORKDIR /app
 COPY --from=build /src/target/*.jar /app/app.jar
-USER app
 
 # DB·업로드·로그가 저장되는 곳. 플랫폼에서 여기에 "볼륨(영구 디스크)"을 붙인다
-VOLUME ["/data"]
 EXPOSE 8080
 
 # 상태 확인: 8080 포트가 열려 있는지 (JRE 이미지엔 wget/curl 이 없을 수 있어 bash 로 확인)
