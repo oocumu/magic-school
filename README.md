@@ -1,6 +1,7 @@
 # 노크턴 (Nocturne)
 
-밤의 마법 학교 컨셉의 온라인 모각작 사이트 · 웹프로그래밍 기말 프로젝트
+밤의 마법 학교 컨셉의 온라인 사이트
+웹프로그래밍 기말 프로젝트
 
 - Eclipse: File → Import → Maven → Existing Maven Projects → 이 폴더 선택 (Java 17)
 - 실행: `src/main/java/com/academy/AcademyApplication.java` → Run As → Java Application (STS 가 있으면 Spring Boot App) → http://localhost:8080
