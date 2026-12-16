@@ -27,10 +27,14 @@ import java.util.*;
  * 회원마다 정해진 생활 패턴(아침형/올빼미형, 뽀모도로 25분/50분 등)을 따라 쌓고,
  * 이어서 통계 프로그램(StatsAggregator)을 돌려 통계 화면이 비어 보이지 않게 한다.
  * (실서비스라면 이 부분 없이 실제 사용 기록만으로 통계가 쌓인다.)
+ *
+ * 역할: 빈 DB 에 시연용 회원·방·과거 로그를 만들고 통계까지 돌린다 (academy.demo.enabled=true 일 때만).
+ * 누가 부르나: 스프링 부트가 시작 직후 자동 실행(ApplicationRunner, @Order(1))
+ * 누구를 부르나: 각종 Repository(room_visit, focus_session, event_log, alchemy_log ...) + StatsAggregator.aggregate()
  */
 @Component
 @Order(1)   // 공용 방 만들기(CommonRoomInitializer, Order 2)보다 먼저
-@ConditionalOnProperty(name = "academy.demo.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "academy.demo.enabled", havingValue = "true", matchIfMissing = false)
 public class DemoDataInitializer implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataInitializer.class);
@@ -79,6 +83,16 @@ public class DemoDataInitializer implements ApplicationRunner {
     }
 
     /** 시연용 회원의 공부 습관 + 주로 하는 일 종류 + 캐릭터 모습 */
+    /** 시연 회원 지팡이 (나무, 심, 길이, 색, 손잡이) */
+    private static final com.academy.domain.Wand[] DEMO_WANDS = {
+            new com.academy.domain.Wand("willow", "unicorn", 11, "#c9a477", "spiral"),
+            new com.academy.domain.Wand("oak", "star", 12, "#5a3b24", "crystal"),
+            new com.academy.domain.Wand("cherry", "phoenix", 10, "#8a5a34", "plain"),
+            new com.academy.domain.Wand("holly", "dragon", 13, "#2b1d14", "knot"),
+            new com.academy.domain.Wand("ebony", "unicorn", 12, "#3a2a5c", "spiral"),
+            new com.academy.domain.Wand("oak", "phoenix", 11, "#6e2a35", "knot"),
+    };
+
     private record Habit(String username, String nickname, House house, int startHour,
                          double studyChance, int sessionMinutes, int maxSessions, int roomIndex,
                          TaskCategory[] categories, AvatarLook look) { }
@@ -118,6 +132,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         for (Habit h : HABITS) {
             Member m = new Member(h.username(), encoder.encode("magic1234"), h.nickname(), h.house());
             m.changeLook(h.look());
+            m.chooseWand(DEMO_WANDS[members.size() % DEMO_WANDS.length]);   // 시연 회원은 입학식을 이미 마친 상태 (기숙사·지팡이 있음)
             members.add(memberRepository.save(m));
         }
         List<StudyRoom> rooms = List.of(

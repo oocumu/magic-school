@@ -8,7 +8,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** 메인 화면 */
+/**
+ * 메인 화면
+ *
+ * 역할: 메인(학교 안내) 화면 / 을 그린다.
+ * 누가 부르나: 브라우저(누구나)
+ * 누구를 부르나: RoomService(방 4개·대연회장), StatsQueryService.weeklyRanking → templates/index.html
+ */
 @Controller
 public class HomeController {
 

@@ -6,6 +6,10 @@ import java.time.LocalDate;
 /**
  * [통계 프로그램이 만드는 테이블] 회원별 하루 "물약 경제" 요약.
  * 원본 alchemy_log(채집·조합·판매·구매) + secret_discovery(비밀 발견)를 StatsAggregator 가 가공해서 저장한다.
+ *
+ * 역할: DB daily_alchemy_stat 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: StatsAggregator(저장), StatsQueryService.economy(읽기)
+ * 누구를 부르나: Member
  */
 @Entity
 @Table(name = "daily_alchemy_stat",

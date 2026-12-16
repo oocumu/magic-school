@@ -3,7 +3,16 @@ package com.academy.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/** 회원(마법사). */
+/**
+ * 회원(마법사).
+ *
+ * 역할: DB member 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: 거의 모든 서비스 (MemberService 가 주인)
+ * 누구를 부르나: House, Role, AvatarLook, Wand, OnboardingStep
+ *
+ * 기숙사(house)는 비어 있을 수 있다(null = 아직 말하는 모자에게 배정 전). 새 입학생은
+ * onboardingStep 이 CHARACTER → SORTING → WAND → null(끝) 순서로 진행된다.
+ */
 @Entity
 @Table(name = "member")
 public class Member {
@@ -22,8 +31,19 @@ public class Member {
     private String nickname;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private House house;
+    @Column(length = 20)
+    private House house;              // null = 아직 기숙사 배정 전 (SchemaUpgrader 가 옛 DB 의 NOT NULL 을 풀어 줌)
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private House preferredHouse;     // 가입 때 "직접 고를래요" 로 고른 기숙사 (모자가 존중해 줌)
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 12)
+    private OnboardingStep onboardingStep;   // 입학 준비 단계 (null = 다 끝남 / 예전 회원)
+
+    @Embedded
+    private Wand wand;                // 부엉이 소포로 받은 지팡이 (null = 아직)
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -44,6 +64,19 @@ public class Member {
     @Column(nullable = false, columnDefinition = "integer default 0")
     private int coins;
 
+    @Column(length = 16)
+    private String signupCode;        // 가입할 때 쓴 추천 코드 (관리자 확인용)
+
+    // ───────── 계정 관리 (v10) ─────────
+    @Column(length = 100)
+    private String email;             // 비밀번호 재설정 메일 주소 (옛 회원은 비어 있을 수 있음, 중복 검사는 서비스에서)
+
+    /** 임시 비밀번호로 바뀐 상태면 true → 로그인 후 비밀번호 변경 화면으로 강제 이동 */
+    @Column(columnDefinition = "boolean default false")
+    private Boolean mustChangePassword = false;
+
+    private LocalDateTime passwordChangedAt;   // 마지막으로 비밀번호를 바꾼 시각
+
     protected Member() { }
 
     public Member(String username, String password, String nickname, House house) {
@@ -63,8 +96,58 @@ public class Member {
 
     public void changeLook(AvatarLook look) { this.look = look; }
 
+    // ── 입학 준비(온보딩) ──
+    /** 새 입학생: 기숙사 없이 시작, 고른 기숙사는 희망으로만 기억 → 캐릭터 만들기부터 */
+    public void startOnboarding(House preferred) {
+        this.house = null;
+        this.preferredHouse = preferred;
+        this.onboardingStep = OnboardingStep.CHARACTER;
+    }
+    /** 말하는 모자가 기숙사를 정했다 → 다음은 지팡이 */
+    public void assignHouse(House house) {
+        this.house = house;
+        this.onboardingStep = OnboardingStep.WAND;
+    }
+    /** 지팡이 저장 (입학 준비 중이었다면 여기서 끝) */
+    public void chooseWand(Wand wand) {
+        this.wand = wand;
+        if (this.onboardingStep == OnboardingStep.WAND) this.onboardingStep = null;
+    }
+    public void moveOnboardingTo(OnboardingStep step) { this.onboardingStep = step; }
+    /** 지금 해야 할 입학 준비 단계 (없으면 null). 기숙사가 비어 있으면 최소한 배정부터 */
+    public OnboardingStep currentOnboardingStep() {
+        if (onboardingStep != null) return onboardingStep;
+        return house == null ? OnboardingStep.SORTING : null;
+    }
+    public House getPreferredHouse() { return preferredHouse; }
+    public OnboardingStep getOnboardingStep() { return onboardingStep; }
+    /** 지팡이 (값이 덜 차 있으면 null) */
+    public Wand getWand() { return wand != null && wand.isComplete() ? wand : null; }
+
     public void changeAvatar(String avatarFileName) { this.avatarFileName = avatarFileName; }
     public void promoteToAdmin() { this.role = Role.ADMIN; }
+    public boolean isAdmin() { return role == Role.ADMIN; }
+    public String getSignupCode() { return signupCode; }
+    public void setSignupCode(String signupCode) { this.signupCode = signupCode; }
+
+    public String getEmail() { return email; }
+    public void changeEmail(String email) { this.email = email; }
+    public boolean isMustChangePassword() { return Boolean.TRUE.equals(mustChangePassword); }
+    public LocalDateTime getPasswordChangedAt() { return passwordChangedAt; }
+
+    /** 본인이 새 비밀번호로 바꿈 (BCrypt 값) → 강제 변경 표시 해제 */
+    public void changePassword(String encoded) {
+        this.password = encoded;
+        this.mustChangePassword = false;
+        this.passwordChangedAt = LocalDateTime.now();
+    }
+
+    /** 관리자가 임시 비밀번호를 발급 (BCrypt 값) → 다음 로그인 때 바꾸게 표시 */
+    public void resetToTemporaryPassword(String encoded) {
+        this.password = encoded;
+        this.mustChangePassword = true;
+        this.passwordChangedAt = LocalDateTime.now();
+    }
 
     public Long getId() { return id; }
     public String getUsername() { return username; }

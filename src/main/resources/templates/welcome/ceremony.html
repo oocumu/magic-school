@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!--
+  입학 준비 ②③ 입학식 (연회장 한 장면에서 이어짐)
+   ② /welcome/sorting : 의자에 앉은 내 캐릭터 + 머리 위 말하는 모자. 대화창에서 질문 6개 → 서버가 배정 → 교복에 색이 입혀짐
+   ③ /welcome/wand    : 어둠 속에서 부엉이가 날아와 소포를 손에 떨궈 줌 → 오른쪽에서 지팡이 고르기 창이 밀려 들어옴
+   /me/wand (mode=change) : 부엉이 없이 지팡이 고르기 창만
+  그리는 것은 전부 onboarding.js (Three.js). 서버 값은 window.ONBOARD 로 넘긴다.
+-->
+<head th:replace="~{fragments/layout :: head('입학식')}"></head>
+<body class="ob-body ob-ceremony">
+
+
+<header th:replace="~{welcome/parts :: obTop(${mode == 'change'} ? 0 : (${stage == 'WAND'} ? 3 : 2))}"></header>
+
+<main class="ob-scene" id="ob-scene">
+    <div id="ob-stage" class="ob-stage" aria-hidden="true"></div>
+    <div id="ob-vignette" class="ob-vignette" aria-hidden="true"></div>
+    <div id="ob-fade" class="ob-fade" aria-hidden="true"></div>
+    <div id="ob-fallback" class="ob-fallback" hidden>이 브라우저에서는 3D 연회장을 그릴 수 없어요. 대화는 그대로 이어져요.</div>
+
+    <!-- 기숙사 발표 배너 -->
+    <div id="ob-banner" class="ob-banner" hidden aria-live="assertive">
+        <span class="ob-banner-crest" id="ob-banner-crest">⭐</span>
+        <b class="ob-banner-name nobr" id="ob-banner-name">아스트렐 기숙사</b>
+        <span class="ob-banner-desc" id="ob-banner-desc"></span>
+    </div>
+
+    <!-- 비주얼 노벨식 대화창 -->
+    <section id="ob-dialog" class="ob-dialog" hidden aria-live="polite">
+        <div class="ob-nameplate nobr" id="ob-name">말하는 모자</div>
+        <p class="ob-text" id="ob-text"></p>
+        <div class="ob-choices" id="ob-choices" role="group" aria-label="대답 고르기"></div>
+        <span class="ob-next-hint nobr" id="ob-next" hidden>▼ 클릭 · Enter</span>
+        <span class="ob-progress nobr" id="ob-progress" hidden></span>
+    </section>
+
+    <button type="button" id="ob-skip" class="ob-skip nobr" hidden title="연출 건너뛰기 (Esc)">건너뛰기 ▶▶</button>
+
+    <!-- 지팡이 고르기 창 (오른쪽에서 밀려 들어옴) -->
+    <aside id="ob-wand-panel" class="ob-wand-panel" hidden aria-labelledby="ob-wand-title">
+        <div class="ob-wp-head">
+            <h2 id="ob-wand-title" class="nobr">🪄 지팡이 고르기</h2>
+            <p>소포 안에는 아직 주인을 기다리는 지팡이 재료가 들어 있어요. 마음에 드는 대로 골라 보세요.</p>
+        </div>
+        <div class="ob-wp-preview"><div id="ob-wand-preview"></div><span class="ob-wp-summary" id="ob-wand-summary"></span></div>
+        <div class="ob-wp-body">
+            <fieldset class="ob-wp-group"><legend class="nobr">🌳 나무</legend><div class="ob-opts" id="ob-opt-wood"></div><p class="ob-desc" id="ob-desc-wood"></p></fieldset>
+            <fieldset class="ob-wp-group"><legend class="nobr">✨ 심</legend><div class="ob-opts" id="ob-opt-core"></div><p class="ob-desc" id="ob-desc-core"></p></fieldset>
+            <fieldset class="ob-wp-group"><legend class="nobr">📏 길이 <b id="ob-len-out">11인치</b></legend>
+                <input type="range" id="ob-len" min="9" max="14" step="1" value="11" aria-label="지팡이 길이(인치)">
+                <div class="ob-len-scale"><span>9</span><span>14인치</span></div>
+            </fieldset>
+            <fieldset class="ob-wp-group"><legend class="nobr">🎨 몸통 색</legend><div class="ob-swatches" id="ob-opt-color"></div></fieldset>
+            <fieldset class="ob-wp-group"><legend class="nobr">✋ 손잡이</legend><div class="ob-opts" id="ob-opt-handle"></div><p class="ob-desc" id="ob-desc-handle"></p></fieldset>
+        </div>
+        <div class="ob-wp-foot">
+            <a class="btn ghost nobr" th:if="${mode == 'change'}" th:href="@{/me}">취소</a>
+            <button type="button" class="btn big nobr" id="ob-wand-save">이 지팡이로 할게요</button>
+        </div>
+    </aside>
+
+    <!-- 끝: 학교 생활 시작하기 -->
+    <div id="ob-finish" class="ob-finish" hidden>
+        <a class="btn big nobr" id="ob-start" th:href="@{/welcome/done}">🏰 학교 생활 시작하기</a>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:inline="javascript">
+    window.ONBOARD = {
+        stage: /*[[${stage}]]*/ 'SORTING',
+        mode: /*[[${mode}]]*/ 'ceremony',
+        me: /*[[${me}]]*/ null,
+        wand: /*[[${wand}]]*/ null,
+        preferred: /*[[${member.preferredHouse?.name()}]]*/ null
+    };
+</script>
+<script type="importmap">
+    { "imports": { "three": "/js/lib/three.module.js" } }
+</script>
+<script th:src="@{/js/common.js}"></script>
+<script type="module" th:src="@{/js/onboarding.js}"></script>
+</body>
+</html>

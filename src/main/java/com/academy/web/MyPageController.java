@@ -23,7 +23,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** 마이페이지: 내 통계, 칭호, 프로필 수정, 프로필 사진 업로드 */
+/**
+ * 마이페이지: 내 통계, 칭호, 프로필 수정, 프로필 사진 업로드
+ *
+ * 역할: 마이페이지(/me): 내 통계·칭호·하루 표·물약 카드, 프로필 수정, 캐릭터 꾸미기, 프로필 사진.
+ * 누가 부르나: 브라우저(회원)
+ * 누구를 부르나: MemberService, StatsQueryService, FocusService, TimetableService, RoomService, AlchemyService → templates/me/*.html
+ */
 @Controller
 @RequestMapping("/me")
 public class MyPageController {

@@ -3,7 +3,13 @@ package com.academy.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/** 자습실(방). */
+/**
+ * 자습실(방).
+ *
+ * 역할: DB study_room 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: RoomService(주인), CastleService, PresenceService, 초기화 클래스들
+ * 누구를 부르나: Member(방장), RoomTheme, RoomVisibility, House
+ */
 @Entity
 @Table(name = "study_room")
 public class StudyRoom {

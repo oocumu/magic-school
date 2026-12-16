@@ -18,11 +18,21 @@
             <form th:action="@{/signup}" th:object="${form}" method="post" novalidate>
                 <div class="alert err" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
 
+                <div class="field" th:classappend="${#fields.hasErrors('signupCode')} ? 'error'">
+                    <label for="signupCode"><span th:text="#{signup.code}">추천 코드</span><span class="hint" th:text="#{signup.code.hint}">관리자에게 받은 코드</span></label>
+                    <input class="input" th:field="*{signupCode}" autocomplete="off" placeholder="NOC-XXXXXX" style="text-transform:uppercase;letter-spacing:1px">
+                    <div class="field-error" th:if="${#fields.hasErrors('signupCode')}" th:errors="*{signupCode}">에러</div>
+                </div>
                 <div class="field" th:classappend="${#fields.hasErrors('username')} ? 'error'">
                     <label for="username"><span th:text="#{signup.username}">아이디</span><span class="hint" th:text="#{signup.username.hint}">힌트</span></label>
                     <input class="input" th:field="*{username}" autocomplete="username" data-check-username>
                     <div class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">에러</div>
                     <div class="field-ok" id="username-check" hidden></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'error'">
+                    <label for="email"><span th:text="#{signup.email}">이메일</span><span class="hint" th:text="#{signup.email.hint}">힌트</span></label>
+                    <input class="input" type="email" th:field="*{email}" autocomplete="email" maxlength="100" placeholder="luna@example.com">
+                    <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">에러</div>
                 </div>
                 <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'error'">
                     <label for="password"><span th:text="#{signup.password}">비밀번호</span><span class="hint" th:text="#{signup.password.hint}">힌트</span></label>
@@ -41,8 +51,15 @@
                 </div>
                 <div class="field" th:classappend="${#fields.hasErrors('house')} ? 'error'">
                     <label th:text="#{signup.house}">기숙사</label>
-                    <p class="house-hint">기숙사마다 전용 휴게실이 있어요. 같은 기숙사 마법사끼리만 들어가서 모여 이야기할 수 있어요.</p>
-                    <div class="house-grid">
+                    <p class="house-hint" th:text="#{signup.house.hint}">입학식에서 말하는 모자가 기숙사를 정해 줘요.</p>
+                    <!-- 기숙사 정하는 방법: 기본은 모자에게 맡기기. "직접 고를래요"를 누르면 아래 카드 4장이 열린다 -->
+                    <div class="hat-choice" role="radiogroup">
+                        <label class="hat-opt"><input type="radio" name="letHatChoose" value="true" th:checked="*{letHatChoose}">
+                            <span><b class="nobr" th:text="#{signup.house.hat}">🎩 모자에게 맡길게요 (추천)</b><small th:text="#{signup.house.hat.desc}">질문 몇 개에 답하면 모자가 골라 줘요</small></span></label>
+                        <label class="hat-opt"><input type="radio" name="letHatChoose" value="false" th:checked="*{!letHatChoose}">
+                            <span><b class="nobr" th:text="#{signup.house.pick}">직접 고를래요</b><small th:text="#{signup.house.pick.desc}">모자가 내 마음을 존중해 줄 거예요</small></span></label>
+                    </div>
+                    <div class="house-grid" id="house-pick-grid" th:hidden="*{letHatChoose}">
                         <label class="house-card" th:each="h : ${houses}" th:classappend="${h}" th:style="'--hc:' + ${h.color}">
                             <input type="radio" th:field="*{house}" th:value="${h}">
                             <span class="house-body">
@@ -71,5 +88,14 @@
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <th:block th:replace="~{fragments/layout :: flash}"></th:block>
 <script th:src="@{/js/common.js}"></script>
+<script>
+    // "직접 고를래요"를 고르면 기숙사 카드 4장을 보여 준다 (모자에게 맡기면 숨기고 선택도 지움)
+    document.querySelectorAll('input[name="letHatChoose"]').forEach(r => r.addEventListener('change', () => {
+        const pick = document.querySelector('input[name="letHatChoose"]:checked').value === 'false';
+        const grid = document.getElementById('house-pick-grid');
+        grid.hidden = !pick;
+        if (!pick) grid.querySelectorAll('input[type=radio]').forEach(i => i.checked = false);
+    }));
+</script>
 </body>
 </html>

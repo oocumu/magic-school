@@ -17,7 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** "지금 하는 일" 공유 + 응원 */
+/**
+ * "지금 하는 일" 공유 + 응원
+ *
+ * 역할: "지금 하는 일" 카드 올리기/수정/삭제와 응원 보내기 (응원은 event_log 에도 기록).
+ * 누가 부르나: TaskApiController
+ * 누구를 부르나: TaskPostRepository, CheerRepository, RoomService, MemberService, EventLogger
+ */
 @Service
 @Transactional(readOnly = true)
 public class TaskService {

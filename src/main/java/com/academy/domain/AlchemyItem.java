@@ -6,6 +6,10 @@ import java.util.Optional;
 /**
  * 물약 공방 아이템 목록 (재료 + 물약).
  * DB 에는 이름(enum 상수)만 저장하고, 이름·그림·가격은 여기서 정한다.
+ *
+ * 역할: 정해진 값 목록(enum). DB 에는 상수 이름이 문자열로 저장된다.
+ * 누가 부르나: AlchemyService, AlchemyRecipe, GatherSpotType, Inventory, StatsQueryService
+ * 누구를 부르나: 없음 (DB 에는 이름만 저장)
  */
 public enum AlchemyItem {
     // ── 재료: 안뜰 ──

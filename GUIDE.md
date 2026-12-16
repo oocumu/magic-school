@@ -1,10 +1,33 @@
 # 노크턴 (Nocturne) 프로젝트 가이드
 
-밤의 고딕 마법 학교 컨셉의 온라인 모각작(모여서 각자 작업) 사이트예요. 자습실에 들어가면 픽셀 3D 방에 다른 사람들이 책상에 앉아 있고, 집중 타이머와 입장·퇴장 기록이 쌓이면 별도의 통계 프로그램이 이 기록을 가공해서 DB에 저장해요.
+밤의 고딕 마법 학교 컨셉의, 함께 모여 각자 집중하는 온라인 자습 사이트예요. 자습실에 들어가면 픽셀 3D 방에 다른 사람들이 책상에 앉아 있고, 집중 타이머와 입장·퇴장 기록이 쌓이면 별도의 통계 프로그램이 이 기록을 가공해서 DB에 저장해요.
 
 이 문서는 Eclipse에서 프로젝트를 열고 실행하는 방법, 어떤 파일이 어느 경로에 왜 있는지, 요청이 어떤 순서로 흐르는지, 발표 때 무엇을 보여 주면 되는지를 정리한 것이에요.
 
-## 0-000. v6~v9 + 제출 전 점검 (가장 최근, 먼저 읽기)
+## 0-0000. v10 (2026-12-16, 가장 최근, 먼저 읽기)
+
+> 코드 파일마다 역할·누가 부르나·누구를 부르나는 **CODE-MAP.md**, 요청이 어떤 파일을 거쳐 흐르는지는 **FLOW.md** (그림 포함)에 정리했어요. 각 Java 클래스 맨 위 주석에도 같은 세 줄이 있어요.
+
+| 기능 | 파일 | 한 줄 설명 |
+|---|---|---|
+| 추천 코드로만 가입 | `domain/SignupCode`, `service/SignupCodeService`, `web/AdminPageController`, `templates/admin/codes.html` | 관리자가 `/admin/codes`에서 코드(NOC-XXXXXX, 횟수·기한)를 만들고, 가입할 때 그 코드를 한 번 사용 처리해요. |
+| 내 정보·비밀번호 | `web/AccountController`, `service/AccountService`, `templates/me/account.html`, `me/password.html` | 이메일 변경, 비밀번호 변경(현재 비밀번호 확인 + BCrypt). |
+| 관리자 회원 관리 | `web/AdminMemberController`, `templates/admin/members.html`, `service/MailService` | 임시 비밀번호 발급 → 메일 발송(메일 설정이 없으면 관리자 화면에 한 번만 표시) → 그 회원은 로그인하자마자 비밀번호 변경 화면으로 강제 이동(`config/PasswordChangeInterceptor`). |
+| 비밀번호 재설정 링크 | `web/PasswordResetController`, `service/PasswordResetService`, `domain/PasswordResetToken` | 실전 방식: 본인이 `/password/forgot`에서 요청 → 30분짜리 1회용 링크를 메일로. 토큰은 SHA-256 해시로만 저장, 계정이 있든 없든 같은 안내 문구(계정 추측 방지). |
+| 입학식 | `web/OnboardingPageController`, `api/OnboardingApiController`, `service/SortingService`, `service/OnboardingService`, `config/OnboardingInterceptor`, `static/js/onboarding.js`, `templates/welcome/*` | 가입 → `/welcome/character` 캐릭터 만들기(무채색 교복) → `/welcome/sorting` 말하는 모자와 6문항 대화(점수 계산은 서버) → 교복이 기숙사 색으로 반짝 변신 → 부엉이가 소포를 떨궈 줌 → `/welcome/wand` 지팡이 고르기 → 성으로. |
+| 지팡이 | `domain/Wand`(@Embeddable), `/me/wand` | 나무·심·길이·색·손잡이를 member 테이블에 저장, 성과 방의 캐릭터가 손에 들어요. |
+| 새 캐릭터 | `static/js/wizard.js`, `domain/AvatarLook`(sparkle, blush) | 큰 머리 복셀 치비. 눈 반짝임·볼터치를 꾸미기에서 켜고 끌 수 있어요. |
+| 소리 | `static/js/sound.js` | 음악 파일 없이 Web Audio로 합성한 클릭 "딸깍" + 신비로운 배경 음악. 위쪽 🎵/🔔 버튼으로 켜고 끔(브라우저에 저장). |
+| 기숙사 이름 | `domain/House`, `domain/RoomTheme` | 아스트렐(astrum, 별)·루나리스(luna, 달)·오렐리아(aurora, 새벽)·실바린(silva, 숲). |
+| 시연 데이터 끔 | `application.yml` `academy.demo.enabled: ${DEMO_ENABLED:false}` | 이제 기본은 빈 학교(관리자 admin / admin1234 하나 + 공용 방). 발표용 가짜 기록이 필요하면 `DEMO_ENABLED=true`로 실행하고 DB를 지운 뒤 다시 켜요. |
+| 홈 화면 | `templates/index.html`, `static/css/style.css` | 정보 전달 위주로 정리: 제목·한 줄 설명·등교하기 → 3단계 시작법 → 성 안내도 → 조작법. |
+
+### 발표 질문 대비 (v10)
+- **"임시 비밀번호를 관리자가 보내는 게 안전한가?"** 관리자가 비밀번호를 알게 되는 단점이 있어서, 실제 서비스에서 쓰는 **본인 요청 재설정 링크**도 같이 만들었어요. 임시 비밀번호는 로그인 직후 바꾸도록 강제하고, 비밀번호·토큰은 로그에 남기지 않아요.
+- **"기숙사 점수는 왜 서버에서?"** 브라우저에서 계산하면 개발자 도구로 결과를 바꿀 수 있어서, 질문만 내려 주고 가중치는 `SortingService`에만 있어요.
+- **"배정 전 회원이 다른 화면에 들어가면?"** `OnboardingInterceptor`가 지금 단계로 돌려보내고, API는 403 JSON을 돌려줘요.
+
+## 0-000. v6~v9 + 제출 전 점검
 
 > **이전 버전의 `data/academy.db`를 쓰고 있었다면 지우고 다시 실행하세요.** 새 테이블(`alchemy_log`, `inventory`, `secret_discovery`, `daily_alchemy_stat`)과 새 방(대도서관)이 들어가요. 제출 zip 안의 DB는 이미 새로 만든 것이에요.
 
@@ -212,10 +235,10 @@
 ### 시연 계정
 | 아이디 | 비밀번호 | 설명 |
 |---|---|---|
-| `luna` | `magic1234` | 일반 회원 (밤형) — 공유한 하루 표 예시: `/timetables/demo1share` |
-| `hoot` | `magic1234` | 일반 회원 (새벽형) |
-| `mintie`, `peach`, `cocoa`, `sunny` | `magic1234` | 일반 회원 |
-| `admin` | `admin1234` | 관리자 (통계 즉시 재가공 버튼이 보임) |
+| `admin` | `admin1234` | 관리자 (추천 코드·회원 관리·통계 즉시 재가공). **처음 로그인하면 비밀번호부터 바꾸세요.** |
+
+> v10부터 시연용 가짜 회원(luna, hoot …)은 기본으로 만들지 않아요. 필요하면 `DEMO_ENABLED=true` 환경변수(또는 application.yml의 `academy.demo.enabled: true`)로 켜고 `data/academy.db`를 지운 뒤 실행하세요. 그때만 `luna`/`hoot`/`mintie`/`peach`/`cocoa`/`sunny` (비밀번호 `magic1234`)가 생겨요.
+> 새 회원 가입: admin으로 로그인 → 👥/🔑 메뉴의 **추천 코드** → 코드 만들기 → 그 코드로 입학 신청.
 
 > 같이 있는 느낌을 보여 주려면 **크롬 일반 창 + 시크릿 창**에 서로 다른 계정으로 로그인해서 같은 방에 들어가 보세요. 3D 방에 두 마법사가 나타나고, 한쪽에서 응원하면 다른 쪽에 반짝이가 터져요.
 
@@ -460,6 +483,18 @@ magic-academy/
 
 ---
 
+
+### 통계는 이렇게 만들어져요 (예전 통계 화면 위쪽 그림을 여기로 옮김)
+
+```
+① 수집                         ② 가공                          ③ 저장                                 ④ 보여주기
+입장·퇴장·타이머·응원·      ▶  구간 자르기 · 스윕 라인     ▶  하루 요약 · 시간대 혼잡도 ·        ▶  랭킹 · 기숙사 컵 ·
+물약 공방·비밀                  StatsAggregator                 칭호 · 물약 경제                         물약 경제 · 히트맵
+event_log · room_visit ·        (10분마다 / 단독 실행)          daily_stat · room_hourly_stat ·          통계 화면 · 마이페이지
+focus_session · alchemy_log ·                                   member_badge · daily_alchemy_stat
+secret_discovery
+```
+
 ## 8. ★ 추가 프로그램: 픽셀 3D 자습실 (Three.js)
 
 `static/js/room3d.js` (라이브러리는 `static/js/lib/three.module.js`에 포함해서 인터넷 없이도 동작)
@@ -481,7 +516,7 @@ magic-academy/
 3. **성 탐험 (2분)**: WASD로 복도 걷기 → 문 앞에서 인원 확인 → `M` 지도 → 대계단 탑의 움직이는 계단 올라타기 → 화장실 세면대로 비밀의 방 찾기(🗝️ 카운트 올라가는 것 보여 주기) → 내 기숙사 휴게실 / 다른 기숙사 휴게실은 잠김(403)
 4. **대도서관 (1분)**: 대도서관 문 클릭 → 열람석 의자를 눌러 앉기 → 타이머 시작(머리 위 촛불) → 시크릿 창의 다른 계정과 채팅·응원 → 철문 너머 열람 제한 구역(7번째 비밀)
 5. **물약 만들기 (2분)**: 안뜰·금지된 숲에서 채집(`E`) → 같은 곳 다시 캐면 "아직 자라는 중"(서버 429) → `B` 가방 → 물약 교실 가마솥에서 조합서 고르고 재료 넣고 젓기 → 등급 → 부엉이 상점에서 팔아 골드 올라가는 것
-6. **데이터 구성 프로그램 + 물약 경제 (2분)**: 통계 화면 파이프라인 그림 → `StatsBatchApplication` 단독 실행 Console 결과(`daily_alchemy_stat` 행 수) → 통계 화면 "⚗️ 물약 경제"(조합왕·가장 많이 캔 재료) → `StatsAggregator`의 구간 자르기·스윕 라인·`AlchemyDay` 코드
+6. **데이터 구성 프로그램 + 물약 경제 (2분)**: GUIDE §7의 파이프라인 그림(또는 FLOW.md (f)) → `StatsBatchApplication` 단독 실행 Console 결과(`daily_alchemy_stat` 행 수) → 통계 화면 "⚗️ 물약 경제"(조합왕·가장 많이 캔 재료) → `StatsAggregator`의 구간 자르기·스윕 라인·`AlchemyDay` 코드
 7. **구조 (1분 20초)**: Eclipse 패키지 트리로 3계층 → REST 표 → 오류 JSON 한 번(예: 쿨타임 429, 남의 방 수정 403) → English 버튼으로 다국어 → 테스트 28개 JUnit 초록불
 
 > 시간이 모자라면 4번(대도서관)을 30초로 줄이고, 6번은 꼭 남겨 두세요(가산점 항목).

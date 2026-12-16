@@ -6,6 +6,11 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.util.List;
 
+/**
+ * 역할: study_room 테이블을 읽고 쓰는 창구. 인터페이스만 쓰면 Spring Data JPA 가 구현을 자동으로 만든다.
+ * 누가 부르나: RoomService, CastleService, StatsAggregator, CommonRoomInitializer, DemoDataInitializer
+ * 누구를 부르나: SQLite 의 study_room 테이블 (메서드 이름 규칙·@Query(JPQL)로 SQL 이 만들어짐)
+ */
 public interface StudyRoomRepository extends JpaRepository<StudyRoom, Long> {
     @Query("select r from StudyRoom r join fetch r.owner order by r.createdAt desc")
     List<StudyRoom> findAllWithOwner();

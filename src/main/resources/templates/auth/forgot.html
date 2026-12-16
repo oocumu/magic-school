@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('비밀번호 찾기')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('login')}"></nav>
+
+<main class="container">
+    <div class="form-wrap">
+        <div class="pixel-box stained">
+            <div class="form-head"><div class="emoji">🦉</div><h1>비밀번호 찾기</h1><p>아이디나 이메일을 적으면 재설정 링크를 메일로 보내 드려요</p></div>
+            <!-- 계정이 있든 없든 똑같은 안내만 보여 준다 (아이디가 있는지 알아내지 못하게) -->
+            <div class="alert ok" th:if="${sent}">📮 등록된 메일이 있으면 재설정 링크를 보냈어요. 메일함(스팸함도)을 확인해 주세요. 링크는 30분 동안 한 번만 쓸 수 있어요.</div>
+            <form th:action="@{/password/forgot}" method="post">
+                <div class="field">
+                    <label for="identifier">아이디 또는 이메일</label>
+                    <input class="input" id="identifier" name="identifier" required maxlength="100" autocomplete="username" autofocus>
+                </div>
+                <div class="form-actions"><button class="btn big" type="submit">링크 받기</button></div>
+            </form>
+            <p class="form-foot">메일을 등록하지 않았다면 관리자에게 임시 비밀번호를 부탁하세요.</p>
+            <p class="form-foot"><a th:href="@{/login}" th:text="#{nav.login}">로그인</a></p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

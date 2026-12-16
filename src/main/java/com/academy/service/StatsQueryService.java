@@ -14,7 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.*;
 
-/** 통계 프로그램이 만든 테이블을 읽어서 화면/API 에 맞게 정리 */
+/**
+ * 통계 프로그램이 만든 테이블을 읽어서 화면/API 에 맞게 정리
+ *
+ * 역할: 통계 프로그램이 만든 가공 테이블을 읽어 화면/API 모양으로 정리 (랭킹, 요약, 히트맵, 물약 경제).
+ * 누가 부르나: StatsPageController, MyPageController, HomeController, RoomPageController, MemberApiController, StatsApiController
+ * 누구를 부르나: DailyStatRepository, RoomHourlyStatRepository, MemberBadgeRepository, DailyAlchemyStatRepository
+ */
 @Service
 @Transactional(readOnly = true)
 public class StatsQueryService {
@@ -97,7 +103,8 @@ public class StatsQueryService {
         Map<House, Long> cup = new EnumMap<>(House.class);
         for (House h : House.values()) cup.put(h, 0L);
         for (DailyStat d : dailyStatRepository.findByStatDateBetween(from, to)) {
-            cup.merge(d.getMember().getHouse(), d.getFocusSeconds(), Long::sum);
+            House h = d.getMember().getHouse();
+            if (h != null) cup.merge(h, d.getFocusSeconds(), Long::sum);   // 배정 전 입학생은 기숙사 컵에서 빠짐
         }
         return cup;
     }

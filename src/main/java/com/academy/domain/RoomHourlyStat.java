@@ -6,6 +6,10 @@ import java.time.LocalDate;
 /**
  * [통계 프로그램이 만드는 테이블] 방별·날짜별·시간대별 혼잡도.
  * "몇 시에 사람이 많은 방인가?" 를 보여 주는 히트맵에 쓰인다.
+ *
+ * 역할: DB room_hourly_stat 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: StatsAggregator(저장), StatsQueryService(히트맵)
+ * 누구를 부르나: StudyRoom
  */
 @Entity
 @Table(name = "room_hourly_stat",

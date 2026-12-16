@@ -20,6 +20,10 @@ import java.util.Map;
  * 가장 큰 값도 5분(300초)이 안 되면 빈칸('-'). 자리비움 시간은 절대 "있음"으로 치지 않는다.
  *
  * 결과 글자: S/C/R/A/V/E = 종류별 집중, '.' = 방에 있음(쉬는 중), '-' = 없음
+ *
+ * 역할: 하루를 10분×144칸으로 나눠 칸마다 가장 오래 한 일(S/C/R/A/V/E, '.', '-')을 정하는 계산기.
+ * 누가 부르나: StatsAggregator(daily_timetable 저장), TimetableService(실시간 계산)
+ * 누구를 부르나: 없음 (순수 계산, static 메서드)
  */
 public final class TimetableBuilder {
 

@@ -6,7 +6,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** 내 정보 수정 폼 */
+/**
+ * 내 정보 수정 폼
+ *
+ * 역할: 내 정보 수정 폼(닉네임, 기숙사, 소개) 값과 검증 규칙.
+ * 누가 부르나: MyPageController(/me/edit, PUT /me) 가 폼 바인딩, templates/me/edit.html 과 연결
+ * 누구를 부르나: MemberService.updateProfile() 로 전달됨
+ */
 public class ProfileForm {
 
     @NotBlank(message = "{valid.nickname.required}")

@@ -22,6 +22,10 @@ import java.util.List;
  *   POST   /api/rooms/{roomId}/files   업로드 (multipart/form-data, 필드명 file) → 201
  *   GET    /api/files/{id}             다운로드 (Content-Disposition: attachment)
  *   DELETE /api/files/{id}             삭제 → 204
+ *
+ * 역할: 자료실 REST API: 목록/업로드(multipart)/다운로드(attachment)/삭제.
+ * 누가 부르나: 브라우저의 room.js (자료실 탭, 15초마다 목록)
+ * 누구를 부르나: RoomFileService → FileResponse JSON 또는 파일 내용(Resource)
  */
 @RestController
 @RequestMapping("/api")

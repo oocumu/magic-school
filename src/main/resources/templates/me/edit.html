@@ -9,7 +9,7 @@
     <div class="form-wrap">
         <div class="pixel-box stained" style="margin-bottom:22px">
             <div class="form-head"><div class="emoji">🖼️</div><h1>초상화 걸기</h1><p>프로필 사진을 올려요 (이미지, 10MB까지)</p></div>
-            <div class="avatar" th:style="'background:' + ${member.house.color}">
+            <div class="avatar" th:style="'background:' + ${member.house?.color}">
                 <img th:if="${member.avatarFileName != null}" th:src="@{/api/members/{id}/avatar(id=${member.id})}" alt="">
                 <span th:unless="${member.avatarFileName != null}">🧙</span>
             </div>

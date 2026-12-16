@@ -3,6 +3,10 @@ package com.academy.domain;
 /**
  * 노크턴 성 곳곳에 숨겨진 비밀 (이스터에그).
  * room = true 인 비밀을 찾으면 숨겨진 방에 들어갈 수 있게 된다.
+ *
+ * 역할: 정해진 값 목록(enum). DB 에는 상수 이름이 문자열로 저장된다.
+ * 누가 부르나: CastleService(발견 기록), RoomService(숨겨진 방 권한), CommonRoomInitializer
+ * 누구를 부르나: 없음
  */
 public enum CastleSecret {
     CHAMBER("🐍", "비밀의 방", "화장실 세면대에 새겨진 뱀 무늬를 두 번 두드렸어요", true),

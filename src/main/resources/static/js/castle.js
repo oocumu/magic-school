@@ -4380,7 +4380,7 @@ async function start() {
   const back = from && (doors.find(d => !d.stairs && d.data.roomId === Number(from)) || doors.find(d => d.stairs && d.list.some(x => x.roomId === Number(from))));
   if (back) { me.x = back.front.x; me.z = back.front.z; me.facing = Math.atan2(back.slot.dx, back.slot.dz); dismissed = back; orbit.theta = Math.atan2(-back.slot.dx, -back.slot.dz); inputTheta = orbit.theta; }
   enlargeDoorHits();
-  me.w = buildWizard(THREE, lookOf(ME), { shadows: false, house: ME.house });
+  me.w = buildWizard(THREE, lookOf(ME), { shadows: false, house: ME.house, wand: (ME.look && ME.look.wand) || null });
   me.w.group.scale.setScalar(AV);
   scene.add(me.w.group);
   refreshSecretUi();

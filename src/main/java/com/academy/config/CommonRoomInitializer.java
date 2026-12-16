@@ -21,6 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 서버를 켤 때마다: 모두가 함께 있는 공용 방 "대연회장"과 기숙사 휴게실 4개 중 없는 것을 만든다.
  * 공용 방은 수정/삭제할 수 없다 (RoomService 에서 막음).
+ *
+ * 역할: 서버 시작 때 관리자·공용 방(대연회장·대도서관·휴게실 4·숨겨진 방 2)을 없으면 만든다.
+ * 누가 부르나: 스프링 부트가 시작 직후 자동 실행(ApplicationRunner, @Order(2))
+ * 누구를 부르나: MemberRepository, StudyRoomRepository, ChatMessageRepository, PasswordEncoder
  */
 @Component
 @Order(2)
@@ -45,9 +49,11 @@ public class CommonRoomInitializer implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         Member owner = memberRepository.findByUsername("admin").orElseGet(() -> {
-            Member admin = new Member("admin", encoder.encode("admin1234"), "교장 선생님", House.STAR);
+            // 처음 만들 때의 비밀번호: 환경변수 ADMIN_PASSWORD 가 있으면 그것, 없으면 admin1234 (실서버에서는 꼭 바꾸기)
+            String pw = System.getenv().getOrDefault("ADMIN_PASSWORD", "admin1234");
+            Member admin = new Member("admin", encoder.encode(pw), "교장 선생님", House.STAR);
             admin.promoteToAdmin();
-            log.info("관리자 계정(admin / admin1234)을 만들었어요.");
+            log.info("관리자 계정(admin)을 만들었어요. 비밀번호는 {}", System.getenv("ADMIN_PASSWORD") != null ? "ADMIN_PASSWORD 환경변수 값" : "admin1234 (바로 바꾸세요)");
             return memberRepository.save(admin);
         });
         boolean hallExists = roomRepository.findCommonRooms().stream().anyMatch(StudyRoom::isGreatHall);
@@ -55,6 +61,7 @@ public class CommonRoomInitializer implements ApplicationRunner {
         // 기숙사 휴게실은 기숙사마다 따로 확인 (예전 DB에도 없는 것만 새로 만든다)
         for (House h : House.values()) {
             if (roomRepository.findHouseLounge(h).isEmpty()) openLounge(h, owner);
+            else renameLounge(h);
         }
         // 성 안에 숨겨진 방 2개 (찾아낸 사람만 들어갈 수 있음)
         openSecretRoom(CastleSecret.CHAMBER, "🐍 비밀의 방",
@@ -79,10 +86,6 @@ public class CommonRoomInitializer implements ApplicationRunner {
                 "노크턴의 모든 마법사가 함께 앉는 공용 방. 떠다니는 촛불 아래에서 각자의 주문을 연습해요.", 100, owner));
         // 첫 화면이 비어 보이지 않게 채팅 몇 줄. 시연 회원이 없으면(데모 끔) 안내 문구만.
         chatRepository.save(ChatMessage.system(hall, "🕯️ 대연회장에 촛불이 켜졌어요. 서로 다정하게 인사해요!"));
-        memberRepository.findByUsername("luna").ifPresent(m ->
-                chatRepository.save(ChatMessage.talk(hall, m, "안녕하세요! 오늘도 같이 집중해요 ✨")));
-        memberRepository.findByUsername("hoot").ifPresent(m ->
-                chatRepository.save(ChatMessage.talk(hall, m, "저는 50분 공부하고 10분 쉴게요. 화이팅!")));
         log.info("공용 방 '대연회장'을 열었어요.");
     }
 
@@ -90,29 +93,26 @@ public class CommonRoomInitializer implements ApplicationRunner {
     private void openLibrary(Member owner) {
         StudyRoom lib = roomRepository.save(StudyRoom.grandLibrary(owner));
         chatRepository.save(ChatMessage.system(lib, "📚 대도서관의 초록 램프가 켜졌어요. 도서관에서는 작은 목소리로 이야기해요 🤫"));
-        memberRepository.findByUsername("cocoa").ifPresent(m ->
-                chatRepository.save(ChatMessage.talk(lib, m, "창가 자리 햇살… 아니 달빛 최고예요 🌙")));
-        memberRepository.findByUsername("mintie").ifPresent(m ->
-                chatRepository.save(ChatMessage.talk(lib, m, "약초학 책 찾았어요! 같이 읽을 사람? 🌿")));
         log.info("공용 방 '노크턴 대도서관'을 열었어요.");
     }
 
-    /** 기숙사 휴게실 + 환영 채팅 (그 기숙사 시연 회원이 있으면 한두 마디) */
+    /** 예전 DB 의 휴게실 이름을 새 기숙사 이름으로 바꾼다 (설정·인원은 그대로) */
+    private void renameLounge(House house) {
+        for (StudyRoom r : roomRepository.findHouseLounge(house)) {
+            String title = house.getCrest() + " " + house.getLoungeName();
+            if (!title.equals(r.getTitle())) {
+                r.update(title, house.getLabel() + " 마법사만 들어올 수 있는 휴게실. " + house.getLounge() + "에서 모여 이야기 나눠요.",
+                        r.getTheme(), r.getMaxMembers(), r.getVisibility());
+                log.info("휴게실 이름을 '{}'(으)로 바꿨어요.", title);
+            }
+        }
+    }
+
+    /** 기숙사 휴게실 + 환영 안내 */
     private void openLounge(House house, Member owner) {
         StudyRoom lounge = roomRepository.save(StudyRoom.houseCommon(house, owner));
         chatRepository.save(ChatMessage.system(lounge,
                 house.getCrest() + " " + house.getLoungeName() + "에 오신 걸 환영해요. " + house.getLabel() + " 마법사만 들어올 수 있어요."));
-        String[][] lines = switch (house) {
-            case STAR -> new String[][] {{"hoot", "오늘 밤 별자리 보면서 같이 공부해요 🔭"}, {"sunny", "망원경 옆자리 비어 있어요!"}};
-            case MOON -> new String[][] {{"luna", "달빛 서재는 오늘도 조용하네요 🌙"}, {"cocoa", "코코아 한 잔 타 왔어요 ☕"}};
-            case DAWN -> new String[][] {{"peach", "벽난로 앞 소파 제가 맡아 둘게요 🔥"}};
-            case FOREST -> new String[][] {{"mintie", "화분에 물 주고 왔어요. 같이 집중해요 🌿"}};
-        };
-        for (String[] l : lines) {
-            memberRepository.findByUsername(l[0])
-                    .filter(m -> m.getHouse() == house)
-                    .ifPresent(m -> chatRepository.save(ChatMessage.talk(lounge, m, l[1])));
-        }
         log.info("기숙사 휴게실 '{}'을 열었어요.", lounge.getTitle());
     }
 }

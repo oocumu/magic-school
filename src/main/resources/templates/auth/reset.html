@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('새 비밀번호 정하기')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('login')}"></nav>
+
+<main class="container">
+    <div class="form-wrap">
+        <div class="pixel-box stained">
+            <div class="form-head"><div class="emoji">🔑</div><h1>새 비밀번호 정하기</h1><p>8~30자, 영문과 숫자를 섞어요</p></div>
+            <th:block th:unless="${valid}">
+                <div class="alert err">링크가 만료됐거나 이미 사용됐어요. 다시 요청해 주세요.</div>
+                <div class="form-actions"><a class="btn" th:href="@{/password/forgot}">링크 다시 받기</a></div>
+            </th:block>
+            <form th:if="${valid}" th:action="@{/password/reset}" method="post" th:object="${pwForm}" novalidate>
+                <div class="alert err" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                <input type="hidden" th:field="*{token}">
+                <div class="field" th:classappend="${#fields.hasErrors('newPassword')} ? 'error'">
+                    <label for="newPassword">새 비밀번호</label>
+                    <input class="input" type="password" th:field="*{newPassword}" autocomplete="new-password" autofocus>
+                    <div class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('newPasswordConfirm')} ? 'error'">
+                    <label for="newPasswordConfirm">새 비밀번호 확인</label>
+                    <input class="input" type="password" th:field="*{newPasswordConfirm}" autocomplete="new-password">
+                    <div class="field-error" th:if="${#fields.hasErrors('newPasswordConfirm')}" th:errors="*{newPasswordConfirm}"></div>
+                </div>
+                <div class="form-actions"><button class="btn big" type="submit">바꾸기</button></div>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

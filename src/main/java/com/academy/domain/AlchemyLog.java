@@ -3,7 +3,13 @@ package com.academy.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/** 물약 공방 기록: 채집·조합·판매·구매가 일어날 때마다 한 줄 (통계용 원본 데이터). */
+/**
+ * 물약 공방 기록: 채집·조합·판매·구매가 일어날 때마다 한 줄 (통계용 원본 데이터).
+ *
+ * 역할: DB alchemy_log 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: AlchemyService 가 행동마다 저장, StatsAggregator 가 하루치를 읽어 가공
+ * 누구를 부르나: Member
+ */
 @Entity
 @Table(name = "alchemy_log", indexes = @Index(columnList = "member_id, createdAt"))
 public class AlchemyLog {

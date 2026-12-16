@@ -22,6 +22,10 @@ import java.util.List;
  *  - 사람이 하는 말(TALK): 방에 들어와 있어야 하고, 도배 방지(10초 5번)를 통과해야 한다.
  *  - 자동 알림(SYSTEM): 입장/퇴장/자리비움/집중 시작 때 다른 서비스가 system() 으로 남긴다.
  * 내용은 그대로 저장하고, 화면에 넣을 때 이스케이프(textContent/esc)해서 XSS 를 막는다.
+ *
+ * 역할: 방 채팅: 최근 50개/새 메시지 조회, 말하기(검증·도배 방지), 시스템 알림 남기기.
+ * 누가 부르나: ChatApiController, PresenceService·FocusService(입장/퇴장/집중 시작 알림 system())
+ * 누구를 부르나: ChatMessageRepository, RoomVisitRepository, RoomService.getAccessible, ChatFloodGuard
  */
 @Service
 @Transactional(readOnly = true)

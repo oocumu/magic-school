@@ -4,7 +4,13 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** 친구들에게 공유한 하루 표 (저장 시점의 스냅샷). 링크 /timetables/{code} 로 볼 수 있다. */
+/**
+ * 친구들에게 공유한 하루 표 (저장 시점의 스냅샷). 링크 /timetables/{code} 로 볼 수 있다.
+ *
+ * 역할: DB shared_timetable 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: TimetableService(공유·박수·삭제)
+ * 누구를 부르나: Member
+ */
 @Entity
 @Table(name = "shared_timetable")
 public class SharedTimetable {

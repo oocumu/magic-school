@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!--
+  입학 준비 ① 캐릭터 만들기 (가입 직후).
+  - 꾸미기 칸(모자·머리·눈·소품·색)은 me/avatar.html 의 칸들을 그대로 가져와서 쓴다(th:replace 선택자) → 꾸미기 화면과 항상 같음.
+  - 교복은 아직 색이 없다: 기숙사는 다음 단계에서 말하는 모자가 정해 줌.
+  - 저장: PUT /welcome/character → OnboardingPageController → /welcome/sorting
+-->
+<head th:replace="~{fragments/layout :: head('입학 준비 · 캐릭터 만들기')}"></head>
+<body class="ob-body">
+<div class="ob-hall-bg" aria-hidden="true"></div>
+
+<header th:replace="~{welcome/parts :: obTop(1)}"></header>
+
+<main class="ob-char">
+    <form th:action="@{/welcome/character}" th:method="put" th:object="${form}" novalidate class="ob-char-form" id="avatar-form">
+        <section class="ob-char-stage">
+            <div class="ob-char-title">
+                <p class="ob-kicker nobr">입학 준비 1 / 3</p>
+                <h1>거울 앞에 선 나의 모습</h1>
+                <p class="ob-lead">교복은 아직 하얗게 비어 있어요. 기숙사가 정해지면 마법처럼 색이 입혀져요.</p>
+            </div>
+            <div id="avatar-preview" class="ob-preview" data-uncolored="true"></div>
+            <p class="ob-tip nobr">드래그해서 돌려 보세요</p>
+        </section>
+
+        <section class="ob-char-panel">
+            <div class="alert err" th:if="${#fields.hasAnyErrors()}">입력값을 다시 확인해 주세요.</div>
+            <!-- 꾸미기 칸: me/avatar.html 의 div.field 들을 그대로 가져옴 -->
+            <th:block th:replace="~{me/avatar :: #avatar-form//div.field}"></th:block>
+            <div class="ob-actions">
+                <button class="btn big ob-next" type="submit"><span class="nobr">🎩 이 모습으로 입학식 가기 →</span></button>
+            </div>
+        </section>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script type="importmap">
+    { "imports": { "three": "/js/lib/three.module.js" } }
+</script>
+<script th:src="@{/js/common.js}"></script>
+<script>
+    // 색 견본 버튼 → color input 값 바꾸고 미리보기 갱신 (me/avatar.html 과 같은 동작)
+    document.querySelectorAll('.swatches').forEach(box => box.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-color]');
+        if (!b) return;
+        const input = document.getElementById(box.dataset.target);
+        if (!input) return;
+        input.value = b.dataset.color;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }));
+</script>
+<script type="module" th:src="@{/js/welcome-character.js}"></script>
+</body>
+</html>

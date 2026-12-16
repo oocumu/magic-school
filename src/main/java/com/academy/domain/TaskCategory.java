@@ -2,6 +2,10 @@ package com.academy.domain;
 
 /**
  * 하는 일의 종류. 10분 단위 하루 표에서 칸 색과 글자(code)로 쓰인다.
+ *
+ * 역할: 정해진 값 목록(enum). DB 에는 상수 이름이 문자열로 저장된다.
+ * 누가 부르나: TaskPost, FocusSession, TimetableBuilder(칸 글자), 화면(색·이모지)
+ * 누구를 부르나: 없음
  */
 public enum TaskCategory {
     STUDY('S', "공부", "📖", "#5b7fc4"),

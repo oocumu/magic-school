@@ -6,6 +6,10 @@ import java.time.LocalDate;
 /**
  * [통계 프로그램이 만드는 테이블] 회원별 하루 요약.
  * 원본 로그(event_log, focus_session, room_visit, cheer)를 가공해서 저장한다.
+ *
+ * 역할: DB daily_stat 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: StatsAggregator(저장), StatsQueryService(랭킹·요약·기숙사 컵)
+ * 누구를 부르나: Member
  */
 @Entity
 @Table(name = "daily_stat",

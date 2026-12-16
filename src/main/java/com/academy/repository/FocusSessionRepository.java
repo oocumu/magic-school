@@ -10,6 +10,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 역할: focus_session 테이블을 읽고 쓰는 창구. 인터페이스만 쓰면 Spring Data JPA 가 구현을 자동으로 만든다.
+ * 누가 부르나: FocusService, PresenceService, CastleService, TimetableService, StatsAggregator, RoomService
+ * 누구를 부르나: SQLite 의 focus_session 테이블 (메서드 이름 규칙·@Query(JPQL)로 SQL 이 만들어짐)
+ */
 public interface FocusSessionRepository extends JpaRepository<FocusSession, Long> {
     Optional<FocusSession> findFirstByMemberIdAndStatus(Long memberId, FocusStatus status);
 

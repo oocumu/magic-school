@@ -15,7 +15,7 @@
     <artifactId>magic-academy</artifactId>
     <version>1.0.0</version>
     <name>magic-academy</name>
-    <description>노크턴 - 온라인 모각작(모여서 각자 작업) 마법 학교</description>
+    <description>노크턴 - 함께 집중하는 밤의 마법 학교</description>
 
     <properties>
         <java.version>17</java.version>
@@ -45,6 +45,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- 메일 보내기 (임시 비밀번호·비밀번호 재설정 링크). MAIL_HOST 가 없으면 메일 없이 동작 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
         <!-- 입력값 검증 -->
         <dependency>

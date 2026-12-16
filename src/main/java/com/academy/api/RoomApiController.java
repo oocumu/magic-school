@@ -20,6 +20,10 @@ import java.util.List;
  *   GET    /api/rooms/{id}     200 / 404
  *   PUT    /api/rooms/{id}     200 / 403
  *   DELETE /api/rooms/{id}     204 / 403 / 409
+ *
+ * 역할: 자습실 REST API(/api/rooms): 목록/생성/조회/수정/삭제 (화면 폼과 같은 RoomService 사용).
+ * 누가 부르나: 외부 클라이언트·테스트, 브라우저 JS (화면은 주로 RoomPageController 사용)
+ * 누구를 부르나: RoomService → RoomResponse JSON
  */
 @RestController
 @RequestMapping("/api/rooms")

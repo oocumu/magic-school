@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.PathVariable;
  * 공유된 하루 표 화면
  *   GET /timetables          친구들이 공유한 표 게시판 (회원)
  *   GET /timetables/{code}   공유 링크 (누구나 볼 수 있음)
+ *
+ * 역할: 공유된 하루 표 게시판(/timetables)과 공유 링크 화면(/timetables/{code}).
+ * 누가 부르나: 브라우저(게시판은 회원, 링크는 누구나)
+ * 누구를 부르나: TimetableService → templates/timetables/*.html (+ timetable.js)
  */
 @Controller
 public class TimetablePageController {

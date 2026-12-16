@@ -8,7 +8,13 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-/** 화면(HTML) 컨트롤러에서 난 예외 → templates/error/*.html 페이지로 안내 */
+/**
+ * 화면(HTML) 컨트롤러에서 난 예외 → templates/error/*.html 페이지로 안내
+ *
+ * 역할: web 패키지(화면)에서 난 예외를 templates/error/400·403·404.html 화면으로 보여 준다.
+ * 누가 부르나: 스프링 MVC 가 web/* 컨트롤러에서 예외가 터지면 자동 호출
+ * 누구를 부르나: templates/error/*.html (model 의 message 를 화면에 표시)
+ */
 @ControllerAdvice(basePackages = "com.academy.web")
 public class PageExceptionHandler {
 

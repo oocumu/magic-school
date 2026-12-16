@@ -1,6 +1,12 @@
 package com.academy.domain;
 
-/** 통계 프로그램이 규칙에 따라 부여하는 마법 칭호. */
+/**
+ * 통계 프로그램이 규칙에 따라 부여하는 마법 칭호.
+ *
+ * 역할: 정해진 값 목록(enum). DB 에는 상수 이름이 문자열로 저장된다.
+ * 누가 부르나: StatsAggregator(규칙으로 부여), CastleService(SECRET_KEEPER), MyPageController(표시)
+ * 누구를 부르나: 없음
+ */
 public enum Badge {
     FIRST_SPELL("🪄", "첫 주문", "처음으로 집중 타이머를 완료했어요"),
     DAWN_OWL("🦉", "새벽 부엉이", "새벽 4~7시에 집중한 기록이 있어요"),

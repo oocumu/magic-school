@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('추천 코드 관리')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: background}"></th:block>
+<nav th:replace="~{fragments/layout :: nav('admin')}"></nav>
+
+<main class="container">
+    <div class="dash">
+        <!-- 새 코드 만들기 -->
+        <section class="pixel-box span-4">
+            <h3 class="box-title"><span class="ic">🔑</span>추천 코드 발급</h3>
+            <p class="admin-note">입학 신청은 여기서 만든 코드가 있어야만 할 수 있어요. 코드를 만들어 가입할 사람에게 직접 알려 주세요.</p>
+            <div class="new-code" th:if="${newCode != null}">
+                <small>방금 만든 코드</small>
+                <b id="new-code" th:text="${newCode}">NOC-ABC123</b>
+                <button class="btn small lav" type="button" data-copy="#new-code">📋 복사</button>
+            </div>
+            <form th:action="@{/admin/codes}" method="post" class="admin-form">
+                <div class="field">
+                    <label for="memo">메모 <span class="hint">누구에게 줄 코드인지</span></label>
+                    <input class="input" id="memo" name="memo" maxlength="40" placeholder="예) 3조 친구들">
+                </div>
+                <div class="field two">
+                    <div>
+                        <label for="maxUses">사용 횟수</label>
+                        <input class="input" id="maxUses" name="maxUses" type="number" min="1" max="100" value="1">
+                    </div>
+                    <div>
+                        <label for="days">유효 기간(일)</label>
+                        <input class="input" id="days" name="days" type="number" min="0" max="365" value="7">
+                    </div>
+                </div>
+                <p class="admin-note small">유효 기간을 0으로 두면 기한 없이 쓸 수 있어요.</p>
+                <div class="form-actions"><button class="btn" type="submit">✨ 코드 만들기</button></div>
+            </form>
+        </section>
+
+        <!-- 발급한 코드 목록 -->
+        <section class="pixel-box span-8">
+            <h3 class="box-title"><span class="ic">📜</span>발급한 코드 <span class="tag" th:text="${#lists.size(codes)} + '개'">0개</span></h3>
+            <div class="table-scroll" th:unless="${#lists.isEmpty(codes)}">
+                <table class="ptable admin-codes">
+                    <thead><tr><th>코드</th><th>메모</th><th>사용</th><th>기한</th><th>상태</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${codes}" th:classappend="${c.usable} ? '' : 'away'">
+                        <td><code th:text="${c.code}">NOC-ABC123</code></td>
+                        <td th:text="${c.memo ?: '-'}">메모</td>
+                        <td th:text="${c.useCount} + ' / ' + ${c.maxUses}">0 / 1</td>
+                        <td th:text="${c.expiresAt == null} ? '기한 없음' : ${#temporals.format(c.expiresAt, 'MM/dd HH:mm')}">12/20</td>
+                        <td th:text="${c.status}">사용 가능</td>
+                        <td>
+                            <form th:if="${c.usable}" th:action="@{/admin/codes/{id}/revoke(id=${c.id})}" method="post">
+                                <button class="btn small ghost" type="submit">사용 중지</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(codes)}">아직 만든 코드가 없어요</p>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
+<script th:src="@{/js/common.js}"></script>
+<script>
+    document.querySelectorAll('[data-copy]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var t = document.querySelector(b.dataset.copy).textContent.trim();
+            (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+                b.textContent = '✓ 복사됨';
+            }).catch(function () { b.textContent = t; });
+        });
+    });
+</script>
+</body>
+</html>

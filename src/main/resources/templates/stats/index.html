@@ -10,19 +10,6 @@
         <button sec:authorize="hasRole('ADMIN')" class="btn lav" id="aggregate-btn" type="button">🕯️ 지금 다시 가공하기 (관리자)</button>
     </div>
 
-    <div class="pixel-box stained" style="margin-bottom:22px">
-        <h3 class="box-title">🧪 통계는 이렇게 만들어져요</h3>
-        <div class="pipeline">
-            <div class="step"><b>① 수집</b>입장·퇴장·타이머·응원·물약 공방·비밀<br><small>event_log · room_visit · focus_session · alchemy_log · secret_discovery</small></div>
-            <span class="arrow">▶</span>
-            <div class="step"><b>② 가공</b>구간 자르기 · 스윕 라인<br><small>StatsAggregator (10분마다 / 단독 실행)</small></div>
-            <span class="arrow">▶</span>
-            <div class="step"><b>③ 저장</b>하루 요약 · 시간대 혼잡도 · 칭호 · 물약 경제<br><small>daily_stat · room_hourly_stat · member_badge · daily_alchemy_stat</small></div>
-            <span class="arrow">▶</span>
-            <div class="step"><b>④ 보여주기</b>랭킹 · 기숙사 컵 · 물약 경제 · 히트맵<br><small>이 화면 · 마이페이지</small></div>
-        </div>
-    </div>
-
     <div class="stats-grid">
         <div class="pixel-box lavender">
             <h3 class="box-title">🏆 이번 주 집중 랭킹 <span class="tag">최근 7일</span></h3>
@@ -49,7 +36,7 @@
         </div>
     </div>
 
-    <h2 class="section-title" id="economy"><th:block th:text="#{stats.economy}">⚗️ 물약 경제</th:block> <small style="font-size:12px;color:var(--lavender)" th:text="#{stats.economy.note}">최근 7일 · daily_alchemy_stat 에서 읽어요</small></h2>
+    <h2 class="section-title" id="economy"><th:block th:text="#{stats.economy}">⚗️ 물약 경제</th:block> <small class="section-sub" th:text="#{stats.economy.note}">최근 7일 · daily_alchemy_stat 에서 읽어요</small></h2>
     <div class="stats-grid economy">
         <div class="pixel-box">
             <h3 class="box-title"><th:block th:text="#{stats.economy.totals}">🪙 공방 살림</th:block> <span class="tag" th:text="#{stats.economy.totals.tag}">최근 7일 합계</span></h3>
@@ -78,7 +65,7 @@
         </div>
     </div>
 
-    <h2 class="section-title">자습실별 붐비는 시간 <small style="font-size:12px;color:var(--lavender)">최근 14일 평균 방문자 · 진할수록 북적</small></h2>
+    <h2 class="section-title">자습실별 붐비는 시간 <small class="section-sub">최근 14일 평균 방문자 · 진할수록 북적</small></h2>
     <div class="pixel-box">
         <div class="heat-room" th:each="entry : ${heatmaps}">
             <h4 th:text="${entry.key.title}">방</h4>

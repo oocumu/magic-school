@@ -9,6 +9,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 채집 장소 쿨타임 (회원 + 장소 id 별). 서버 메모리에만 두고, 서버가 판정한다.
  * 서버를 다시 켜면 모두 다시 자라 있는 상태가 된다 (게임 요소라 괜찮음).
+ *
+ * 역할: 채집 장소 쿨타임(회원+장소별 다시 캘 수 있는 시각)을 서버 메모리에 보관.
+ * 누가 부르나: AlchemyService.gather()/me()
+ * 누구를 부르나: 없음 (ConcurrentHashMap)
  */
 @Component
 public class GatherCooldowns {

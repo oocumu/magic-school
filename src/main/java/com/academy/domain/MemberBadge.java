@@ -3,7 +3,13 @@ package com.academy.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/** [통계 프로그램이 만드는 테이블] 회원이 얻은 칭호. */
+/**
+ * [통계 프로그램이 만드는 테이블] 회원이 얻은 칭호.
+ *
+ * 역할: DB member_badge 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: StatsAggregator(부여), CastleService(비밀 탐험가), StatsQueryService(읽기)
+ * 누구를 부르나: Member, Badge
+ */
 @Entity
 @Table(name = "member_badge",
        uniqueConstraints = @UniqueConstraint(columnNames = {"member_id", "badge"}))

@@ -20,13 +20,12 @@ ENV TZ=Asia/Seoul \
     LOG_FILE=/data/logs/academy.log \
     JAVA_OPTS="-Xmx384m -Dfile.encoding=UTF-8"
 
-# 루트가 아닌 사용자로 실행 + 데이터 폴더 미리 만들기 (SQLite 는 폴더를 직접 만들지 않음)
-RUN groupadd --system app && useradd --system --gid app --home /app app \
- && mkdir -p /app /data/uploads /data/logs && chown -R app:app /app /data
+# 데이터 폴더 미리 만들기 (SQLite 는 폴더를 직접 만들지 않음)
+# ※ Railway 는 Dockerfile 의 VOLUME 명령을 허용하지 않는다 → 볼륨은 Railway 화면에서 /data 로 붙인다.
+# ※ Railway 볼륨은 root 소유로 붙으므로, 쓰기 오류가 없도록 root 로 실행한다.
+RUN mkdir -p /app /data/uploads /data/logs
 WORKDIR /app
 COPY --from=build /src/target/*.jar /app/app.jar
-
-# DB·업로드·로그가 저장되는 곳. 플랫폼에서 여기에 "볼륨(영구 디스크)"을 붙인다
 EXPOSE 8080
 
 # 상태 확인: 8080 포트가 열려 있는지 (JRE 이미지엔 wget/curl 이 없을 수 있어 bash 로 확인)

@@ -7,7 +7,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** REST API 로 들어오는 JSON 요청 본문들 */
+/**
+ * REST API 로 들어오는 JSON 요청 본문들
+ *
+ * 역할: REST API 로 들어오는 JSON 요청 본문 모음(record). @NotBlank 등으로 입력을 검증한다.
+ * 누가 부르나: api/* 컨트롤러가 @Valid @RequestBody 로 받음 (브라우저의 room.js, alchemy.js, timetable.js 가 보냄)
+ * 누구를 부르나: domain 의 enum(TaskCategory, CheerType, TaskStatus) 만 참조
+ */
 public final class ApiRequests {
     private ApiRequests() { }
 

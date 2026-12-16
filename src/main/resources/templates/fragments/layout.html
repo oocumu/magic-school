@@ -17,6 +17,8 @@
     <link rel="stylesheet" th:href="@{/css/house.css}">
     <link rel="stylesheet" th:href="@{/css/house-theme.css}">
     <link rel="stylesheet" th:href="@{/css/typography.css}">
+    <!-- 클릭 소리 + 배경 음악 (Web Audio 로 합성, 왼쪽 아래 버튼으로 켜고 끔) -->
+    <script defer th:src="@{/js/sound.js}"></script>
     <!-- 로그인한 사람의 기숙사 색으로 강조색을 바꾼다 (house-theme.css) -->
     <script th:if="${navHouse != null}" th:inline="javascript">document.documentElement.dataset.house = /*[[${navHouse}]]*/ 'STAR';</script>
 </head>
@@ -45,6 +47,8 @@
         <a th:href="@{/stats}" th:classappend="${active == 'stats'} ? 'active'"><i>📊</i><span th:text="#{nav.stats}">통계</span></a>
         <a sec:authorize="isAuthenticated()" th:href="@{/me}" th:classappend="${active == 'me'} ? 'active'"><i>🧙</i><span th:text="#{nav.me}">마이페이지</span></a>
         <a sec:authorize="isAuthenticated()" th:href="@{/me/avatar}" th:classappend="${active == 'avatar'} ? 'active'"><i>🎩</i><span th:text="#{nav.avatar}">꾸미기</span></a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/codes}" th:classappend="${active == 'admin'} ? 'active'"><i>🔑</i><span th:text="#{nav.admin}">추천 코드</span></a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" th:classappend="${active == 'adminMembers'} ? 'active'"><i>👥</i><span th:text="#{nav.adminMembers}">회원 관리</span></a>
         <th:block sec:authorize="isAnonymous()">
             <a th:href="@{/login}" th:classappend="${active == 'login'} ? 'active'"><i>🗝️</i><span th:text="#{nav.login}">로그인</span></a>
             <a th:href="@{/signup}" th:classappend="${active == 'signup'} ? 'active'"><i>✉️</i><span th:text="#{nav.signup}">입학 신청</span></a>
@@ -110,6 +114,7 @@
         </th:block>
     </div>
     <div class="ts-right">
+        <div class="snd-host" data-snd-host></div>
         <div class="ts-clock" th:title="#{top.clock}" title="지금 시각">
             <span class="ts-date" id="ts-date">12월 1일 (월)</span>
             <b class="ts-time" id="ts-time">00:00</b>

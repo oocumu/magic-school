@@ -23,6 +23,10 @@ import java.util.UUID;
 /**
  * 실제 파일을 디스크(uploads 폴더)에 저장/읽기/삭제.
  * DB 에는 파일 "정보"만, 파일 내용은 디스크에 두는 일반적인 방식.
+ *
+ * 역할: 실제 파일을 uploads/rooms, uploads/avatars 폴더에 저장·읽기·삭제. 위험 확장자는 차단.
+ * 누가 부르나: RoomFileService(자료실), MemberService(프로필 사진), RoomService(방 삭제 때 파일 정리)
+ * 누구를 부르나: 디스크(Files.copy), 저장 이름은 UUID.확장자
  */
 @Service
 public class FileStorageService {

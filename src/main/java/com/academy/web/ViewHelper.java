@@ -2,7 +2,13 @@ package com.academy.web;
 
 import org.springframework.stereotype.Component;
 
-/** 템플릿에서 ${@fmt.duration(초)} 처럼 쓰는 작은 도우미 */
+/**
+ * 템플릿에서 ${@fmt.duration(초)} 처럼 쓰는 작은 도우미
+ *
+ * 역할: 템플릿용 작은 형식 도우미: 초→"1시간 2분", 시→"밤 9시", 바이트→KB/MB, 퍼센트.
+ * 누가 부르나: 템플릿에서 ${@fmt.duration(...)} 처럼 직접 호출
+ * 누구를 부르나: 없음
+ */
 @Component("fmt")
 public class ViewHelper {
 

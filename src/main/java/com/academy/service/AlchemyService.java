@@ -16,6 +16,10 @@ import java.util.*;
 /**
  * 물약 공방: 채집 → 가마솥 조합 → 상점 판매/구매.
  * 가방(Inventory)과 골드(Member.coins)를 바꾸고, 모든 행동을 AlchemyLog 에 남긴다.
+ *
+ * 역할: 물약 공방 규칙: 채집(쿨타임·확률) → 조합(재료 확인·등급) → 판매/구매(골드). 모든 행동을 alchemy_log 에 기록.
+ * 누가 부르나: AlchemyApiController(/api/alchemy/*), MyPageController(물약 카드), DemoDataInitializer(grade)
+ * 누구를 부르나: MemberRepository, InventoryRepository, AlchemyLogRepository, GatherCooldowns
  */
 @Service
 @Transactional(readOnly = true)

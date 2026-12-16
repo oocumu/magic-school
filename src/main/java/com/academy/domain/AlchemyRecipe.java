@@ -7,7 +7,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** 물약 조합법: 어떤 재료가 몇 개 필요한지. */
+/**
+ * 물약 조합법: 어떤 재료가 몇 개 필요한지.
+ *
+ * 역할: 정해진 값 목록(enum). DB 에는 상수 이름이 문자열로 저장된다.
+ * 누가 부르나: AlchemyService(me·brew), DemoDataInitializer
+ * 누구를 부르나: AlchemyItem
+ */
 public enum AlchemyRecipe {
     CALM_TEA(AlchemyItem.CALM_TEA, "숨을 고르고 다시 책상 앞으로.",
             Map.of(AlchemyItem.MINT_LEAF, 1, AlchemyItem.SPRING_WATER, 1),

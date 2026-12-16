@@ -35,6 +35,10 @@ import java.util.*;
  *
  * 같은 날짜를 다시 계산하면 그 날짜의 결과를 지우고 새로 만든다(멱등).
  * 웹 서버 안에서는 10분마다(StatsScheduler), 따로 실행할 때는 StatsBatchApplication 이 호출한다.
+ *
+ * 역할: 원본 로그 → 가공 테이블(daily_stat, room_hourly_stat, member_badge, daily_timetable, daily_alchemy_stat).
+ * 누가 부르나: StatsScheduler(10분마다), StatsBatchApplication(단독 실행), StatsApiController(관리자 수동), DemoDataInitializer
+ * 누구를 부르나: EventLog·RoomVisit·FocusSession·AwayPeriod·AlchemyLog·SecretDiscovery Repository(읽기) → 가공 Repository(쓰기), TimetableBuilder
  */
 @Component
 public class StatsAggregator {

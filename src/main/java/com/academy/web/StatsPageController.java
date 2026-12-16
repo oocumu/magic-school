@@ -10,7 +10,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** 통계 화면: 랭킹, 기숙사 컵, 물약 경제, 방별 시간대 히트맵 */
+/**
+ * 통계 화면: 랭킹, 기숙사 컵, 물약 경제, 방별 시간대 히트맵
+ *
+ * 역할: 통계 화면(/stats): 주간 랭킹, 기숙사 컵, 물약 경제, 방별 시간대 히트맵.
+ * 누가 부르나: 브라우저(누구나)
+ * 누구를 부르나: StatsQueryService, RoomService → templates/stats/index.html
+ */
 @Controller
 public class StatsPageController {
 

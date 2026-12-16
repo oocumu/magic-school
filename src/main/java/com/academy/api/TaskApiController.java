@@ -21,6 +21,10 @@ import java.util.List;
  *   DELETE /api/tasks/{id}               삭제 → 204
  *   GET    /api/tasks/{id}/cheers        받은 응원 목록
  *   POST   /api/tasks/{id}/cheers        응원 보내기 → 201
+ *
+ * 역할: "하는 일" 카드 + 응원 REST API.
+ * 누가 부르나: 브라우저의 room.js (5초마다 목록, 카드 올리기·완료·응원 버튼)
+ * 누구를 부르나: TaskService → TaskResponse·CheerResponse JSON
  */
 @RestController
 @RequestMapping("/api")

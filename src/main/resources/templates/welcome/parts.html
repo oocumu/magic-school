@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!-- 입학 준비 화면들이 함께 쓰는 조각 (welcome/character.html, welcome/ceremony.html) -->
+<body>
+<!-- 위쪽 단계 표시 + 나가기 (다른 입학 준비 화면도 이 조각을 가져다 씀) -->
+<header class="ob-top" th:fragment="obTop(step)">
+    <link rel="stylesheet" th:href="@{/css/onboarding.css}">
+    <a class="ob-brand nobr" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt=""><span th:text="${@siteInfo.name}">노크턴</span></a>
+    <ol class="ob-steps" th:if="${step > 0}" aria-label="입학 준비 단계">
+        <li th:classappend="${step == 1} ? 'on' : (${step > 1} ? 'done')"><i>1</i><span class="nobr">캐릭터 만들기</span></li>
+        <li th:classappend="${step == 2} ? 'on' : (${step > 2} ? 'done')"><i>2</i><span class="nobr">기숙사 배정</span></li>
+        <li th:classappend="${step == 3} ? 'on'"><i>3</i><span class="nobr">지팡이 받기</span></li>
+    </ol>
+    <span class="ob-spacer"></span>
+    <a class="ob-link nobr" th:if="${step == 0}" th:href="@{/me}">← 내 마법 노트로</a>
+    <form th:action="@{/logout}" method="post" class="ob-logout" th:if="${step > 0}">
+        <button class="ob-link nobr" type="submit">나중에 할게요 · 로그아웃</button>
+    </form>
+</header>
+</body>
+</html>

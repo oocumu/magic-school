@@ -75,12 +75,14 @@ java -jar target/magic-academy-1.0.0.jar --spring.profiles.active=prod
    *.db
    ```
 2. https://railway.com 가입 → **New Project → Deploy from GitHub repo** → 저장소 선택. Railway 가 `Dockerfile` 을 찾아 자동으로 빌드합니다.
+   GitHub 저장소 맨 위에 `pom.xml`, `Dockerfile` 이 바로 보여야 합니다. 한 단계 아래 폴더(예: `magic-academy/`) 안에 있다면 서비스 **Settings → Source → Root Directory** 에 그 폴더 이름을 적으세요.
 3. 서비스 화면에서 **Volume 추가**, Mount path 를 **`/data`** 로 지정합니다.
 4. **Variables** 에 추가
    ```
    SPRING_PROFILES_ACTIVE=prod
    TZ=Asia/Seoul
-   DEMO_ENABLED=true        # 시연용이면 true, 실제 운영이면 false
+   DEMO_ENABLED=false       # 시연용 가짜 회원·기록이 필요하면 true
+   ADMIN_PASSWORD=나만아는긴비밀번호   # 처음 만들어지는 admin 계정의 비밀번호 (없으면 admin1234)
    ```
    `PORT` 는 Railway 가 알아서 넣어 주므로 따로 넣지 않아도 됩니다. DB/업로드 경로는 Dockerfile 기본값(/data/…)이 볼륨을 가리킵니다.
 5. **Settings → Networking → Generate Domain** 을 누르면 `https://….up.railway.app` 주소가 생깁니다.
@@ -189,13 +191,39 @@ sudo crontab -e
 
 ## 5. 보안 체크리스트 (공개 전에 꼭)
 
-- [ ] **관리자 비밀번호 변경**: 기본 `admin / admin1234` 로 로그인 후 바로 바꾸기.
+- [ ] **관리자 비밀번호 변경**: 기본 `admin / admin1234` 로 로그인 후 바로 바꾸기. (마이페이지 → 🔒 내 정보 → 비밀번호 바꾸기, 주소 `/me/account`)
+- [ ] **메일 설정**(아래 5-1): 없으면 비밀번호 찾기 링크가 안 가고, 관리자 임시 비밀번호는 화면에만 보입니다.
 - [ ] **데모 계정 정리**: 데모 계정(`luna` 등, 비밀번호 `magic1234`)은 누구나 알 수 있습니다. 실제 운영이면 **처음 실행 전에** `DEMO_ENABLED=false` 로 두거나, 데모 계정 비밀번호를 바꾸세요. (DB 가 이미 만들어진 뒤엔 false 로 바꿔도 이미 생긴 데모 데이터는 남습니다.)
 - [ ] **DB 는 git 에 올리지 않기**: `data/`, `*.db`, `uploads/` 를 `.gitignore` 에 추가.
 - [ ] **HTTPS 로만 접속**: `COOKIE_SECURE=true`(기본) 유지.
 - [ ] **업로드 제한**: 파일 1개 10MB, 요청 12MB (application.yml). Caddyfile 도 12MB 로 제한.
 - [ ] **백업 자동화** (4-8).
 - [ ] 서버 OS 업데이트: `sudo apt update && sudo apt upgrade` 를 가끔.
+
+### 5-1. 메일 보내기 설정 (Gmail 앱 비밀번호 예시)
+
+메일은 두 군데에서 써요. ① 관리자 화면(`/admin/members`)의 **임시 비밀번호** 발송, ② 로그인 화면의 **비밀번호를 잊으셨나요?** 재설정 링크.
+설정하지 않아도 서버는 잘 켜져요. 대신 ①은 관리자 화면에만 한 번 보여 주고(직접 전달), ②는 링크를 보내지 못해요.
+
+**Gmail 로 보내기**
+1. 보낼 Gmail 계정에서 **2단계 인증**을 켭니다. (Google 계정 → 보안 → 2단계 인증) — 켜야 앱 비밀번호 메뉴가 생겨요.
+2. Google 계정 → 보안 → **앱 비밀번호**(검색창에 "앱 비밀번호")에서 이름(예: nocturne)을 적고 만들면 **16자리 앱 비밀번호**가 나와요. 띄어쓰기 없이 그대로 씁니다. (평소 Gmail 비밀번호는 안 돼요)
+3. 서버는 `smtp.gmail.com`, 포트 `587`(STARTTLS)로 접속해요.
+
+**Railway → 서비스 → Variables 에 추가할 것 (정확히 이 6개)**
+```
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=보내는계정@gmail.com
+MAIL_PASSWORD=abcdefghijklmnop      # 16자리 앱 비밀번호 (띄어쓰기 없이)
+MAIL_FROM=보내는계정@gmail.com        # 보내는 사람 주소. 비우면 MAIL_USERNAME
+BASE_URL=https://내서비스.up.railway.app   # 메일 속 재설정 링크의 앞부분 (끝에 / 없이)
+```
+VM(방법 B)이라면 같은 값을 systemd 서비스 파일의 `Environment=` 줄로 넣으면 됩니다.
+
+확인: 관리자로 로그인 → **회원 관리** 제목 옆이 `✉️ 메일 켜짐` 이면 설정이 읽힌 거예요. 내 계정에 이메일을 넣고 "비밀번호를 잊으셨나요?" 로 링크가 오는지 시험해 보세요. 실패하면 로그에 `메일 보내기 실패` 가 찍혀요(비밀번호·링크 내용은 로그에 남기지 않아요).
+
+> 보안 메모: 관리자 임시 비밀번호는 관리자가 평문을 보게 되므로 **비상용**이에요. 평소엔 본인이 메일로 1회용 링크(30분, 한 번만, 1시간에 3번까지)를 받아 직접 바꾸는 방식이 실제 서비스에서 쓰는 방법이에요.
 
 ---
 
@@ -211,6 +239,8 @@ sudo crontab -e
 | 로그인해도 다시 로그인 화면 | https 없이 `COOKIE_SECURE=true` 로 접속 중. HTTPS 주소로 들어가거나 시험할 때만 `false`. |
 | 처음 접속이 30초~1분 느림 | 무료 플랜이 쉬다가 깨어나는 중 (Render 무료, Fly 자동정지 등). 정상. |
 | 재배포했더니 가입자가 다 사라짐 | 볼륨이 `/data` 에 붙어 있지 않음. 볼륨 Mount path 확인. |
+| Railway: `The Dockerfile failed validation` | 옛 Dockerfile 에 있던 `VOLUME` 명령을 Railway 가 막음. 지금 Dockerfile 에는 없으니 최신 파일로 바꿔 커밋. 볼륨은 Railway 화면에서 `/data` 로 붙임. |
+| Railway: `/data` 에 쓰기 실패(Permission denied) | Railway 볼륨은 root 소유로 붙음. 지금 Dockerfile 은 root 로 실행하니 최신 파일 사용. |
 | 메모리 부족으로 죽음 | 512MB 이상 플랜 사용, `-Xmx` 를 메모리의 70% 정도로. |
 
 ---

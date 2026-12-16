@@ -5,7 +5,13 @@ import com.academy.domain.Member;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
-/** 캐릭터 꾸미기 폼 (templates/me/avatar.html) */
+/**
+ * 캐릭터 꾸미기 폼 (templates/me/avatar.html)
+ *
+ * 역할: 캐릭터 꾸미기 폼 값(모자·머리·색 ...)을 받아 검증하고 AvatarLook 으로 바꾼다.
+ * 누가 부르나: MyPageController(/me/avatar) 가 폼 바인딩, templates/me/avatar.html 과 연결
+ * 누구를 부르나: AvatarLook (toLook / from)
+ */
 public class AvatarForm {
 
     private static final String HEX = "^#[0-9a-fA-F]{6}$";
@@ -26,24 +32,29 @@ public class AvatarForm {
     private String eyes = "ROUND";
     @NotBlank @Pattern(regexp = "NONE|GLASSES|SCARF|WAND|OWL", message = "소품을 골라 주세요.")
     private String accessory = "NONE";
+    /** 눈 반짝이 / 볼터치 켜고 끄기 (체크 안 하면 false) */
+    private boolean sparkle = true;
+    private boolean blush = true;
 
     public static AvatarForm from(Member m) {
         AvatarLook l = m.getLook();
         AvatarForm f = new AvatarForm();
         f.hat = l.getHat();
         f.hatColor = l.getHatColor();
-        f.robeColor = l.getRobeColor() == null ? m.getHouse().getColor() : l.getRobeColor();
+        f.robeColor = l.getRobeColor() != null ? l.getRobeColor() : m.getHouse() != null ? m.getHouse().getColor() : "#3b3f6b";
         f.hair = l.getHair();
         f.hairColor = l.getHairColor();
         f.skin = l.getSkin();
         f.eyes = l.getEyes();
         f.accessory = l.getAccessory();
+        f.sparkle = l.getSparkle();
+        f.blush = l.getBlush();
         return f;
     }
 
     public AvatarLook toLook() {
         return new AvatarLook(hat, hatColor.toLowerCase(), robeColor.toLowerCase(), hair, hairColor.toLowerCase(),
-                skin.toLowerCase(), eyes, accessory);
+                skin.toLowerCase(), eyes, accessory, sparkle, blush);
     }
 
     public String getHat() { return hat; }
@@ -62,4 +73,8 @@ public class AvatarForm {
     public void setEyes(String eyes) { this.eyes = eyes; }
     public String getAccessory() { return accessory; }
     public void setAccessory(String accessory) { this.accessory = accessory; }
+    public boolean isSparkle() { return sparkle; }
+    public void setSparkle(boolean sparkle) { this.sparkle = sparkle; }
+    public boolean isBlush() { return blush; }
+    public void setBlush(boolean blush) { this.blush = blush; }
 }

@@ -944,16 +944,16 @@ function buildGreatHall() {
 // 공통 배치: 뒤 벽 가운데 큰 벽난로, 둥근 카펫, 양옆 소파 + 앞쪽 안락의자, 앞쪽 공부 탁자 2개.
 // 기숙사마다 색과 대표 소품(망원경·달 창문·태피스트리·화분과 덩굴)이 다르다.
 const LOUNGE = {
-  STAR:   { name: '별빛', wall: 0x262a4a, pillar: 0x1c1f38, floor: 0x4a3222, fog: 0x05061a, rug: [0x1e2448, 0xc9a03a, 0x2a3166],
+  STAR:   { name: '아스트렐', wall: 0x262a4a, pillar: 0x1c1f38, floor: 0x4a3222, fog: 0x05061a, rug: [0x1e2448, 0xc9a03a, 0x2a3166],
             sofa: 0x23285a, trim: 0xc9a03a, cushion: 0xe0b84a, banner: '#c9a03a', hemi: [0x9aa0e0, 0x2a1a10, 1.0], warm: 0xffc070,
             glass: ['#1e2a6a', '#c9a03a', '#3a4f8a', '#e8d9a0'], fire: 1.25 },
-  MOON:   { name: '달빛', wall: 0x34344e, pillar: 0x24243a, floor: 0x3a2c2a, fog: 0x07071a, rug: [0x24224a, 0x9a98b8, 0x302e5e],
+  MOON:   { name: '루나리스', wall: 0x34344e, pillar: 0x24243a, floor: 0x3a2c2a, fog: 0x07071a, rug: [0x24224a, 0x9a98b8, 0x302e5e],
             sofa: 0x2a3a7a, trim: 0xa8a8c0, cushion: 0xb9a6ff, banner: '#6a5aa8', hemi: [0xa8b0f0, 0x1a1a2a, 1.0], warm: 0xffb880,
             glass: ['#2a2a6a', '#9a98b8', '#6a5aa8', '#c8c8e0'], fire: 1.15 },
-  DAWN:   { name: '새벽', wall: 0x4a3030, pillar: 0x2e1c1c, floor: 0x5a3422, fog: 0x120608, rug: [0x6a1a22, 0xc9a03a, 0x8a2a30],
+  DAWN:   { name: '오렐리아', wall: 0x4a3030, pillar: 0x2e1c1c, floor: 0x5a3422, fog: 0x120608, rug: [0x6a1a22, 0xc9a03a, 0x8a2a30],
             sofa: 0x8a2228, trim: 0xc9a03a, cushion: 0xe8a050, banner: '#a3455e', hemi: [0xd0a0a0, 0x2a1408, 1.0], warm: 0xffa860,
             glass: ['#a3455e', '#e8a050', '#7a2a35', '#ffd08a'], fire: 1.55 },
-  FOREST: { name: '숲빛', wall: 0x3e3426, pillar: 0x2e2216, floor: 0x6a4826, fog: 0x060c06, rug: [0x2a4a2a, 0xb08040, 0x3a5a32],
+  FOREST: { name: '실바린', wall: 0x3e3426, pillar: 0x2e2216, floor: 0x6a4826, fog: 0x060c06, rug: [0x2a4a2a, 0xb08040, 0x3a5a32],
             sofa: 0x3a5a3a, trim: 0xb08040, cushion: 0xd8b060, banner: '#3f7a5a', hemi: [0xa8d0b0, 0x2a2010, 1.05], warm: 0xffc070,
             glass: ['#4a7a3a', '#8fe3b5', '#6a9a4a', '#c9d080'], fire: 1.2 },
 };
@@ -2268,7 +2268,7 @@ window.addEventListener('chat-bubble', (e) => {
   if (a && d.text) showBubble(a, d.text);
 });
 function makeAvatar(member, at) {
-  const w = buildWizard(THREE, lookOf(member), { shadows: !IS_HALL, house: member && member.house });
+  const w = buildWizard(THREE, lookOf(member), { shadows: !IS_HALL, house: member && member.house, wand: (member && member.look && member.look.wand) || null });
   w.group.traverse(o => { if (o.isMesh) o.userData.memberId = member.id; });
   scene.add(w.group);
   clickable.push(w.group);
@@ -2297,7 +2297,7 @@ function rebuildLook(a, member) {
   const keep = { x: a.x, z: a.z };
   scene.remove(a.w.group); a.w.dispose();
   const i = clickable.indexOf(a.w.group); if (i >= 0) clickable.splice(i, 1);
-  a.w = buildWizard(THREE, lookOf(member), { shadows: !IS_HALL, house: member && member.house });
+  a.w = buildWizard(THREE, lookOf(member), { shadows: !IS_HALL, house: member && member.house, wand: (member && member.look && member.look.wand) || null });
   a.w.group.traverse(o => { if (o.isMesh) o.userData.memberId = member.id; });
   a.w.group.position.set(keep.x, 0, keep.z);
   scene.add(a.w.group); clickable.push(a.w.group);
@@ -2871,7 +2871,7 @@ function loop() {
   // 이름표: 머리 위 3D 좌표를 화면 좌표로
   const cw = container.clientWidth, ch = container.clientHeight;
   for (const [, a] of avatars) {
-    tagPos.set(a.x, a.w.group.position.y + (a.sitting ? 3.0 : 3.35), a.z).project(camera);
+    tagPos.set(a.x, a.w.group.position.y + (a.sitting ? 3.3 : 3.35), a.z).project(camera);
     const visible = tagPos.z < 1 && Math.abs(tagPos.x) < 1.1 && Math.abs(tagPos.y) < 1.1;
     a.tag.style.display = visible ? '' : 'none';
     const sx = (tagPos.x * .5 + .5) * cw, sy = (-tagPos.y * .5 + .5) * ch;

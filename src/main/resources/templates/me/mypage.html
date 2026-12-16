@@ -11,17 +11,18 @@
         <!-- 프로필 -->
         <section class="pixel-box span-4">
             <div class="profile-card">
-                <div class="avatar" th:style="'background:' + ${member.house.color}">
+                <div class="avatar" th:style="'background:' + ${member.house?.color}">
                     <img th:if="${member.avatarFileName != null}" th:src="@{/api/members/{id}/avatar(id=${member.id})}" alt="프로필 사진">
                     <span th:unless="${member.avatarFileName != null}">🧙</span>
                 </div>
                 <div style="min-width:0">
                     <h2 th:text="${member.nickname}">닉네임</h2>
-                    <span class="house-name theme-chip" th:style="'background:' + ${member.house.color}" th:text="${member.house.crest} + ' ' + ${member.house.label}">기숙사</span>
+                    <span class="house-name theme-chip" th:style="'background:' + ${member.house?.color}" th:text="${member.house?.crest} + ' ' + ${member.house?.label}">기숙사</span>
                     <p class="bio" th:text="${member.bio ?: '한 줄 소개를 적어 보세요.'}">소개</p>
                     <div class="acts">
                         <a class="btn small lav" th:href="@{/me/edit}">✏️ 프로필</a>
                         <a class="btn small" th:href="@{/me/avatar}">🎩 꾸미기</a>
+                        <a class="btn small ghost" th:href="@{/me/account}">🔒 내 정보</a>
                     </div>
                 </div>
             </div>
@@ -71,9 +72,20 @@
         <div class="span-4" style="display:flex;flex-direction:column;gap:20px">
             <!-- 내 휴게실 -->
             <a class="pixel-box lounge-mini" th:href="@{/rooms/lounge}">
-                <span class="ic" th:style="'background:' + ${member.house.color}" th:text="${member.house.crest}">⭐</span>
-                <span style="min-width:0"><b th:text="${member.house.loungeName}">휴게실</b>
-                    <small th:text="${member.house.lounge}">설명</small></span>
+                <span class="ic" th:style="'background:' + ${member.house?.color}" th:text="${member.house?.crest}">⭐</span>
+                <span style="min-width:0"><b th:text="${member.house?.loungeName}">휴게실</b>
+                    <small th:text="${member.house?.lounge}">설명</small></span>
+            </a>
+
+            <!-- 내 지팡이 (입학 때 부엉이가 가져다 준 것) -->
+            <a class="pixel-box alchemy-mini wand-mini" th:href="@{/me/wand}" title="지팡이 바꾸기">
+                <h3 class="box-title"><span class="ic">🪄</span>내 지팡이<span class="more nobr">지팡이 바꾸기 →</span></h3>
+                <th:block th:if="${member.wand != null}">
+                    <span class="am-row"><span>🌳 나무</span><b class="nobr" th:text="${member.wand.woodLabel}">참나무</b></span>
+                    <span class="am-row"><span>✨ 심</span><b class="nobr" th:text="${member.wand.coreLabel}">별가루</b></span>
+                    <span class="am-row"><span>📏 길이 · 손잡이</span><b class="nobr" th:text="${member.wand.length} + '인치 · ' + ${member.wand.handleLabel}">11인치</b></span>
+                </th:block>
+                <span class="am-row" th:if="${member.wand == null}"><span>아직 지팡이가 없어요</span><b class="nobr">고르러 가기</b></span>
             </a>
 
             <!-- 물약 공방 -->
@@ -118,7 +130,7 @@
                 </div>
                 <div class="bar-labels"><span th:each="d : ${daily}" th:text="${#strings.substring(d.date, 8)}">01</span></div>
             </th:block>
-            <p style="font-size:12px;color:var(--ink-soft);margin:10px 0 0">※ 통계 프로그램이 원본 로그(입장·퇴장·타이머)를 10분마다 가공해서 만든 값이에요.</p>
+            <p class="card-note">※ 통계 프로그램이 원본 로그(입장·퇴장·타이머)를 10분마다 가공해서 만든 값이에요.</p>
         </section>
 
         <!-- 최근 집중 기록 (표) -->

@@ -7,6 +7,10 @@ import java.time.LocalDateTime;
 /**
  * 입장~퇴장 한 번의 방문. leftAt 이 null 이면 "지금 방에 있음".
  * lastSeenAt 은 브라우저가 30초마다 보내는 heartbeat 로 갱신된다.
+ *
+ * 역할: DB room_visit 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: PresenceService(입장·heartbeat·퇴장), StatsAggregator·TimetableService(계산)
+ * 누구를 부르나: Member, StudyRoom
  */
 @Entity
 @Table(name = "room_visit")

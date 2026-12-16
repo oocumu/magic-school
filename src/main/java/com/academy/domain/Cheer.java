@@ -3,7 +3,13 @@ package com.academy.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/** 다른 사람의 "하는 일" 에 보내는 응원. */
+/**
+ * 다른 사람의 "하는 일" 에 보내는 응원.
+ *
+ * 역할: DB cheer 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: TaskService.cheer()
+ * 누구를 부르나: Member(보낸 사람), TaskPost, CheerType
+ */
 @Entity
 @Table(name = "cheer")
 public class Cheer {

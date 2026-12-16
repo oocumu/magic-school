@@ -525,6 +525,15 @@ select.input.small, .input.small { padding: 5px 8px; font-size: 13px; }
 .preview-tip { font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 8px; }
 .opt-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .opt-grid .choice > span { padding: 6px 10px; flex-direction: row; }
+/* 켜기/끄기 스위치 (캐릭터 꾸미기: 눈 반짝이·볼터치) */
+.toggle-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.field label.switch { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: var(--cur-pointer); user-select: none; white-space: nowrap; position: relative; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-track { display: block; position: relative; width: 40px; height: 22px; flex: none; background: #4a4250; border: 3px solid var(--ink); transition: background .15s; }
+.switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; background: #e8dcc0; transition: transform .15s; }
+.switch input:checked ~ .switch-track { background: var(--plum, #6a3a8a); }
+.switch input:checked ~ .switch-track::after { transform: translateX(18px); background: #fff4c8; }
+.switch input:focus-visible ~ .switch-track { outline: 3px dashed var(--plum); outline-offset: 2px; }
 .color-row { display: flex; align-items: center; gap: 10px; }
 .color-row input[type=color] { width: 48px; height: 34px; border: 3px solid var(--ink); padding: 0; background: none; cursor: var(--cur-pointer); }
 .swatches { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -951,24 +960,95 @@ body .castle-stage.dragging { cursor: var(--cur-grabbing); }
 body .cw-x, body .cw-btn, body .cw-legend .cw-table tr { cursor: var(--cur-pointer); }
 body .cw-btn:disabled { cursor: var(--cur-locked); }
 
-/* ── 메인 안내 페이지 (학교 안내) ── */
-.guide-home .go-school { background: var(--gold); color: var(--ink); font-size: 20px; }
-.guide-home .go-note { font-size: 14px; margin-top: 14px; opacity: .85; }
-.guide-steps { list-style: none; padding: 0; margin: 0 0 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.guide-steps li { position: relative; padding: 22px 18px 18px; }
-.guide-steps .step { position: absolute; top: -12px; left: 14px; width: 28px; height: 28px; display: grid; place-items: center; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); font-weight: bold; }
-.guide-steps .ico, .guide-places .ico { font-size: 28px; }
-.guide-steps h3, .guide-places h3 { margin: 6px 0; }
-.guide-steps p, .guide-places p { font-size: 14px; line-height: 1.6; margin: 0; }
-.guide-places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
-.guide-places .place { display: flex; gap: 14px; align-items: flex-start; padding: 16px; }
-.guide-places .place.secret { opacity: .8; border-style: dashed; }
-.guide-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 26px; margin-bottom: 30px; }
-.guide-cta h3 { margin: 0 0 6px; }
-.guide-cta p { margin: 0; font-size: 14px; }
-.guide-home kbd { display: inline-block; padding: 0 5px; border: 2px solid currentColor; font: inherit; font-size: 12px; }
-@media (max-width: 1100px) { .guide-steps { grid-template-columns: repeat(2, 1fr); } .guide-places { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 700px) { .guide-steps, .guide-places { grid-template-columns: 1fr; } .guide-cta { flex-direction: column; align-items: flex-start; } }
+/* ════════════════════════════════════════════════════════════
+   학교 안내 v2 (index.html) — "정보가 먼저 보이는" 안내 페이지
+   - 글은 어두운 단색 판 / 양피지 카드 위에만 올린다 (별·격자 배경 위에 글 X)
+   - 본문 15px · 줄 간격 1.7 · 한 줄 최대 약 60자
+   - 같은 카드 모양(gh-card)을 반복해서 눈이 길을 잃지 않게
+   ════════════════════════════════════════════════════════════ */
+.guide-home { --gh-text: #f1e5c8; --gh-sub: #c8b893; --gh-panel: #241d19; }
+.guide-home kbd { font-size: 12px; line-height: 20px; padding: 0 6px; margin: 0 2px; vertical-align: 1px; }
+
+/* ① 첫 화면 */
+.gh-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 40px; align-items: center; margin: 16px 0 0;
+  padding: 48px 52px; border-radius: 18px; border: 3px solid #0c0908; color: var(--gh-text);
+  background: radial-gradient(ellipse at 85% 30%, rgba(217,164,65,.14), transparent 60%), linear-gradient(160deg, #2c2420 0%, var(--gh-panel) 55%, #1c1613 100%);
+  box-shadow: inset 0 0 0 2px rgba(233,220,191,.06), 0 5px 0 #0c0908, 0 16px 32px rgba(0,0,0,.4); }
+.gh-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; font-weight: 700; color: var(--house); letter-spacing: .5px; }
+.gh-eyebrow::before { content: ''; width: 10px; height: 10px; background: var(--house); box-shadow: 0 0 10px var(--house-glow); }
+.gh-title { margin: 0; font-size: clamp(40px, 4.2vw, 56px); line-height: 1.1; color: var(--gold); text-shadow: 3px 3px 0 #0c0908; }
+.gh-title .en { display: block; margin-top: 8px; font-family: 'Blackletter', serif; font-weight: 400; font-size: 26px; letter-spacing: 2px; color: #c9b98f; text-shadow: 2px 2px 0 #0c0908; }
+.gh-lead { margin: 22px 0 0; max-width: 34em; font-size: 18px; line-height: 1.75; color: var(--gh-text); }
+.gh-actions { display: flex; align-items: center; gap: 14px; margin-top: 30px; }
+.guide-home .go-school { background: var(--gold); color: var(--ink); }
+.gh-link { padding: 6px 8px; font-size: 15px; color: var(--gh-text); text-underline-offset: 4px; white-space: nowrap; }
+.gh-link:hover { color: var(--gold); }
+.gh-note { margin: 28px 0 0; padding-top: 18px; max-width: 40em; font-size: 14px; line-height: 1.7; color: var(--gh-sub); border-top: 2px dashed rgba(233,220,191,.14); }
+.gh-note b { color: var(--gh-text); }
+.gh-hero-art { position: relative; display: flex; justify-content: center; }
+.gh-hero-art img { width: 100%; max-width: 360px; filter: drop-shadow(6px 6px 0 rgba(0,0,0,.5)); }
+.gh-hero-art .rose { position: absolute; width: 84px; top: -10px; right: 6%; image-rendering: pixelated; filter: drop-shadow(0 0 12px rgba(255,207,90,.45)); animation: rose 6s ease-in-out infinite; }
+
+/* 구역 머리: [촛불] 제목 + 한 줄 설명 */
+.gh-section { margin-top: 56px; }
+.gh-head { margin-bottom: 20px; }
+.gh-head h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 24px; line-height: 1.3; color: #f0e3c4; text-shadow: 2px 2px 0 #0c0908; }
+.gh-head h2::before { content: ''; width: 16px; height: 28px; flex: none; background: url('/images/candle.svg') no-repeat center / contain; }
+.gh-head p { margin: 6px 0 0 26px; font-size: 15px; color: var(--gh-sub); }
+
+/* 카드 (양피지) */
+.gh-grid { display: grid; gap: 20px; }
+.gh-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gh-card { display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px; border-radius: 14px; background: #ecdfc2; color: var(--ink);
+  border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px #f6ecd4, 0 4px 0 #0c0908, 0 10px 22px rgba(0,0,0,.3); }
+.gh-card h3, .gh-place h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.35; }
+.gh-card p, .gh-place p { margin: 0; font-size: 15px; line-height: 1.7; }
+.gh-card p { color: #4b3b2d; }
+.gh-ic { width: 48px; height: 48px; flex: none; display: grid; place-items: center; font-size: 24px; border-radius: 12px;
+  background: var(--oak); border: 2px solid var(--ink); box-shadow: inset 0 -4px 0 var(--house-deep, var(--oak-2)); }
+
+/* ③ 3단계 */
+.gh-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; counter-reset: none; }
+.gh-num { width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-size: 20px; font-weight: 700; color: var(--ink);
+  background: var(--gold); border: 3px solid var(--ink); border-radius: 10px; box-shadow: inset 0 -4px 0 var(--gold-deep); }
+.gh-step h3 { display: flex; align-items: center; gap: 8px; }
+.gh-step-ic { font-size: 18px; }
+
+/* ④ 성 안내도 (어두운 돌 카드: 양피지 카드와 구역 구분) */
+.gh-places { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.gh-place { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 14px; color: var(--gh-text);
+  background: rgba(36, 29, 25, .94); border: 2px solid rgba(233,220,191,.14); box-shadow: 0 4px 0 #0c0908; }
+.gh-place h3 { color: #f0e3c4; }
+.gh-place p { color: var(--gh-sub); font-size: 14px; }
+.gh-place .gh-ic { width: 42px; height: 42px; font-size: 21px; }
+.gh-place.secret { border-style: dashed; background: rgba(28, 22, 19, .9); }
+.gh-place.secret .gh-ic { background: #3a302a; }
+
+/* ⑤ 마무리 */
+.gh-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 56px 0 24px; padding: 26px 30px; border-radius: 14px;
+  background: #ecdfc2; color: var(--ink); border: 3px solid var(--ink); box-shadow: inset 6px 0 0 var(--house), 0 4px 0 #0c0908, 0 10px 22px rgba(0,0,0,.3); }
+.gh-cta h2 { margin: 0 0 8px; font-size: 20px; }
+.gh-cta p { margin: 0; font-size: 14px; line-height: 2; color: #4b3b2d; }
+
+/* 안내 페이지에서는 바닥 성 실루엣을 옅게 (글 뒤에서 덜 거슬리게) */
+body:has(.guide-home) .castle { opacity: .22; }
+
+@media (max-width: 1280px) { .gh-places { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) {
+  .gh-hero { grid-template-columns: 1fr; padding: 40px; }
+  .gh-hero-art { display: none; }
+  .gh-grid-3, .gh-steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .gh-hero { padding: 28px 22px; margin-top: 8px; }
+  .gh-lead { font-size: 16px; }
+  .gh-section { margin-top: 40px; }
+  .gh-head h2 { font-size: 21px; }
+  .gh-places { grid-template-columns: 1fr; }
+  .gh-place { flex-direction: row; align-items: flex-start; gap: 14px; padding: 18px; }
+  .gh-card { padding: 18px; }
+  .gh-cta { flex-direction: column; align-items: flex-start; padding: 22px; }
+}
 
 /* ── 마이페이지: 물약 공방 카드 ── */
 .alchemy-mini { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
@@ -995,3 +1075,68 @@ body .cw-btn:disabled { cursor: var(--cur-locked); }
 .eco-top { margin: 12px 0 0; font-size: 13px; color: var(--ink-soft); word-break: keep-all; }
 .eco-top b { color: var(--plum); margin-left: 6px; white-space: nowrap; }
 @media (max-width: 720px) { .eco-stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* ── 관리자: 추천 코드 ── */
+.admin-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 12px; word-break: keep-all; }
+.admin-note.small { font-size: 12px; margin-top: -4px; }
+.admin-form .field.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.new-code { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 14px;
+  border: 2px dashed var(--gold, #d9a441); border-radius: 8px; background: rgba(217,164,65,.12); }
+.new-code small { width: 100%; font-size: 11px; color: var(--ink-soft); }
+.new-code b { font-size: 20px; letter-spacing: 2px; white-space: nowrap; }
+.table-scroll { overflow-x: auto; }
+.admin-codes td, .admin-codes th { white-space: nowrap; }
+.admin-codes code { font-size: 14px; letter-spacing: 1px; }
+
+/* ════════════════════════════════════════════════════════════
+   v11 공통 다듬기 — 읽기 쉬운 글자 크기 · 대비 · 간격 맞추기
+   (구조는 그대로, 너무 작던 보조 글씨(11~12px)를 13~14px 로)
+   ════════════════════════════════════════════════════════════ */
+.section-title { gap: 10px; flex-wrap: wrap; row-gap: 4px; }
+.section-title .section-sub { font-size: 13px; font-weight: 400; color: #c8b893; text-shadow: none; }
+.card-note { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.ts-sub { font-size: 14px; color: #bfae8a; }
+.box-title { font-size: 17px; }
+.box-title .tag, .box-title .more { font-size: 13px; }
+.mini-stat .lbl { font-size: 12px; }
+.ptable { font-size: 14px; }
+.ptable th { font-size: 12px; }
+.field label { font-size: 15px; }
+.field .hint { font-size: 13px; }
+.house-desc { font-size: 13.5px; line-height: 1.55; }
+.house-lounge { font-size: 12.5px; opacity: .88; }
+.pixel-box p { line-height: 1.65; }
+.room-rows li a { font-size: 15px; }
+.room-rows .n { font-size: 13px; }
+.profile-card .bio { font-size: 14px; }
+.side-tip { font-size: 13px; }
+
+/* 좁은 화면: 위쪽 인사 줄이 한 글자씩 세로로 쪼개지지 않게 */
+@media (max-width: 900px) {
+  .topstrip { flex-wrap: wrap; gap: 8px 12px; }
+  .ts-hello { flex: 1 1 100%; }
+  .ts-hello h2 { font-size: 18px; }
+  .ts-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ts-right { flex-wrap: wrap; gap: 8px; }
+}
+
+/* ───────── v10 계정 관리: 내 정보 / 회원 관리 ───────── */
+.acct-info { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 20px; margin: 4px 0 0; }
+.acct-info > div { min-width: 0; }
+.acct-info dt { font-size: 11px; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+.acct-info dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct .form-actions .btn, .admin-members .btn { white-space: nowrap; }
+.acct-banner { font-weight: 700; word-break: keep-all; }
+.admin-search { margin: 0 0 14px; }
+.admin-search .input { width: 280px; }
+.admin-members td.muted { color: var(--ink-soft); }
+.admin-members form { margin: 0; }
+.admin-members .tag.role { display: inline-block; margin-left: 4px; padding: 0 6px; font-size: 11px; border: 2px solid var(--ink); background: var(--gold); white-space: nowrap; }
+.admin-members td:last-child { text-align: right; }
+.admin-members .tag.warn { display: inline-block; margin-left: 4px; padding: 0 6px; font-size: 11px; border: 2px solid var(--ink); background: var(--pink-soft); white-space: nowrap; }
+.box-title .tag + .tag { margin-left: 8px; }
+.temp-pw b { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 3px; }
+.temp-pw small { word-break: keep-all; }
+.admin-members td:nth-child(3) { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+/* 좁은 화면에서 표가 가로로 넘쳐도 "임시 비밀번호" 버튼은 오른쪽에 붙어 늘 보이게 */
+.admin-members th:last-child, .admin-members td:last-child { position: sticky; right: 0; background: var(--parchment); padding-left: 10px; }

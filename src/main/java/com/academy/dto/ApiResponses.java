@@ -4,26 +4,37 @@ import com.academy.domain.*;
 
 import java.time.LocalDateTime;
 
-/** REST API 가 돌려주는 JSON 모양들 (엔티티를 그대로 내보내지 않기 위한 DTO) */
+/**
+ * REST API 가 돌려주는 JSON 모양들 (엔티티를 그대로 내보내지 않기 위한 DTO)
+ *
+ * 역할: REST API 가 돌려주는 JSON 모양 모음(record). 엔티티를 그대로 내보내지 않기 위한 DTO.
+ * 누가 부르나: api/* 컨트롤러와 서비스가 XxxResponse.of(엔티티) 로 만듦 → JS 가 받아 화면에 그림
+ * 누구를 부르나: domain 엔티티(Member, StudyRoom, ChatMessage, FocusSession ...)에서 값만 꺼내 복사
+ */
 public final class ApiResponses {
     private ApiResponses() { }
 
-    /** 캐릭터 모습 (robeColor 가 비어 있으면 기숙사 색) */
+    /** 캐릭터 모습 (robeColor 가 비어 있으면 기숙사 색). house·wand 는 wizard.js 가 교복 색·손에 든 지팡이를 그릴 때 씀 (없으면 null) */
     public record LookResponse(String hat, String hatColor, String robeColor, String hair, String hairColor,
-                               String skin, String eyes, String accessory) {
+                               String skin, String eyes, String accessory, boolean sparkle, boolean blush,
+                               String house, OnboardingDtos.WandView wand) {
         public static LookResponse of(Member m) {
             AvatarLook l = m.getLook();
+            House h = m.getHouse();
             return new LookResponse(l.getHat(), l.getHatColor(),
-                    l.getRobeColor() == null ? m.getHouse().getColor() : l.getRobeColor(),
-                    l.getHair(), l.getHairColor(), l.getSkin(), l.getEyes(), l.getAccessory());
+                    l.getRobeColor() != null ? l.getRobeColor() : h != null ? h.getColor() : null,
+                    l.getHair(), l.getHairColor(), l.getSkin(), l.getEyes(), l.getAccessory(),
+                    l.getSparkle(), l.getBlush(),
+                    h == null ? null : h.name(), OnboardingDtos.WandView.of(m.getWand()));
         }
     }
 
     public record MemberSummary(Long id, String nickname, String house, String houseColor, boolean hasAvatar,
                                 LookResponse look) {
         public static MemberSummary of(Member m) {
-            return new MemberSummary(m.getId(), m.getNickname(), m.getHouse().name(),
-                    m.getHouse().getColor(), m.getAvatarFileName() != null, LookResponse.of(m));
+            House h = m.getHouse();      // 배정 전이면 null
+            return new MemberSummary(m.getId(), m.getNickname(), h == null ? null : h.name(),
+                    h == null ? null : h.getColor(), m.getAvatarFileName() != null, LookResponse.of(m));
         }
     }
 

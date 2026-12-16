@@ -23,6 +23,10 @@ import java.util.concurrent.TimeUnit;
  *   GET /api/members/me/stats?days=14   내 하루 통계
  *   GET /api/members/{id}/avatar        프로필 사진 (없으면 404)
  *   GET /api/members/check-username?username=xx  아이디 중복 확인 (회원가입 화면에서 사용)
+ *
+ * 역할: 회원 REST API: 내 정보, 내 하루 통계, 프로필 사진, 아이디 중복 확인.
+ * 누가 부르나: 브라우저의 common.js(가입 화면 아이디 확인), room.js(프로필 사진), 마이페이지
+ * 누구를 부르나: MemberService, StatsQueryService
  */
 @RestController
 @RequestMapping("/api/members")

@@ -15,6 +15,7 @@
             </div>
 
             <div class="alert ok" th:if="${joined}">🎉 <b th:text="${joined}"></b> 님, 입학을 축하해요! 이제 로그인해 주세요.</div>
+            <div class="alert ok" th:if="${resetDone}" th:text="#{login.resetDone}">비밀번호를 바꿨어요</div>
             <div class="alert err" th:if="${param.error}" th:text="#{login.error}">로그인 실패</div>
 
             <!-- 이 폼은 Spring Security 가 처리한다 (SecurityConfig 의 loginProcessingUrl) -->
@@ -31,10 +32,8 @@
                     <button class="btn big" type="submit" th:text="#{login.submit}">입장하기</button>
                 </div>
             </form>
+            <p class="form-foot"><a th:href="@{/password/forgot}" th:text="#{login.forgot}">비밀번호를 잊으셨나요?</a></p>
             <p class="form-foot"><span th:text="#{login.noAccount}">아직?</span> <a th:href="@{/signup}" th:text="#{nav.signup}">입학 신청</a></p>
-            <div class="alert info" style="margin-top:14px;font-size:12px">
-                🔮 <b th:text="#{login.demo}">시연 계정</b> — luna / magic1234 · hoot / magic1234 · 관리자 admin / admin1234
-            </div>
         </div>
     </div>
 </main>

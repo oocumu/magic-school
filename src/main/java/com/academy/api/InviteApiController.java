@@ -17,6 +17,10 @@ import java.util.List;
  *   POST   /api/rooms/{roomId}/invites   초대장 만들기 → 201 (Location: /invites/{code})
  *   GET    /api/rooms/{roomId}/invites   (방장) 유효한 초대장 목록
  *   DELETE /api/invites/{code}           초대장 취소 → 204
+ *
+ * 역할: 초대장 REST API: 만들기/방장용 목록/취소.
+ * 누가 부르나: 브라우저의 room.js (초대장 만들기 버튼)
+ * 누구를 부르나: InviteService → InviteResponse JSON
  */
 @RestController
 @RequestMapping("/api")

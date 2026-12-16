@@ -5,7 +5,13 @@ import com.academy.domain.RoomVisibility;
 import com.academy.domain.StudyRoom;
 import jakarta.validation.constraints.*;
 
-/** 자습실 만들기/수정 폼. 화면 폼과 REST API(JSON) 양쪽에서 같이 쓴다. */
+/**
+ * 자습실 만들기/수정 폼. 화면 폼과 REST API(JSON) 양쪽에서 같이 쓴다.
+ *
+ * 역할: 자습실 만들기/수정 폼 값(제목, 소개, 테마, 정원, 공개 여부)과 검증 규칙.
+ * 누가 부르나: RoomPageController(화면 폼), RoomApiController(JSON) 둘 다 사용
+ * 누구를 부르나: RoomService.create()/update() 로 전달됨
+ */
 public class RoomForm {
 
     @NotBlank(message = "방 이름을 지어 주세요.")

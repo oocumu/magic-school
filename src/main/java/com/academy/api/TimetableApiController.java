@@ -23,6 +23,10 @@ import java.util.List;
  *   GET    /api/timetables/{code}          공유된 표 하나 (링크만 있으면 누구나)
  *   POST   /api/timetables/{code}/cheers   박수 보내기
  *   DELETE /api/timetables/{code}          내가 공유한 표 지우기 → 204
+ *
+ * 역할: 10분 하루 표 REST API: 내 표 계산, 공유하기, 공유 목록/하나, 박수, 삭제.
+ * 누가 부르나: 브라우저의 timetable.js (마이페이지·하루 표 화면)
+ * 누구를 부르나: TimetableService → TimetableResponse·SharedTimetableResponse JSON
  */
 @RestController
 @RequestMapping("/api")

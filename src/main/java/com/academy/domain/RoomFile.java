@@ -3,7 +3,13 @@ package com.academy.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/** 방에 공유된 자료 파일(업로드/다운로드). 실제 파일은 uploads 폴더, 정보만 DB 에 저장. */
+/**
+ * 방에 공유된 자료 파일(업로드/다운로드). 실제 파일은 uploads 폴더, 정보만 DB 에 저장.
+ *
+ * 역할: DB room_file 테이블의 한 줄을 나타내는 JPA 엔티티.
+ * 누가 부르나: RoomFileService(업로드·다운로드), RoomService(방 삭제)
+ * 누구를 부르나: StudyRoom, Member(올린 사람)
+ */
 @Entity
 @Table(name = "room_file")
 public class RoomFile {

@@ -10,6 +10,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 도배 방지: 한 사람이 10초 안에 5번까지만 말할 수 있다.
  * 회원별로 최근에 말한 시각을 큐에 담아 두고, 10초가 지난 것은 버리는 "슬라이딩 윈도우" 방식.
+ *
+ * 역할: 채팅 도배 방지: 한 사람당 10초에 5번까지 (메모리 슬라이딩 윈도우).
+ * 누가 부르나: ChatService.send()
+ * 누구를 부르나: 없음 (메모리 Map 만 사용)
  */
 @Component
 public class ChatFloodGuard {

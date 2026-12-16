@@ -16,6 +16,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *   GET  /invites/{code}          초대장 보기 (누구나)
  *   GET  /invites/{code}/login    비회원용: 로그인시킨 뒤 다시 초대장으로 돌아오게 하는 주소
  *   POST /invites/{code}/accept   초대 받기 → 방 출입 권한 부여 후 입장
+ *
+ * 역할: 초대장 화면 보기(/invites/{code})와 초대 받기(POST accept → 방으로 이동).
+ * 누가 부르나: 브라우저(초대 링크를 받은 사람)
+ * 누구를 부르나: InviteService, RoomService → templates/invites/detail.html
  */
 @Controller
 public class InvitePageController {

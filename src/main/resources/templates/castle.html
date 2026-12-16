@@ -99,7 +99,8 @@
     <p class="cw-help" th:utext="#{castle.keys}"><kbd>WASD</kbd> 걷기 <kbd>←→</kbd> 시점 <kbd>Tab</kbd> 선택 <kbd>E</kbd> 상호작용 <kbd>M</kbd> 지도 <kbd>B</kbd> 가방 <kbd>H</kbd> 도움말</p>
 </main>
 
-<div id="toast-zone"></div>
+<!-- toast-zone + 입학식 끝 환영 토스트(flash) -->
+<th:block th:replace="~{fragments/layout :: flash}"></th:block>
 <script th:inline="javascript">
     window.CASTLE = {
         me: /*[[${me}]]*/ null,
