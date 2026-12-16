@@ -1,11 +1,7 @@
-/* ════════════════════════════════════════════════════════════
-   입학 준비 ① 캐릭터 만들기 미리보기 (welcome/character.html)
-   - 폼의 모든 입력(라디오·색·체크박스)을 읽어서 마법사를 다시 만든다.
-     (꾸미기 칸이 늘어나도 이름만 맞으면 그대로 반영되게 폼 전체를 읽음)
-   - 교복은 아직 "색 없음"(options.uncolored). 옛 wizard.js 면 회색 넥타이로 대신.
-   - 누가 부르나: welcome/character.html (module)
-   - 누구를 부르나: wizard-compat.js(makeWizard) → wizard.js
-   ════════════════════════════════════════════════════════════ */
+/*
+ * 입학 준비 1단계: 캐릭터 만들기 미리보기.
+ * 폼 입력을 전부 읽어서 마법사를 다시 그린다. 교복은 아직 색이 없다.
+ */
 import * as THREE from 'three';
 import { makeWizard } from './wizard-compat.js';
 

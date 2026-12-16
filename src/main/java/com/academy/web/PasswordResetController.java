@@ -15,10 +15,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * 비밀번호 찾기 (스스로 재설정).
- *
- * 역할: "비밀번호를 잊으셨나요?" 요청 폼과, 메일로 받은 링크에서 새 비밀번호를 정하는 화면.
- * 누가 부르나: 브라우저(비회원) — 로그인 화면의 링크, 메일 속 링크. SecurityConfig 에서 permitAll
- * 누구를 부르나: PasswordResetService → templates/auth/forgot.html, auth/reset.html
  */
 @Controller
 public class PasswordResetController {

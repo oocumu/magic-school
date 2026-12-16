@@ -7,10 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 입학 추천 코드. 관리자가 직접 발급하고, 이 코드가 있어야만 회원가입을 할 수 있다.
  * (maxUses 번까지 쓸 수 있고, 만료일이 지나거나 관리자가 막으면 더 이상 쓸 수 없다)
- *
- * 역할: DB signup_code 테이블의 한 줄을 나타내는 JPA 엔티티.
- * 누가 부르나: SignupCodeService(발급·사용·중지), templates/admin/codes.html(목록 표시)
- * 누구를 부르나: Member(발급한 관리자)
  */
 @Entity
 @Table(name = "signup_code")
@@ -24,10 +20,10 @@ public class SignupCode {
     private String code;
 
     @Column(length = 40)
-    private String memo;                 // 누구에게 준 코드인지 관리자용 메모
+    private String memo;                  // 누구에게 준 코드인지 관리자용 메모
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    private Member issuer;               // 발급한 관리자
+    private Member issuer;                // 발급한 관리자
 
     @Column(nullable = false)
     private int maxUses;
@@ -38,7 +34,7 @@ public class SignupCode {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    private LocalDateTime expiresAt;     // null 이면 기한 없음
+    private LocalDateTime expiresAt;      // null 이면 기한 없음
 
     @Column(nullable = false)
     private boolean revoked;

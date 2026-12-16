@@ -21,10 +21,6 @@ import java.util.Map;
 
 /**
  * 새 입학생 준비 과정: ① 캐릭터 만들기 → ② 말하는 모자의 기숙사 배정 → ③ 부엉이가 가져온 지팡이 고르기.
- *
- * 역할: 단계 확인/넘기기, 배정 결과 저장(점수 계산은 SortingService), 지팡이 검사·저장.
- * 누가 부르나: OnboardingPageController(/welcome/**), OnboardingApiController(/api/onboarding/**), MyPageController(/me/wand 화면 값)
- * 누구를 부르나: MemberService(get, changeLook), SortingService(sort), Member(assignHouse, chooseWand)
  */
 @Service
 @Transactional(readOnly = true)

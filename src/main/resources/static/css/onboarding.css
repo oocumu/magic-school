@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════════
+/*
    입학 준비 화면 (welcome/character.html, welcome/ceremony.html, /me/wand)
    - 어두운 고딕 연회장 + 촛불빛 금색 + 남색/자두색. 사이드바 없이 화면 전체를 쓴다.
    - 글자가 단어 중간에서 끊기지 않게: 버튼·이름표는 nowrap, 본문은 keep-all(typography.css)
@@ -13,7 +13,7 @@
     repeating-linear-gradient(0deg, transparent 0 31px, rgba(0,0,0,.25) 31px 34px),
     linear-gradient(180deg, #120d1c 0%, #1a1222 55%, #0d0910 100%); }
 
-/* ── 위쪽 띠: 로고 · 단계 · 나가기 ── */
+/* 위쪽 띠: 로고 · 단계 · 나가기 */
 .ob-top { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 56px; display: flex; align-items: center; gap: 18px;
   padding: 0 20px; background: linear-gradient(180deg, rgba(11, 8, 20, .92), rgba(11, 8, 20, .55));
   border-bottom: 2px solid rgba(224, 180, 80, .28); backdrop-filter: blur(2px); }
@@ -35,7 +35,7 @@
   text-underline-offset: 3px; padding: 6px 4px; }
 .ob-link:hover { color: #fff; }
 
-/* ═════════ ① 캐릭터 만들기 ═════════ */
+/* ① 캐릭터 만들기 */
 .ob-char { padding: 72px 24px 24px; max-width: 1360px; margin: 0 auto; }
 .ob-char-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 480px); gap: 24px; align-items: start; }
 .ob-char-stage { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 10px; height: calc(100vh - 96px); min-height: 520px; }
@@ -60,7 +60,7 @@
   .ob-steps li span { display: none; }
 }
 
-/* ═════════ ②③ 입학식 ═════════ */
+/* ②③ 입학식 */
 .ob-scene { position: fixed; inset: 0; }
 .ob-stage { position: absolute; inset: 0; background: #0b0814; }
 .ob-vignette { position: absolute; inset: 0; pointer-events: none;

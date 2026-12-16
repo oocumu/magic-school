@@ -6,10 +6,6 @@ import java.time.LocalDate;
 /**
  * [통계 프로그램이 만드는 테이블] 회원별 하루 요약.
  * 원본 로그(event_log, focus_session, room_visit, cheer)를 가공해서 저장한다.
- *
- * 역할: DB daily_stat 테이블의 한 줄을 나타내는 JPA 엔티티.
- * 누가 부르나: StatsAggregator(저장), StatsQueryService(랭킹·요약·기숙사 컵)
- * 누구를 부르나: Member
  */
 @Entity
 @Table(name = "daily_stat",
@@ -27,16 +23,16 @@ public class DailyStat {
     @Column(nullable = false)
     private LocalDate statDate;
 
-    private long focusSeconds;        // 총 집중 시간
-    private int focusCount;           // 완료한 타이머 수
-    private long longestFocusSeconds; // 가장 길게 집중한 한 번
-    private int visitCount;           // 입장 횟수
-    private long staySeconds;         // 방에 머문 총 시간
-    private int focusRate;            // 머문 시간 중 집중 비율(%)
-    private int peakHour = -1;        // 가장 많이 집중한 시각(0~23)
+    private long focusSeconds;         // 총 집중 시간
+    private int focusCount;            // 완료한 타이머 수
+    private long longestFocusSeconds;  // 가장 길게 집중한 한 번
+    private int visitCount;            // 입장 횟수
+    private long staySeconds;          // 방에 머문 총 시간
+    private int focusRate;             // 머문 시간 중 집중 비율(%)
+    private int peakHour = -1;         // 가장 많이 집중한 시각(0~23)
     private int cheersGiven;
     private int cheersReceived;
-    private int streakDays;           // 이 날까지 연속 집중 일수
+    private int streakDays;            // 이 날까지 연속 집중 일수
 
     protected DailyStat() { }
 

@@ -21,10 +21,6 @@ import java.util.List;
 
 /**
  * 자습실 만들기/조회/수정/삭제
- *
- * 역할: 자습실 만들기/조회/수정/삭제와 출입 권한 판단(canAccess: 휴게실·숨겨진 방·비공개 방).
- * 누가 부르나: RoomPageController, RoomApiController, HomeController, CastleService, PresenceService, ChatService 등 거의 모두
- * 누구를 부르나: StudyRoomRepository, RoomVisitRepository, RoomMemberRepository, 삭제 때 딸린 기록 Repository 들, FileStorageService
  */
 @Service
 @Transactional(readOnly = true)

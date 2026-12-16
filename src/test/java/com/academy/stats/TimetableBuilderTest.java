@@ -20,7 +20,7 @@ class TimetableBuilderTest {
         var r = TimetableBuilder.build(day,
                 List.of(new Span(t(9, 0), t(9, 30), TaskCategory.CODING)),
                 List.of(Span.of(t(9, 0), t(9, 30))), List.of());
-        assertEquals("CCC", r.slots().substring(54, 57));   // 9:00 = 54번째 칸
+        assertEquals("CCC", r.slots().substring(54, 57));    // 9:00 = 54번째 칸
         assertEquals(30 * 60, r.focusSeconds());
         assertEquals(30 * 60L, r.byCategory().get("CODING"));
     }
@@ -36,9 +36,9 @@ class TimetableBuilderTest {
     @Test
     void 오분_미만이면_빈칸_가장_오래한_종류가_이긴다() {
         var r = TimetableBuilder.build(day,
-                List.of(new Span(t(11, 0), t(11, 4), TaskCategory.STUDY),      // 4분 → 빈칸
-                        new Span(t(11, 10), t(11, 14), TaskCategory.STUDY),    // 4분 공부
-                        new Span(t(11, 14), t(11, 20), TaskCategory.READING)), // 6분 독서 → R
+                List.of(new Span(t(11, 0), t(11, 4), TaskCategory.STUDY),       // 4분 → 빈칸
+                        new Span(t(11, 10), t(11, 14), TaskCategory.STUDY),     // 4분 공부
+                        new Span(t(11, 14), t(11, 20), TaskCategory.READING)),  // 6분 독서 → R
                 List.of(), List.of());
         assertEquals("-R", r.slots().substring(66, 68));
         assertEquals(144, r.slots().length());

@@ -15,9 +15,6 @@ import java.util.Locale;
 /**
  * 다국어(?lang=en / ?lang=ko) + 검증 메시지를 messages.properties 에서 읽도록 설정
  *
- * 역할: 다국어 설정: ?lang=en|ko 로 언어 변경, 기본 한국어, 검증 메시지도 messages*.properties 에서 읽는다.
- * 누가 부르나: 스프링 MVC 가 모든 요청마다 LocaleChangeInterceptor 를 거치게 함
- * 누구를 부르나: messages.properties / messages_ko.properties / messages_en.properties (MessageSource),
  *             OnboardingInterceptor(입학 준비가 덜 끝난 새 입학생을 지금 단계 화면으로 돌려보냄)
  */
 @Configuration

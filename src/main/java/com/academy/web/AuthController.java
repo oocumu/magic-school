@@ -17,10 +17,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * 로그인 화면 / 회원가입.
  * (로그인 POST 처리 자체는 Spring Security 가 SecurityConfig 설정대로 해 준다)
- *
- * 역할: 로그인 화면(GET /login)과 회원가입(GET·POST /signup). 로그인 POST 는 Spring Security 가 처리.
- * 누가 부르나: 브라우저(비회원)
- * 누구를 부르나: SignupCodeService.isUsable, MemberService.signup → templates/auth/login.html, signup.html
  */
 @Controller
 public class AuthController {
@@ -83,7 +79,7 @@ public class AuthController {
             return "redirect:/welcome/character";
         } catch (jakarta.servlet.ServletException e) {
             redirect.addFlashAttribute("joined", form.getNickname());
-            return "redirect:/login";   // PRG 패턴: 새로고침해도 다시 가입되지 않게
+            return "redirect:/login";    // PRG 패턴: 새로고침해도 다시 가입되지 않게
         }
     }
 }

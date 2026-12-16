@@ -22,10 +22,7 @@ import java.util.List;
  * 성·자습실·마이페이지 같은 화면에 가려고 하면 지금 단계 화면으로 돌려보낸다.
  * REST API(/api/**) 는 화면 이동 대신 403 JSON 으로 알려 준다.
  *
- * 역할: HandlerInterceptor. 로그인한 회원의 onboardingStep 을 보고 통과/되돌려 보내기를 정한다.
  *       다 끝난 회원은 세션에 표시해 두어서 다음 요청부터는 DB 를 다시 보지 않는다(폴링이 많아도 가벼움).
- * 누가 부르나: 스프링 MVC (WebConfig.addInterceptors 에서 등록, 정적 파일·로그인·/welcome/**·/api/onboarding/** 은 제외)
- * 누구를 부르나: MemberService.find, OnboardingStep.getPath, ErrorResponse(JSON)
  */
 @Component
 public class OnboardingInterceptor implements HandlerInterceptor {
@@ -50,7 +47,7 @@ public class OnboardingInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof LoginMember me)) return true;   // 비회원은 SecurityConfig 가 담당
+        if (auth == null || !(auth.getPrincipal() instanceof LoginMember me)) return true;    // 비회원은 SecurityConfig 가 담당
 
         HttpSession session = request.getSession(false);
         if (session != null && me.getId().equals(session.getAttribute(DONE_KEY))) return true;

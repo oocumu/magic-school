@@ -6,10 +6,6 @@ import jakarta.persistence.Embeddable;
 /**
  * 캐릭터 꾸미기 값. member 테이블 안에 컬럼으로 함께 저장된다(@Embeddable).
  * 모든 컬럼은 비어 있을 수 있고, 비어 있으면 기본값을 쓴다.
- *
- * 역할: member 테이블 안의 컬럼 묶음(@Embeddable).
- * 누가 부르나: Member(포함), AvatarForm, ApiResponses.LookResponse → JS wizard.js 가 그림
- * 누구를 부르나: 없음
  */
 @Embeddable
 public class AvatarLook {

@@ -18,10 +18,6 @@ import java.util.List;
 
 /**
  * 입학 준비 REST API: 모자 질문 받기 → 답 보내기(서버가 배정) → 지팡이 저장.
- *
- * 역할: /api/onboarding/** JSON 창구. 질문에는 점수가 없고, 배정 계산은 전부 서버(SortingService)에서 한다.
- * 누가 부르나: onboarding.js (입학식 화면 /welcome/sorting·/welcome/wand, 지팡이 바꾸기 /me/wand)
- * 누구를 부르나: OnboardingService, SortingService
  */
 @RestController
 @RequestMapping("/api/onboarding")

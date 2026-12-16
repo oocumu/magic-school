@@ -1,42 +1,12 @@
-/* ════════════════════════════════════════════════════════════
-   복셀 꼬마 마법사 만들기 (성·자습실 3D + 캐릭터 꾸미기 미리보기 + 입학식 공용)
-   - 머리:몸 ≈ 1:1 인 복셀(정육면체 픽셀) 치비. 큰 눈 + 반짝이 + 볼터치는 얼굴 픽셀 텍스처.
-   - 교복: 검은 로브 + 흰 셔츠 + 줄무늬 넥타이. 넥타이·로브 안감·모자 띠·문장·머리핀이 기숙사 색.
-   - facing 0 = +Z(기본 카메라 쪽)를 바라봄. 발바닥이 원점(y=0).
-   - 성능: 부위(다리·몸·팔·머리)마다 상자를 한 덩어리 지오메트리로 합치고(정점 색),
-     캐릭터 하나당 재질은 몇 개뿐. 얼굴 텍스처는 모양별로 캐시해서 모두 같이 쓴다.
-
-   ── API (입학식/기숙사 배정 화면 등이 이 약속대로 부른다) ──────────────
-   const w = buildWizard(THREE, look, options)
-     look    : {hat, hatColor, robeColor, hair, hairColor, skin, eyes, accessory, sparkle, blush}
-               (빈 값은 DEFAULT_LOOK. sparkle/blush 는 null/undefined → true, false/'false' → 끔)
-     options : {
-       house    : 'STAR'|'MOON'|'DAWN'|'FOREST'|null  (null = 아직 배정 전 → 무채색 교복)
-       uncolored: true → 회색/검정 무채색 교복 (house 를 줘도 무시)
-       pose     : 'stand'|'sit'  처음 자세 (기본 stand)
-       wand     : {wood, core, length, color, handle} | null
-                  wood ∈ oak|holly|ebony|willow|cherry, core ∈ phoenix|dragon|unicorn|star(끝 빛 색),
-                  length 9~14(인치, 길이 비율), color '#rrggbb'(몸통 색, 없으면 나무 색), handle ∈ plain|spiral|knot|crystal
-                  생략(undefined) = 예전처럼 작은 기본 지팡이, null = 지팡이 없음
-       shadows  : false 면 그림자 안 드리움
-     }
-   반환값 w (예전 필드 그대로): {group, body, head, meshes, setFacing, setPose(p, t), setAway, setFocusing,
-     dispose, pose, userData}   ※ w.userData === w.group.userData
-   w.group.userData:
-     setHouse(houseKey|null, {animate})  교복 색 바꾸기. animate:true → ~1.6초 "샤랄라"
-                                         (반짝이 입자가 몸을 감고 올라가며 발→모자 순으로 색이 물듦)
-     update(dt)        매 프레임(초 단위 dt) 부르면 애니메이션(샤랄라·눈 깜빡임·손 흔들기·숨쉬기)이 돈다.
-                       안 불러도 모습은 항상 올바르다(setPose(p, t) 로 t 를 넘기면 그걸로도 진행).
-     setPose('stand'|'sit'|'walk', t?)   sit = 다리를 앞으로 뻗고 앉은 자세
-     seatHeight        앉았을 때 엉덩이 바닥 높이 = 0.42 (캐릭터 좌표, 서 있는 키 ≈ 2.0, 모자 끝 ≈ 2.75)
-                       → 의자 윗면 높이가 Y 면 group.position.y = Y - seatHeight
-     setWand(wand|null)   지팡이 바꾸기/없애기 (위 wand 형식)
-     rightHand         오른손 Object3D 고정점 (소포·물건 들려 주기용, 손바닥 앞)
-     playWave()        오른손 흔들기 1.2초 (update/setPose 진행 필요)
-     blink()           눈 한 번 깜빡
-     house             지금 교복 기숙사 키 (무채색이면 null)
-     tagHeight         {stand: 3.35, sit: 3.3}  이름표 높이(캐릭터 좌표)
-   ════════════════════════════════════════════════════════════ */
+/*
+ * 복셀 꼬마 마법사 모델. 성, 자습실, 캐릭터 꾸미기, 입학식에서 같이 쓴다.
+ *
+ * buildWizard(THREE, look, { house, uncolored, pose, wand, shadows })
+ *   house 가 null 이면 배정 전이라 무채색 교복.
+ * group.userData 로 setHouse(key, {animate}), setPose, setWand, update(dt),
+ * rightHand, seatHeight(0.42), tagHeight 를 쓸 수 있다.
+ * 부위별로 지오메트리를 합쳐서 캐릭터가 많아도 가볍게 그린다.
+ */
 
 export const DEFAULT_LOOK = {
   hat: 'POINTED', hatColor: '#3a2a5c', robeColor: '#3b3f6b', hair: 'SHORT',
@@ -59,9 +29,9 @@ const HOUSE_BY_COLOR = { '#ffd66b': 'STAR', '#b9a6ff': 'MOON', '#ff9fb8': 'DAWN'
 export const WAND_WOODS = { oak: '#8a5a32', holly: '#d9c9a6', ebony: '#2a201e', willow: '#a88a5a', cherry: '#8e3c2c' };
 export const WAND_CORES = { phoenix: '#ff8a3a', dragon: '#ff4a6a', unicorn: '#e6f0ff', star: '#ffe27a' };
 
-const SEAT_HEIGHT = 0.42;     // 앉았을 때 엉덩이 바닥 (캐릭터 좌표)
-const HIP_BOTTOM = 0.25;      // 서 있을 때 로브 밑단 바닥 높이
-const ROLE = { P: 1, S: 2, PD: 3, PL: 4 };   // 기숙사 색을 따르는 부분
+const SEAT_HEIGHT = 0.42;      // 앉았을 때 엉덩이 바닥 (캐릭터 좌표)
+const HIP_BOTTOM = 0.25;       // 서 있을 때 로브 밑단 바닥 높이
+const ROLE = { P: 1, S: 2, PD: 3, PL: 4 };    // 기숙사 색을 따르는 부분
 
 function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 function onOff(v, dflt) {
@@ -69,8 +39,8 @@ function onOff(v, dflt) {
   return !(v === false || v === 'false' || v === 0 || v === '0' || v === 'off');
 }
 
-// ───────── 얼굴 픽셀 텍스처 (캐시 공유) ─────────
-const FACE_W = 22, FACE_H = 20;      // 얼굴 앞면 = 22×20 픽셀 (1픽셀 = 0.04)
+// 얼굴 픽셀 텍스처 (캐시 공유)
+const FACE_W = 22, FACE_H = 20;       // 얼굴 앞면 = 22×20 픽셀 (1픽셀 = 0.04)
 const FACE_CACHE = new Map();
 
 function mix(a, b, k) {
@@ -94,33 +64,33 @@ function faceTexture(THREE, skin, eyes, sparkle, blush, closed) {
   px(0, FACE_H - 1, mix(skin, '#6a3a3a', 0.12), FACE_W, 1);
 
   const D = '#2a1a33', LASH = '#1c1024', IRIS = '#5d3f8e', IRIS_L = '#8f6fc4', W = '#ffffff';
-  const EY = 9;                       // 눈 윗줄
-  const LX = 3, RX = 14;              // 왼눈/오른눈 왼쪽 끝 (5픽셀 폭)
+  const EY = 9;                        // 눈 윗줄
+  const LX = 3, RX = 14;               // 왼눈/오른눈 왼쪽 끝 (5픽셀 폭)
 
   function roundEye(x, outerLeft) {
-    px(x, EY, LASH, 5, 1);                                  // 속눈썹 줄
-    px(outerLeft ? x - 1 : x + 5, EY - 1, LASH);            // 바깥쪽 속눈썹 끝 살짝 올라감
+    px(x, EY, LASH, 5, 1);                                   // 속눈썹 줄
+    px(outerLeft ? x - 1 : x + 5, EY - 1, LASH);             // 바깥쪽 속눈썹 끝 살짝 올라감
     px(x, EY + 1, D, 5, 2);
     px(x, EY + 3, D, 1, 3); px(x + 4, EY + 3, D, 1, 3);
     px(x + 1, EY + 3, IRIS, 3, 2);
     px(x + 1, EY + 5, IRIS_L, 3, 1);
     px(x + 1, EY + 6, D, 3, 1);
     if (sparkle) {
-      px(x + 2, EY + 1, W, 2, 2);                           // 큰 반짝이 (빛은 항상 오른쪽 위)
-      px(x + 1, EY + 4, W);                                 // 작은 반짝이
+      px(x + 2, EY + 1, W, 2, 2);                            // 큰 반짝이 (빛은 항상 오른쪽 위)
+      px(x + 1, EY + 4, W);                                  // 작은 반짝이
     }
   }
-  function closedEye(x) {                                   // 깜빡 / 졸린 감은 눈
+  function closedEye(x) {                                    // 깜빡 / 졸린 감은 눈
     px(x, EY + 4, LASH, 5, 1);
     px(x, EY + 5, D); px(x + 4, EY + 5, D);
   }
-  function smileEye(x) {                                    // ^ 웃는 눈
+  function smileEye(x) {                                     // ^ 웃는 눈
     px(x + 1, EY + 3, LASH, 3, 1);
     px(x, EY + 4, LASH); px(x + 4, EY + 4, LASH);
     px(x, EY + 5, D); px(x + 4, EY + 5, D);
   }
-  function sleepyEye(x) {                                   // 반쯤 감긴 눈
-    px(x, EY + 2, mix(skin, '#7a4a4a', 0.18), 5, 1);         // 눈꺼풀 그늘
+  function sleepyEye(x) {                                    // 반쯤 감긴 눈
+    px(x, EY + 2, mix(skin, '#7a4a4a', 0.18), 5, 1);          // 눈꺼풀 그늘
     px(x, EY + 3, LASH, 5, 1);
     px(x, EY + 4, D, 5, 1);
     px(x, EY + 5, D); px(x + 4, EY + 5, D);
@@ -144,7 +114,7 @@ function faceTexture(THREE, skin, eyes, sparkle, blush, closed) {
   const M = '#9a3a4c', T = '#e47f90';
   if (e === 'SMILE') { px(9, 17, M, 4, 1); px(10, 18, T, 2, 1); }
   else if (e === 'SLEEPY') { px(10, 18, M, 2, 1); }
-  else if (e === 'WINK') { px(9, 17, M); px(12, 17, M); px(10, 18, M, 2, 1); }      // ω
+  else if (e === 'WINK') { px(9, 17, M); px(12, 17, M); px(10, 18, M, 2, 1); }       // ω
   else { px(10, 18, M, 2, 1); px(10, 17, mix(skin, M, 0.3), 2, 1); }
   // 코 (아주 작은 점)
   px(10, 15, mix(skin, '#c0605a', 0.22), 2, 1);
@@ -173,7 +143,7 @@ function starTexture(THREE) {
   return STAR_TEX;
 }
 
-// ───────── 본체 ─────────
+// 본체
 export function buildWizard(THREE, lookIn = {}, options = {}) {
   const src = lookIn || {};
   const look = { ...DEFAULT_LOOK, ...Object.fromEntries(Object.entries(src).filter(([, v]) => v)) };
@@ -215,20 +185,20 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   for (const ch of JSON.stringify([look.hair, look.hairColor, look.hat])) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
-  // ── 재질 (캐릭터마다 몇 개뿐; 자리비움 투명도 때문에 캐릭터별) ──
+  // 재질 (캐릭터마다 몇 개뿐; 자리비움 투명도 때문에 캐릭터별)
   const materials = [], geometries = [], meshes = [];
   const voxMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: true, opacity: 1 });
   materials.push(voxMat);
-  const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1 });   // 문장 별·모자 별·지팡이 끝
+  const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1 });    // 문장 별·모자 별·지팡이 끝
   materials.push(glowMat);
 
-  // ── 부위 빌더: 상자를 모았다가 한 지오메트리로 합친다 ──
+  // 부위 빌더: 상자를 모았다가 한 지오메트리로 합친다
   function part() { return { boxes: [], glow: [] }; }
   /** 상자 하나. color = THREE.Color 또는 ROLE 번호. o = {rx, ry, rz, glow, jitter} */
   function bx(p, w, h, d, x, y, z, color, o = {}) {
     (o.glow ? p.glow : p.boxes).push({ w, h, d, x, y, z, color, o });
   }
-  const houseVerts = [];   // {attr, index, role, y(그룹 좌표)} — setHouse 가 다시 칠함
+  const houseVerts = [];    // {attr, index, role, y(그룹 좌표)} — setHouse 가 다시 칠함
   function colorOf(c) { return typeof c === 'number' ? pal[c] : c; }
 
   function mergeBoxes(list, parent, material, name) {
@@ -277,39 +247,39 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
     return [a, b].filter(Boolean);
   }
 
-  const group = new THREE.Group();     // 발바닥이 원점
-  const body = new THREE.Group();      // 앉기/통통 튀기용
+  const group = new THREE.Group();      // 발바닥이 원점
+  const body = new THREE.Group();       // 앉기/통통 튀기용
   group.add(body);
 
-  // ── 다리 (짧고 통통) ──
+  // 다리 (짧고 통통)
   const HIP_Y = 0.3;
   const legL = new THREE.Group(), legR = new THREE.Group();
   legL.position.set(-0.13, HIP_Y, 0); legR.position.set(0.13, HIP_Y, 0);
   for (const leg of [legL, legR]) {
     const p = part();
-    bx(p, 0.2, 0.2, 0.22, 0, -0.1, 0, STOCK);                  // 검은 스타킹/바지
-    bx(p, 0.22, 0.11, 0.3, 0, -0.245, 0.035, SHOE);            // 동글 구두
-    bx(p, 0.14, 0.03, 0.06, 0, -0.18, 0.17, SHOE_L);           // 구두 코 반짝
+    bx(p, 0.2, 0.2, 0.22, 0, -0.1, 0, STOCK);                   // 검은 스타킹/바지
+    bx(p, 0.22, 0.11, 0.3, 0, -0.245, 0.035, SHOE);             // 동글 구두
+    bx(p, 0.14, 0.03, 0.06, 0, -0.18, 0.17, SHOE_L);            // 구두 코 반짝
     finish(p, leg, 'leg');
   }
   body.add(legL, legR);
 
-  // ── 몸통 (로브 + 셔츠 + 넥타이) ──
+  // 몸통 (로브 + 셔츠 + 넥타이)
   const torso = part();
   const TW = 0.66, TD = 0.46, TOP = 0.92, FZ = TD / 2;
-  bx(torso, TW, TOP - 0.3, TD, 0, (TOP + 0.3) / 2, 0, ROBE);                   // 로브 몸판
-  bx(torso, TW + 0.06, 0.1, TD + 0.06, 0, 0.3, 0, ROBE_D);                      // 퍼지는 밑단
-  bx(torso, 0.08, 0.1, 0.02, -0.25, 0.3, FZ + 0.03, ROLE.P);                     // 밑단 안감 끝 (앞)
+  bx(torso, TW, TOP - 0.3, TD, 0, (TOP + 0.3) / 2, 0, ROBE);                    // 로브 몸판
+  bx(torso, TW + 0.06, 0.1, TD + 0.06, 0, 0.3, 0, ROBE_D);                       // 퍼지는 밑단
+  bx(torso, 0.08, 0.1, 0.02, -0.25, 0.3, FZ + 0.03, ROLE.P);                      // 밑단 안감 끝 (앞)
   bx(torso, 0.08, 0.1, 0.02, 0.25, 0.3, FZ + 0.03, ROLE.P);
-  bx(torso, 0.24, 0.5, 0.02, 0, 0.62, FZ + 0.005, SHIRT);                       // 앞이 열린 셔츠
-  bx(torso, 0.04, 0.6, 0.025, -0.14, 0.6, FZ + 0.008, ROLE.P);                  // 로브 안감이 보이는 깃
+  bx(torso, 0.24, 0.5, 0.02, 0, 0.62, FZ + 0.005, SHIRT);                        // 앞이 열린 셔츠
+  bx(torso, 0.04, 0.6, 0.025, -0.14, 0.6, FZ + 0.008, ROLE.P);                   // 로브 안감이 보이는 깃
   bx(torso, 0.04, 0.6, 0.025, 0.14, 0.6, FZ + 0.008, ROLE.P);
-  bx(torso, 0.1, 0.06, 0.03, -0.065, 0.9, FZ + 0.012, SHIRT, { rz: -0.35 });    // 셔츠 깃
+  bx(torso, 0.1, 0.06, 0.03, -0.065, 0.9, FZ + 0.012, SHIRT, { rz: -0.35 });     // 셔츠 깃
   bx(torso, 0.1, 0.06, 0.03, 0.065, 0.9, FZ + 0.012, SHIRT, { rz: 0.35 });
-  bx(torso, 0.07, 0.05, 0.03, 0, 0.87, FZ + 0.02, ROLE.P);                       // 넥타이 매듭
+  bx(torso, 0.07, 0.05, 0.03, 0, 0.87, FZ + 0.02, ROLE.P);                        // 넥타이 매듭
   for (let i = 0; i < 5; i++) bx(torso, 0.07 + (i === 4 ? 0.01 : 0), 0.06, 0.02, 0, 0.81 - i * 0.06, FZ + 0.02, i % 2 ? ROLE.S : ROLE.P);
-  bx(torso, 0.06, 0.03, 0.02, 0, 0.5, FZ + 0.02, ROLE.PD);                       // 넥타이 끝
-  bx(torso, 0.18, 0.04, 0.02, 0, 0.38, FZ + 0.006, SHIRT_D);                     // 셔츠 밑자락
+  bx(torso, 0.06, 0.03, 0.02, 0, 0.5, FZ + 0.02, ROLE.PD);                        // 넥타이 끝
+  bx(torso, 0.18, 0.04, 0.02, 0, 0.38, FZ + 0.006, SHIRT_D);                      // 셔츠 밑자락
   // 가슴 문장 (작은 방패 + 별)
   bx(torso, 0.1, 0.08, 0.02, -0.22, 0.74, FZ + 0.01, ROLE.P);
   bx(torso, 0.06, 0.04, 0.02, -0.22, 0.68, FZ + 0.01, ROLE.P);
@@ -322,16 +292,16 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   bx(torso, 0.22, 0.08, 0.2, 0, TOP + 0.02, 0, SKIN_D);
   finish(torso, body, 'torso');
 
-  // ── 팔 (넓은 소매 + 작은 손) ──
+  // 팔 (넓은 소매 + 작은 손)
   const SH_Y = 0.86;
   const armL = new THREE.Group(), armR = new THREE.Group();
   armL.position.set(-0.41, SH_Y, 0); armR.position.set(0.41, SH_Y, 0);
   for (const arm of [armL, armR]) {
     const p = part();
     bx(p, 0.16, 0.28, 0.2, 0, -0.12, 0, ROBE);
-    bx(p, 0.2, 0.08, 0.24, 0, -0.28, 0, ROBE_D);                // 넓은 소매 끝
-    bx(p, 0.205, 0.025, 0.245, 0, -0.245, 0, ROLE.P);            // 소매 안감 띠
-    bx(p, 0.13, 0.12, 0.13, 0, -0.37, 0, SKIN);                  // 작은 손
+    bx(p, 0.2, 0.08, 0.24, 0, -0.28, 0, ROBE_D);                 // 넓은 소매 끝
+    bx(p, 0.205, 0.025, 0.245, 0, -0.245, 0, ROLE.P);             // 소매 안감 띠
+    bx(p, 0.13, 0.12, 0.13, 0, -0.37, 0, SKIN);                   // 작은 손
     finish(p, arm, 'arm');
   }
   body.add(armL, armR);
@@ -339,13 +309,13 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   rightHand.position.set(0, -0.4, 0.04);
   armR.add(rightHand);
 
-  // ── 머리 (크고 동글동글: 몸과 거의 같은 크기) ──
+  // 머리 (크고 동글동글: 몸과 거의 같은 크기)
   const HEAD_Y = 1.38;
   const head = new THREE.Group();
   head.position.set(0, HEAD_Y, 0);
   body.add(head);
-  const HW = 0.96, HH = 0.88, HD = 0.86, B = 0.04;       // 폭·높이·깊이, 모서리 깎기 = 얼굴 1픽셀
-  const FF = HD / 2;                                    // 얼굴 앞면 z
+  const HW = 0.96, HH = 0.88, HD = 0.86, B = 0.04;        // 폭·높이·깊이, 모서리 깎기 = 얼굴 1픽셀
+  const FF = HD / 2;                                     // 얼굴 앞면 z
   const hp = part();
   bx(hp, HW, HH - B * 2, HD - B * 2, 0, 0, 0, SKIN);
   bx(hp, HW - B * 2, HH, HD - B * 2, 0, 0, 0, SKIN);
@@ -359,13 +329,13 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   const face = new THREE.Mesh(faceGeo, faceMat);
   face.position.set(0, 0, FF + 0.002);
   head.add(face); meshes.push(face);
-  const PX = (HW - B * 2) / FACE_W;                     // 얼굴 픽셀 하나 크기 (0.04)
-  const faceTop = (HH - B * 2) / 2;                     // 얼굴 판 윗변 y
+  const PX = (HW - B * 2) / FACE_W;                      // 얼굴 픽셀 하나 크기 (0.04)
+  const faceTop = (HH - B * 2) / 2;                      // 얼굴 판 윗변 y
 
   // 머리카락
   const hasHood = look.hat === 'HOOD';
-  const HJ = 0.05;                                      // 머리결 얼룩 정도
-  const hairTop = HH / 2 + 0.1;                          // 머리카락 윗면
+  const HJ = 0.05;                                       // 머리결 얼룩 정도
+  const hairTop = HH / 2 + 0.1;                           // 머리카락 윗면
   /** 머리카락 가닥 여러 줄: 바깥쪽 판을 좁은 기둥으로 나눠 길이를 들쭉날쭉하게 (복셀 머리결) */
   function strands(axis, fixed, from, to, lens, thick, color, depthOff = 0) {
     const n = lens.length, wdt = (to - from) / n, top = HH / 2 + 0.02;
@@ -376,7 +346,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
       else bx(hp, wdt + 0.002, len, thick, c, top - len / 2, fixed, col, { jitter: HJ });
     });
   }
-  const STY = {          // [옆머리 길이들(뒤→앞), 뒷머리 길이들(왼→오)]
+  const STY = {           // [옆머리 길이들(뒤→앞), 뒷머리 길이들(왼→오)]
     SHORT: [[0.5, 0.56, 0.5, 0.6, 0.66], [0.66, 0.74, 0.7, 0.76, 0.72, 0.66]],
     LONG:  [[1.0, 0.86, 0.8, 0.82, 0.86], [1.08, 1.14, 1.1, 1.16, 1.12, 1.08]],
     BOB:   [[0.74, 0.78, 0.76, 0.78, 0.8], [0.76, 0.8, 0.78, 0.8, 0.78, 0.76]],
@@ -385,12 +355,12 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   }[look.hair] || [[0.5, 0.56, 0.5, 0.6, 0.66], [0.66, 0.74, 0.7, 0.76, 0.72, 0.66]];
   const sideT = look.hair === 'BOB' ? 0.11 : 0.08;
   if (!hasHood) {
-    bx(hp, HW + 0.08, 0.1, HD + 0.08, 0, HH / 2 + 0.03, 0, HAIR, { jitter: HJ });            // 정수리 (계단식으로 동글게)
+    bx(hp, HW + 0.08, 0.1, HD + 0.08, 0, HH / 2 + 0.03, 0, HAIR, { jitter: HJ });             // 정수리 (계단식으로 동글게)
     bx(hp, HW - 0.1, 0.06, HD - 0.12, 0, HH / 2 + 0.11, -0.01, HAIR, { jitter: HJ });
-    bx(hp, HW - 0.4, 0.03, HD - 0.4, -0.06, HH / 2 + 0.15, 0.02, HAIR_L, { jitter: HJ });     // 머리 윤기
+    bx(hp, HW - 0.4, 0.03, HD - 0.4, -0.06, HH / 2 + 0.15, 0.02, HAIR_L, { jitter: HJ });      // 머리 윤기
   }
   if (!hasHood || look.hair === 'LONG') {
-    strands('x', -FF - 0.04, -(HW + 0.08) / 2, (HW + 0.08) / 2, STY[1], 0.08, HAIR_D);       // 뒷머리
+    strands('x', -FF - 0.04, -(HW + 0.08) / 2, (HW + 0.08) / 2, STY[1], 0.08, HAIR_D);        // 뒷머리
     for (const sgn of [-1, 1]) strands('z', sgn * (HW / 2 + sideT / 2), -HD / 2 - 0.04, FF - 0.02, STY[0], sideT, HAIR);
   }
   // 앞머리: 2픽셀 폭 기둥 12개. 양 끝은 볼까지 내려오는 옆머리
@@ -402,7 +372,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
     SPIKY: [11, 8, 5, 8, 4, 8, 5, 8, 4, 8, 6, 11],
   }[look.hair] || [13, 7, 6, 7, 5, 4, 6, 7, 5, 6, 7, 13];
   const colW = (HW + 0.04) / BANGS.length;
-  bx(hp, HW + 0.08, 0.08, 0.1, 0, faceTop + 0.04, FF + 0.01, HAIR, { jitter: HJ });          // 이마 위 띠
+  bx(hp, HW + 0.08, 0.08, 0.1, 0, faceTop + 0.04, FF + 0.01, HAIR, { jitter: HJ });           // 이마 위 띠
   BANGS.forEach((n, i) => {
     const h = Math.min(n, hasHood ? 9 : 99) * PX;
     const x = -(HW + 0.04) / 2 + colW * (i + 0.5);
@@ -417,20 +387,20 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   }
   switch (look.hair) {
     case 'LONG':
-      for (const sgn of [-1, 1]) {        // 어깨 앞으로 내려오는 긴 가닥 + 끝이 살짝 말림
+      for (const sgn of [-1, 1]) {         // 어깨 앞으로 내려오는 긴 가닥 + 끝이 살짝 말림
         bx(hp, 0.1, 0.5, 0.14, sgn * (HW / 2 + 0.03), HH / 2 - 0.98, 0.18, HAIR, { jitter: HJ });
         bx(hp, 0.1, 0.08, 0.1, sgn * (HW / 2 - 0.01), HH / 2 - 1.24, 0.22, HAIR_L, { jitter: HJ });
       }
       break;
     case 'BOB':
-      for (const sgn of [-1, 1]) bx(hp, 0.06, 0.06, HD * 0.8, sgn * (HW / 2 + 0.01), HH / 2 - 0.77, -0.02, HAIR_L, { jitter: HJ });   // 안으로 말린 끝
+      for (const sgn of [-1, 1]) bx(hp, 0.06, 0.06, HD * 0.8, sgn * (HW / 2 + 0.01), HH / 2 - 0.77, -0.02, HAIR_L, { jitter: HJ });    // 안으로 말린 끝
       break;
     case 'BUN': {
-      if (hasHood) break;                 // 후드 속에 감춤
+      if (hasHood) break;                  // 후드 속에 감춤
       const bz = -FF - 0.16;
       bx(hp, 0.32, 0.3, 0.26, 0, 0.26, bz, HAIR, { jitter: HJ });
       bx(hp, 0.22, 0.08, 0.2, 0, 0.44, bz, HAIR_L, { jitter: HJ });
-      bx(hp, 0.34, 0.06, 0.06, 0, 0.12, bz + 0.1, ROLE.P);                                       // 기숙사 색 머리끈
+      bx(hp, 0.34, 0.06, 0.06, 0, 0.12, bz + 0.1, ROLE.P);                                        // 기숙사 색 머리끈
       break;
     }
     case 'SPIKY':
@@ -439,7 +409,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
         bx(hp, 0.08, 0.06, 0.08, x, hairTop + h - 0.01, z, HAIR_L);
       }
       break;
-    default:   // SHORT: 가닥만으로 충분
+    default:    // SHORT: 가닥만으로 충분
   }
 
   // 모자 (띠는 기숙사 색). 머리카락 윗면 위에 얹는다
@@ -449,7 +419,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
     const brim = wide ? 1.5 : 1.2;
     bx(hp, brim, 0.06, brim - 0.04, 0, y0, 0, HAT_D);
     bx(hp, brim - 0.12, 0.03, brim - 0.16, 0, y0 + 0.045, 0, HAT);
-    bx(hp, 0.9, 0.1, 0.86, 0, y0 + 0.1, 0, ROLE.P);                       // 모자 띠
+    bx(hp, 0.9, 0.1, 0.86, 0, y0 + 0.1, 0, ROLE.P);                        // 모자 띠
     bx(hp, 0.91, 0.025, 0.87, 0, y0 + 0.16, 0, ROLE.S);
     const steps = wide ? [0.82, 0.64, 0.48, 0.34, 0.22] : [0.84, 0.68, 0.53, 0.4, 0.28, 0.18];
     let y = y0 + 0.17, z = 0;
@@ -472,9 +442,9 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
       bx(hp, 0.06, HH - 0.2, HD - 0.12, s * (HW / 2 + 0.13), 0.04, -0.06, HAT_L);
     }
     bx(hp, HW + 0.04, HH - 0.02, 0.08, 0, 0.0, -FF - 0.06, HAT_D);
-    bx(hp, 0.3, 0.26, 0.12, 0, -0.16, -FF - 0.14, HAT_D);                   // 늘어진 끝
+    bx(hp, 0.3, 0.26, 0.12, 0, -0.16, -FF - 0.14, HAT_D);                    // 늘어진 끝
     bx(hp, 0.16, 0.14, 0.1, 0, -0.34, -FF - 0.18, HAT);
-    bx(hp, HW + 0.2, 0.06, 0.04, 0, HH / 2 + 0.02, FF + 0.03, ROLE.P);      // 기숙사 색 테두리
+    bx(hp, HW + 0.2, 0.06, 0.04, 0, HH / 2 + 0.02, FF + 0.03, ROLE.P);       // 기숙사 색 테두리
     for (const s of [-1, 1]) bx(hp, 0.05, HH - 0.06, 0.04, s * (HW / 2 + 0.075), 0.03, FF + 0.03, ROLE.P);
   } else if (look.hat === 'BERET') {
     bx(hp, 1.02, 0.16, 0.96, 0.06, hairTop + 0.04, -0.02, HAT, { rz: -0.14 });
@@ -485,7 +455,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   // 안경 (동그란 픽셀 테)
   if (look.accessory === 'GLASSES') {
     const fr = C('#3a2a1a'), gz = FF + 0.05;
-    const ey = faceTop - 12 * PX + 0.005;                   // 눈 가운데
+    const ey = faceTop - 12 * PX + 0.005;                    // 눈 가운데
     for (const cx of [-(HW - B * 2) / 2 + 5.5 * PX, -(HW - B * 2) / 2 + 16.5 * PX]) {
       bx(hp, 0.2, 0.03, 0.02, cx, ey + 0.15, gz, fr);
       bx(hp, 0.2, 0.03, 0.02, cx, ey - 0.13, gz, fr);
@@ -523,11 +493,11 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
     bx(op, 0.04, 0.03, 0.05, -0.05, 0.0, 0.06, C('#d8a04a'));
     bx(op, 0.04, 0.03, 0.05, 0.05, 0.0, 0.06, C('#d8a04a'));
     finish(op, owl, 'owl');
-    owl.position.set(-0.2, 0.36, FZ + 0.14);           // 품에 안은 부엉이 (왼손 위)
+    owl.position.set(-0.2, 0.36, FZ + 0.14);            // 품에 안은 부엉이 (왼손 위)
     body.add(owl);
   }
 
-  // ── 지팡이 (오른손) ──
+  // 지팡이 (오른손)
   let wandGroup = null, wandTip = null, wandSpec;
   const wandGlowWanted = look.accessory === 'WAND';
   function clearWand() {
@@ -594,7 +564,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
       wandGroup.add(wandTip); meshes.push(wandTip);
     }
     wandGroup.position.set(0, -0.02, 0.06);
-    wandGroup.rotation.x = 1.25;            // 앞쪽으로 겨눔
+    wandGroup.rotation.x = 1.25;             // 앞쪽으로 겨눔
     rightHand.add(wandGroup);
     if (away) applyAway();
   }
@@ -609,7 +579,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   orb.visible = false;
   group.add(orb);
 
-  // ── 기숙사 색 정점 기록 (발→모자 쓸어 올리기용 높이 포함) ──
+  // 기숙사 색 정점 기록 (발→모자 쓸어 올리기용 높이 포함)
   group.updateMatrixWorld(true);
   const _v = new THREE.Vector3();
   function collectRoles() {
@@ -629,13 +599,13 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   }
   collectRoles();
 
-  // ── 상태 ──
+  // 상태
   let away = false, focusing = false;
   let pose = options.pose === 'sit' ? 'sit' : 'stand';
   let clock = 0, lastPoseT = null, driven = false;
   let blinkIn = 2 + Math.random() * 3, blinkLeft = 0;
   let waveLeft = 0;
-  let houseAnim = null;          // {t, from: pal, to: pal}
+  let houseAnim = null;           // {t, from: pal, to: pal}
   let sparkles = null;
 
   function setFacing(rad) { group.rotation.y = rad; }
@@ -713,7 +683,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
     const p = t / ANIM_LEN;
     const arr = sparkles.geo.attributes.position.array;
     sparkles.phase.forEach((ph, i) => {
-      const k = clamp01((p - ph.d * 0.6) / 0.75);                 // 각자 늦게 출발
+      const k = clamp01((p - ph.d * 0.6) / 0.75);                  // 각자 늦게 출발
       const y = -0.05 + k * 2.9;
       const r = ph.r * (1 - k * 0.35);
       const ang = ph.a + t * 7 + k * 4;
@@ -784,28 +754,28 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
       head.rotation.x = 0;
       head.rotation.z = Math.sin(t * 10) * 0.03;
     } else if (pose === 'sit') {
-      legL.rotation.x = legR.rotation.x = -1.3 + Math.sin(t * 2.2) * 0.06;     // 다리를 앞으로 뻗고 살랑
+      legL.rotation.x = legR.rotation.x = -1.3 + Math.sin(t * 2.2) * 0.06;      // 다리를 앞으로 뻗고 살랑
       legL.rotation.x += Math.sin(t * 2.2 + 1.5) * 0.08;
       armL.rotation.x = armR.rotation.x = -0.75;
       body.position.y = SEAT_HEIGHT - HIP_BOTTOM;
-      head.rotation.x = focusing ? 0.16 + Math.sin(t * 1.6) * 0.04 : 0;     // 집중: 책을 내려다봄
+      head.rotation.x = focusing ? 0.16 + Math.sin(t * 1.6) * 0.04 : 0;      // 집중: 책을 내려다봄
       head.rotation.z = 0;
     } else {
       legL.rotation.x = legR.rotation.x = 0;
       armL.rotation.x = armR.rotation.x = Math.sin(t * 1.5) * 0.05;
       armL.rotation.z = -0.06; armR.rotation.z = 0.06;
       body.position.y = away ? 0 : Math.abs(Math.sin(t * 2)) * 0.025;
-      head.rotation.x = away ? 0.3 : 0;      // 자리비움: 꾸벅
+      head.rotation.x = away ? 0.3 : 0;       // 자리비움: 꾸벅
       head.rotation.z = away ? 0 : Math.sin(t * 1.1) * 0.025;
     }
-    if (waveLeft > 0) {                       // 오른손 흔들기
+    if (waveLeft > 0) {                        // 오른손 흔들기
       armR.rotation.x = 0;
       armR.rotation.z = 2.5 + Math.sin(clock * 16) * 0.35;
     }
     if (orb.visible) { orb.rotation.y = t * 2; orb.position.y = (pose === 'sit' ? 3.05 : 3.1) + Math.sin(t * 3) * 0.08; }
     if (owl) {
       owl.rotation.y = Math.sin(t * 0.7) * 0.6;
-      if (pose !== 'walk' && waveLeft <= 0) { armL.rotation.x = -0.55; armL.rotation.z = 0.25; }   // 왼팔로 받쳐 안기
+      if (pose !== 'walk' && waveLeft <= 0) { armL.rotation.x = -0.55; armL.rotation.z = 0.25; }    // 왼팔로 받쳐 안기
     }
     if (wandTip) wandTip.material.opacity = away ? 0.4 : 0.75 + Math.abs(Math.sin(t * 4)) * 0.25;
   }
@@ -819,7 +789,7 @@ export function buildWizard(THREE, lookIn = {}, options = {}) {
   function dispose() {
     stopSparkles();
     geometries.forEach(g => g.dispose());
-    materials.forEach(m => m.dispose());     // 얼굴 텍스처는 캐시 공유라 지우지 않음
+    materials.forEach(m => m.dispose());      // 얼굴 텍스처는 캐시 공유라 지우지 않음
   }
 
   // 처음 상태

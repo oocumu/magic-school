@@ -1,10 +1,8 @@
-# ════════════════════════════════════════════════
-#  운영(실제 서버)용 설정 — prod 프로필
-#  켜는 법: 환경 변수 SPRING_PROFILES_ACTIVE=prod
-#          또는 java -jar app.jar --spring.profiles.active=prod
-#  application.yml 의 값 위에 여기 값이 덮어써진다. (안 적은 값은 그대로)
-#  자세한 배포 방법은 프로젝트 맨 위의 DEPLOY.md 참고
-# ════════════════════════════════════════════════
+# 운영(실제 서버)용 설정 — prod 프로필
+# 켜는 법: 환경 변수 SPRING_PROFILES_ACTIVE=prod
+# 또는 java -jar app.jar --spring.profiles.active=prod
+# application.yml 의 값 위에 여기 값이 덮어써진다. (안 적은 값은 그대로)
+# 자세한 배포 방법은 프로젝트 맨 위의 DEPLOY.md 참고
 
 academy:
   # 업로드 파일 폴더: 서버가 다시 켜져도 남아 있는 디스크(/data)에 둔다

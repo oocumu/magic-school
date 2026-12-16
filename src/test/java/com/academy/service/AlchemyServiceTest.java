@@ -117,8 +117,8 @@ class AlchemyServiceTest {
         var b = service.buy(1L, "DRAGON_SCALE", 1);
         assertEquals(18, b.coins());
         assertEquals(1, qty(AlchemyItem.DRAGON_SCALE));
-        assertThrows(BusinessException.class, () -> service.buy(1L, "DRAGON_SCALE", 1));   // 18 < 30
-        assertThrows(BusinessException.class, () -> service.sell(1L, "FOCUS_POTION", 1));  // 다 팔았음
+        assertThrows(BusinessException.class, () -> service.buy(1L, "DRAGON_SCALE", 1));    // 18 < 30
+        assertThrows(BusinessException.class, () -> service.sell(1L, "FOCUS_POTION", 1));   // 다 팔았음
     }
 
     @Test
@@ -126,7 +126,7 @@ class AlchemyServiceTest {
         var g = service.gather(1L, "COURTYARD_FOUNTAIN#1");
         assertEquals("SPRING_WATER", g.item().key());
         assertThrows(AlchemyService.CooldownException.class, () -> service.gather(1L, "COURTYARD_FOUNTAIN#1"));
-        assertDoesNotThrow(() -> service.gather(1L, "COURTYARD_FOUNTAIN#2"));   // 다른 장소는 OK
+        assertDoesNotThrow(() -> service.gather(1L, "COURTYARD_FOUNTAIN#2"));    // 다른 장소는 OK
         assertThrows(BusinessException.class, () -> service.gather(1L, "MOON#1"));
     }
 

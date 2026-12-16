@@ -16,10 +16,6 @@ import java.util.*;
 /**
  * 물약 공방: 채집 → 가마솥 조합 → 상점 판매/구매.
  * 가방(Inventory)과 골드(Member.coins)를 바꾸고, 모든 행동을 AlchemyLog 에 남긴다.
- *
- * 역할: 물약 공방 규칙: 채집(쿨타임·확률) → 조합(재료 확인·등급) → 판매/구매(골드). 모든 행동을 alchemy_log 에 기록.
- * 누가 부르나: AlchemyApiController(/api/alchemy/*), MyPageController(물약 카드), DemoDataInitializer(grade)
- * 누구를 부르나: MemberRepository, InventoryRepository, AlchemyLogRepository, GatherCooldowns
  */
 @Service
 @Transactional(readOnly = true)
@@ -41,7 +37,7 @@ public class AlchemyService {
         this.cooldowns = cooldowns;
     }
 
-    // ── 응답 모양 (JSON) ──
+    // 응답 모양 (JSON)
     public record ItemRef(String key, String label, String emoji) {
         static ItemRef of(AlchemyItem i) { return new ItemRef(i.name(), i.getLabel(), i.getEmoji()); }
     }
@@ -69,12 +65,12 @@ public class AlchemyService {
         public int getRetryAfterSec() { return retryAfterSec; }
     }
 
-    // ── 조회 ──
+    // 조회
     public MeView me(Long memberId) {
         Member m = member(memberId);
         Map<AlchemyItem, Integer> bag = bag(memberId);
         List<ItemView> items = new ArrayList<>();
-        for (AlchemyItem i : AlchemyItem.values()) {          // 목록 순서 = enum 순서 (재료 → 물약)
+        for (AlchemyItem i : AlchemyItem.values()) {           // 목록 순서 = enum 순서 (재료 → 물약)
             int q = bag.getOrDefault(i, 0);
             if (q > 0) items.add(new ItemView(i.name(), i.getLabel(), i.getEmoji(), i.getKind().name(), q, i.getSellPrice(), i.getColor()));
         }
@@ -104,7 +100,7 @@ public class AlchemyService {
         return new ShopView(list);
     }
 
-    // ── 채집 ──
+    // 채집
     @Transactional
     public GatherResult gather(Long memberId, String spotId) {
         GatherSpotType type = GatherSpotType.ofSpot(spotId)
@@ -114,7 +110,7 @@ public class AlchemyService {
         if (left > 0) throw new CooldownException(left);
         Member m = member(memberId);
         GatherSpotType.Drop drop = type.roll(random);
-        int qty = drop.rare() ? 1 : (random.nextInt(100) < 25 ? 2 : 1);   // 가끔 두 개
+        int qty = drop.rare() ? 1 : (random.nextInt(100) < 25 ? 2 : 1);    // 가끔 두 개
         addItem(m, drop.item(), qty);
         cooldowns.start(memberId, spotId, type.getCooldownSec(), now);
         log.info("채집: {} 님 {} → {} x{}{}", m.getNickname(), spotId, drop.item().getLabel(), qty, drop.rare() ? " (희귀!)" : "");
@@ -122,7 +118,7 @@ public class AlchemyService {
         return new GatherResult(ItemRef.of(drop.item()), qty, drop.rare(), type.getCooldownSec());
     }
 
-    // ── 조합 ──
+    // 조합
     /** 실패로 치는 품질 경계 (이 밑이면 "실패한 물약") */
     public static final int FAIL_BELOW = 20;
 
@@ -157,7 +153,7 @@ public class AlchemyService {
         return new BrewResult(ItemRef.of(result), made, grade, q);
     }
 
-    // ── 상점 ──
+    // 상점
     @Transactional
     public SellResult sell(Long memberId, String itemKey, int qty) {
         AlchemyItem item = AlchemyItem.find(itemKey).orElseThrow(() -> new BusinessException("그런 아이템은 없어요."));
@@ -186,7 +182,7 @@ public class AlchemyService {
         return new BuyResult(m.getCoins(), cost);
     }
 
-    // ── 내부 도우미 ──
+    // 내부 도우미
     private Member member(Long id) {
         return memberRepository.findById(id).orElseThrow(() -> new NotFoundException("회원을 찾을 수 없어요."));
     }

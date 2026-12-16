@@ -1,15 +1,7 @@
-/* ════════════════════════════════════════════════════════════
-   wizard-compat.js — 입학식(onboarding.js)·캐릭터 만들기(welcome-character.js)가 쓰는
-   wizard.js 연결 도우미 + 지팡이 3D 모형.
-
-   wizard.js 약속(새 버전):
-     buildWizard(THREE, look, {house, uncolored, pose, wand, shadows})
-     → 돌려준 group.userData 에 setHouse(key|null,{animate}), setWand(w), rightHand, setPose(p), seatHeight, update(dt)
-   옛 wizard.js 는 이 옵션들을 모른다 → 여기서 감지해서 대신 처리한다(fallback):
-     - 색 없는 교복: robeColor 를 회색으로 바꿔 다시 만든다
-     - setHouse: 그 기숙사로 다시 만든다 (반짝이 연출은 onboarding.js 가 덮어 줌)
-     - 지팡이: 직접 만든 지팡이 모형(buildWandMesh)을 손 근처에 붙인다
-   ════════════════════════════════════════════════════════════ */
+/*
+ * wizard.js 를 입학식·캐릭터 만들기에서 쓰기 위한 도우미와 지팡이 3D 모형.
+ * 예전 wizard.js 라서 setHouse/setWand 가 없으면 여기서 대신 처리한다.
+ */
 import { buildWizard } from './wizard.js';
 
 export const HOUSES = {
@@ -19,7 +11,7 @@ export const HOUSES = {
   FOREST: { key: 'FOREST', name: '실바린',   label: '실바린 기숙사',   crest: '🌿', color: '#8fe3b5', deep: '#1f5e3e' },
 };
 
-const UNCOLORED_ROBE = '#77727e';   // 옛 wizard.js 용: 넥타이·안감이 회색이 되게
+const UNCOLORED_ROBE = '#77727e';    // 옛 wizard.js 용: 넥타이·안감이 회색이 되게
 
 /** 새 wizard.js 인지 한 번 만들어 보고 기억해 둔다 */
 let modernCache = null;
@@ -43,7 +35,7 @@ export function makeWizard(THREE, look, opts = {}) {
     modernCache = typeof w.group.userData.setHouse === 'function';
     if (!modernCache && uncolored) { w.dispose(); w = build(house, uncolored, wand); }
   }
-  const outer = new THREE.Group();      // 바깥 그룹: 다시 만들어도 위치/회전이 유지되게
+  const outer = new THREE.Group();       // 바깥 그룹: 다시 만들어도 위치/회전이 유지되게
   outer.add(w.group);
   let fallbackWand = null, t = 0;
 
@@ -117,7 +109,7 @@ export function makeWizard(THREE, look, opts = {}) {
     update(dt) {
       t += dt;
       if (typeof w.group.userData.update === 'function') w.group.userData.update(dt);
-      else if (typeof w.setPose === 'function') w.setPose(pose, t);  // 옛 API: 매 프레임 팔다리 움직임
+      else if (typeof w.setPose === 'function') w.setPose(pose, t);   // 옛 API: 매 프레임 팔다리 움직임
       if (fallbackWand) {
         const tip = fallbackWand.userData.tip;
         if (tip) tip.material.opacity = 0.65 + Math.abs(Math.sin(t * 3)) * 0.35;
@@ -141,7 +133,7 @@ export function disposeObj(o) {
   });
 }
 
-/* ── 지팡이 모형 ──
+/* 지팡이 모형
    wand = {wood, core, length(9~14), color, handle}. 손잡이 끝이 원점, +Y 방향으로 뻗는다.
    scale 1 이면 길이 1인치 = 0.1 */
 const WOOD_GRAIN = { oak: 0.08, holly: 0.03, ebony: -0.04, willow: 0.12, cherry: 0.06 };

@@ -18,10 +18,6 @@ import java.util.Locale;
 
 /**
  * 입학 추천 코드 발급·확인·사용 처리 (관리자만 발급할 수 있다).
- *
- * 역할: 입학 추천 코드 발급(관리자)·확인·사용 처리·사용 중지.
- * 누가 부르나: AdminPageController(/admin/codes), AuthController(isUsable), MemberService.signup(consume)
- * 누구를 부르나: SignupCodeRepository, MemberRepository(관리자 확인), CodeGenerator
  */
 @Service
 @Transactional(readOnly = true)

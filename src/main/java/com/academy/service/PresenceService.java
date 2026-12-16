@@ -22,10 +22,6 @@ import java.util.stream.Collectors;
 /**
  * "같이 있어요" 기능: 입장/퇴장/heartbeat.
  * 모든 입장과 퇴장은 room_visit(방문 기록)과 event_log(원본 로그)에 남는다.
- *
- * 역할: [데이터 수집기] 입장/heartbeat/퇴장/자리비움 + 3D 위치. 1분마다 끊긴 방문 자동 퇴장.
- * 누가 부르나: PresenceApiController(/api/rooms/{id}/presence), 스케줄러(sweepStaleVisits)
- * 누구를 부르나: RoomVisitRepository, AwayPeriodRepository, RoomService, FocusService, EventLogger, ChatService, PositionStore
  */
 @Service
 @Transactional(readOnly = true)

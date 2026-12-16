@@ -1,5 +1,6 @@
 package com.academy.web;
 
+import com.academy.config.StorageCheck;
 import com.academy.exception.BusinessException;
 import com.academy.security.LoginMember;
 import com.academy.service.SignupCodeService;
@@ -11,24 +12,23 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * 관리자 화면: 입학 추천 코드 발급/목록/사용 중지. (SecurityConfig 에서 /admin/** 는 ADMIN 만)
- *
- * 역할: 관리자 화면: 입학 추천 코드 발급/목록/사용 중지 (/admin/codes).
- * 누가 부르나: 브라우저(관리자) → SecurityConfig 가 ADMIN 만 통과시킴
- * 누구를 부르나: SignupCodeService → templates/admin/codes.html
  */
 @Controller
 @RequestMapping("/admin")
 public class AdminPageController {
 
     private final SignupCodeService signupCodeService;
+    private final StorageCheck storageCheck;
 
-    public AdminPageController(SignupCodeService signupCodeService) {
+    public AdminPageController(SignupCodeService signupCodeService, StorageCheck storageCheck) {
         this.signupCodeService = signupCodeService;
+        this.storageCheck = storageCheck;
     }
 
     @GetMapping("/codes")
     public String codes(Model model) {
         model.addAttribute("codes", signupCodeService.list());
+        model.addAttribute("storage", storageCheck);
         return "admin/codes";
     }
 

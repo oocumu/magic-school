@@ -17,10 +17,6 @@ import java.util.Map;
  * 노크턴 성(하나로 이어진 지도) 서비스.
  * - 성 안의 문 목록: 방마다 지금 몇 명이 있는지, 내가 들어갈 수 있는지
  * - 숨겨진 비밀(이스터에그) 찾기 기록
- *
- * 역할: 성 지도 데이터: 문 목록(인원·집중 수·잠김 여부)과 숨겨진 비밀 발견 기록.
- * 누가 부르나: CastleApiController(GET /api/castle, POST /api/castle/secrets/{key}), CastlePageController(기숙사 색)
- * 누구를 부르나: RoomService.canAccess/list, StudyRoom·RoomVisit·FocusSession·SecretDiscovery·MemberBadge Repository
  */
 @Service
 @Transactional(readOnly = true)

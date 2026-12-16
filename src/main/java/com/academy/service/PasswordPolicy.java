@@ -6,10 +6,6 @@ import java.security.SecureRandom;
 
 /**
  * 비밀번호 규칙 + 임시 비밀번호 만들기.
- *
- * 역할: 새 비밀번호가 가입 규칙(8~30자, 영문+숫자)을 지키는지 검사하고, 헷갈리는 글자 없는 임시 비밀번호를 만든다.
- * 누가 부르나: AccountService(비밀번호 변경·임시 비밀번호), PasswordResetService(재설정)
- * 누구를 부르나: SecureRandom
  */
 public final class PasswordPolicy {
 

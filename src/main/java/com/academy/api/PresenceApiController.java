@@ -23,10 +23,6 @@ import java.util.List;
  *   PUT    /api/rooms/{id}/presence/status   자리비움 {"status":"AWAY"|"ACTIVE"} → 204
  *   GET    /api/rooms/{id}/positions         3D 방 안의 위치들 (메모리)
  *   PUT    /api/rooms/{id}/positions/me      내 위치 {"x","z","facing","sitting"} → 204
- *
- * 역할: "방에 있음" REST API: 입장 POST / heartbeat PUT / 퇴장 DELETE / 자리비움 / 3D 위치.
- * 누가 부르나: 브라우저의 room.js (입장 즉시, 30초마다 heartbeat, 5초마다 목록, 1초마다 위치)
- * 누구를 부르나: PresenceService, RoomService.getAccessible → PresenceResponse·PositionResponse JSON
  */
 @RestController
 @RequestMapping("/api/rooms/{roomId}")

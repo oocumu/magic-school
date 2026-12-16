@@ -15,10 +15,7 @@ import java.util.Random;
  * 말하는 모자의 계산: 답 6개 → 기숙사별 점수 → 배정 기숙사.
  * DB 를 쓰지 않는 순수 계산이라 단위 테스트하기 쉽다(SortingServiceTest).
  *
- * 역할: 점수 합산 + 동점 처리. 규칙 ① 점수가 가장 큰 기숙사 ② 동점이면 가입 때 고른 희망 기숙사 ③ 그래도 동점이면 무작위.
  *       단, 희망 기숙사가 있으면 모자가 그 마음을 존중해서 최종 결과는 희망 기숙사가 된다(honored=true).
- * 누가 부르나: OnboardingService.sort
- * 누구를 부르나: SortingQuestion(점수표)
  */
 @Service
 public class SortingService {

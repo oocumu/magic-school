@@ -81,7 +81,7 @@ class OnboardingInterceptorTest {
 
     @Test
     void finishedOrExistingMemberPasses() throws Exception {
-        Member m = new Member("luna", "x", "루나", House.MOON);   // 예전 회원: 기숙사 있음
+        Member m = new Member("luna", "x", "루나", House.MOON);    // 예전 회원: 기숙사 있음
         m.chooseWand(new Wand("oak", "star", 11, "#5a3b24", "plain"));
         login(m, 12L);
         boolean[] ok = new boolean[1];

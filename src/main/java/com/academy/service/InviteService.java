@@ -19,10 +19,6 @@ import java.util.List;
 
 /**
  * 방 초대장: 만들기 / 목록 / 취소 / 받기(비공개 방 출입 권한 부여)
- *
- * 역할: 방 초대장 만들기/목록/취소/받기. 받으면 room_member 에 등록돼 비공개 방에 들어갈 수 있다.
- * 누가 부르나: InviteApiController, InvitePageController(/invites/{code})
- * 누구를 부르나: RoomInviteRepository, RoomMemberRepository, RoomService, MemberService, CodeGenerator
  */
 @Service
 @Transactional(readOnly = true)

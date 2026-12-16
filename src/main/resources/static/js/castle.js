@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════════
+/*
    노크턴 성 탐험 (Three.js) — 하나로 이어진 성 지도
    - 바닥/벽은 1칸짜리 격자(타일)로 만든다. 걸을 수 있는 칸 = 바닥, 그 둘레 = 벽.
    - 문 앞에 가까이 가면 방 이름·인원·집중 수가 뜨고, E 키(또는 버튼)로 들어간다.
@@ -14,17 +14,17 @@ import { buildWizard } from './wizard.js';
 const C = window.CASTLE || {};
 const ME = C.me || { id: 0, nickname: '나', houseColor: '#9c6d22', look: {} };
 const container = document.getElementById('castle-stage');
-const PIXEL = 2.6;               // 클수록 도트가 굵어진다 (화면을 1/2.6 크기로 그린 뒤 키운다)
-const WALL_H = 4.6;              // 벽 높이 (여기서 아치 천장이 시작된다)
-const SPEED = 4.0;               // 걷는 속도 (칸/초)
-const AV = 0.8;                  // 성 안에서 내 마법사 크기 (작을수록 복도·천장이 넓고 높게 느껴진다)
-const PLAYER_R = 0.2;            // 발 디딤 반지름 (충돌 판정)
+const PIXEL = 2.6;                // 클수록 도트가 굵어진다 (화면을 1/2.6 크기로 그린 뒤 키운다)
+const WALL_H = 4.6;               // 벽 높이 (여기서 아치 천장이 시작된다)
+const SPEED = 4.0;                // 걷는 속도 (칸/초)
+const AV = 0.8;                   // 성 안에서 내 마법사 크기 (작을수록 복도·천장이 넓고 높게 느껴진다)
+const PLAYER_R = 0.2;             // 발 디딤 반지름 (충돌 판정)
 const $ = (id) => document.getElementById(id);
 
-// ═════════════════ 1. 성 설계도 (격자) ═════════════════
+// 1. 성 설계도 (격자)
 const walk = new Set();          // 걸을 수 있는 칸 "x,z"
-const blocked = new Set();       // 바닥은 있지만 가구로 막힌 칸
-const areas = [];                // 이름 붙은 구역 (지도 라벨, 지금 위치 표시)
+const blocked = new Set();        // 바닥은 있지만 가구로 막힌 칸
+const areas = [];                 // 이름 붙은 구역 (지도 라벨, 지금 위치 표시)
 const key = (x, z) => x + ',' + z;
 const isFloor = (x, z) => walk.has(key(x, z));
 function area(name, x0, z0, x1, z1, opts = {}) {
@@ -40,16 +40,16 @@ function circleArea(name, cx, cz, r) {
 const block = (x, z) => blocked.add(key(x, z));
 
 /* 문 자리(slot): 벽 칸 (wx, wz) + 문이 바라보는 방향 (dx, dz = 복도 쪽) */
-const TX = 19.5, TZ = 13.5;   // 천문탑 가운데
+const TX = 19.5, TZ = 13.5;    // 천문탑 가운데
 const slots = { HALL: null, LIBRARY: null, LOUNGE: {}, ROOM: [], TOWER: [], SECRET: {} };
-const LIB = { x0: 77, x1: 93, z0: 21, z1: 32 };   // 도서관 회랑 (대계단 복도 동쪽 끝에서 이어지는 넓은 회랑)
+const LIB = { x0: 77, x1: 93, z0: 21, z1: 32 };    // 도서관 회랑 (대계단 복도 동쪽 끝에서 이어지는 넓은 회랑)
 
 function buildLayout(roomDoorCount) {
   // 현관 홀 → 중앙 복도 → 가로 대복도
   area('현관 홀', 30, 50, 47, 64, { floor: 'hall' });
   area('중앙 복도', 34, 30, 43, 50, { carpet: true });
   area('대계단 복도', 1, 23, 77, 30, { carpet: 'h' });
-  area('', 21, 30, 24, 32);                                  // 대계단 탑으로 들어가는 짧은 통로
+  area('', 21, 30, 24, 32);                                   // 대계단 탑으로 들어가는 짧은 통로
   areas.push({ name: '대계단 탑', x0: TW.x0, z0: TW.z0, x1: TW.x1, z1: TW.z1, tower: true });
   slots.HALL = { wx: 37, wz: 22, dx: 0, dz: 1, wide: 3 };
   // 도서관 회랑 → 북쪽 벽 큰 두짝문 = 노크턴 대도서관
@@ -78,8 +78,8 @@ function buildLayout(roomDoorCount) {
   // 천문탑 1층 (둥근 방) + 연결 통로
   area('', 18, 19, 21, 23);
   circleArea('천문탑', TX, TZ, 6.6);
-  for (let x = 18; x <= 20; x++) for (let z = 12; z <= 14; z++) block(x, z);   // 가운데 나선 계단 (관측탑으로 올라가는 길)
-  block(21, 15);                                                              // 계단 앞 놋쇠 안내판
+  for (let x = 18; x <= 20; x++) for (let z = 12; z <= 14; z++) block(x, z);    // 가운데 나선 계단 (관측탑으로 올라가는 길)
+  block(21, 15);                                                               // 계단 앞 놋쇠 안내판
   // 탑 둘레 벽에 문 자리: 가운데서 바깥으로 걸어가다 처음 만나는 벽 칸
   for (const deg of [-90, -135, -45, 180, 0, 145, 35]) {
     const a = deg * Math.PI / 180;
@@ -98,25 +98,25 @@ function buildLayout(roomDoorCount) {
     if (best) slots.TOWER.push({ wx, wz, dx: best.dx, dz: best.dz });
   }
   // 7층 복도 (막다른 복도 + 빈 벽 = 필요의 방)
-  area('7층 복도', 28, 5, 34, 21, { floor: 'dark' });      // 남쪽 끝 아치문으로만 대계단 탑과 이어진다
+  area('7층 복도', 28, 5, 34, 21, { floor: 'dark' });       // 남쪽 끝 아치문으로만 대계단 탑과 이어진다
   slots.SECRET.REQUIREMENT = { wx: 27, wz: 12, dx: 1, dz: 0, hidden: true };
 
   // 가구로 막힌 칸
-  for (let x = 10; x <= 15; x++) block(x, 51);          // 화장실 칸막이
-  for (let x = 10; x <= 14; x++) block(x, 59);          // 세면대
-  block(76, 53); block(76, 41); block(76, 33);           // 동쪽 복도 갑옷
-  block(1, 40); block(1, 52);                            // 서쪽 복도 갑옷
-  block(31, 52); block(45, 52); block(31, 61); block(45, 61); // 현관 홀 기둥
+  for (let x = 10; x <= 15; x++) block(x, 51);           // 화장실 칸막이
+  for (let x = 10; x <= 14; x++) block(x, 59);           // 세면대
+  block(76, 53); block(76, 41); block(76, 33);            // 동쪽 복도 갑옷
+  block(1, 40); block(1, 52);                             // 서쪽 복도 갑옷
+  block(31, 52); block(45, 52); block(31, 61); block(45, 61);  // 현관 홀 기둥
   // 도서관 회랑: 독서대 두 개 + 지구본 (가운데 길은 비워 둔다)
   block(80, 29); block(80, 30); block(89, 29); block(89, 30); block(91, 23);
-  buildOutdoorLayout();                                  // 안뜰 · 물약 교실 · 금지된 숲
+  buildOutdoorLayout();                                   // 안뜰 · 물약 교실 · 금지된 숲
 }
 
 /* 벽 칸 = 바닥이 아닌데 바닥 옆(8방향)에 있는 칸 */
 function wallTiles() {
   const out = new Map();
   for (const k of walk) {
-    if (forestTiles.has(k)) continue;                   // 숲에는 벽이 없다
+    if (forestTiles.has(k)) continue;                    // 숲에는 벽이 없다
     const [x, z] = k.split(',').map(Number);
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
       const nk = key(x + dx, z + dz);
@@ -171,7 +171,7 @@ function rescueMe() {
         const a = (i / n) * Math.PI * 2, x = me.x + Math.cos(a) * rr, z = me.z + Math.sin(a) * rr;
         if (!footOk(x, z, y)) continue;
         const s = inTower(x, z) ? towerSurface(x, z, y) : { y: 0, f: null };
-        if (!s || (s.f && s.f.swinging)) continue;       // 도는 계단 위로는 옮기지 않는다
+        if (!s || (s.f && s.f.swinging)) continue;        // 도는 계단 위로는 옮기지 않는다
         me.x = x; me.z = z; me.y = s.y; me.surf = s.f; me.safe = { x, z, y: s.y };
         return true;
       }
@@ -182,12 +182,12 @@ function rescueMe() {
 
 // 현관 홀의 계단·석상·화로 자리 (걸을 수 없는 칸)
 function extraBlocks() {
-  for (let z = 53; z <= 60; z++) { block(30, z); block(46, z); }   // 양옆 큰 계단
-  block(33, 50); block(44, 50);                                     // 석상
-  block(35, 62); block(41, 62);                                     // 정문 옆 화로
+  for (let z = 53; z <= 60; z++) { block(30, z); block(46, z); }    // 양옆 큰 계단
+  block(33, 50); block(44, 50);                                      // 석상
+  block(35, 62); block(41, 62);                                      // 정문 옆 화로
 }
 
-// ═════════════════ 2. 렌더러 · 장면 ═════════════════
+// 2. 렌더러 · 장면
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: false }); }
 catch (e) { $('castle-fallback').style.display = 'grid'; $('castle-loading')?.remove(); throw e; }
@@ -202,12 +202,12 @@ scene.background = new THREE.Color(0x0a0706);
 scene.fog = new THREE.Fog(FOG, 9, 34);
 const camera = new THREE.PerspectiveCamera(56, 16 / 10, 0.1, 140);
 // 낮은 어깨 너머 시점이 기본. 휠로 멀리 빼면 위에서 내려다보는 지도 시점이 된다.
-const CAM_R0 = 7.0;              // 기본 카메라 거리 (작아진 마법사 기준)
+const CAM_R0 = 7.0;               // 기본 카메라 거리 (작아진 마법사 기준)
 const orbit = { theta: 0, phi: 1.28, radius: CAM_R0, tRadius: CAM_R0, min: 3.0, max: 22 };
 
 scene.add(new THREE.AmbientLight(0xe8dcc8, 0.26));
 scene.add(new THREE.HemisphereLight(0x7d8cc0, 0x2a1c12, 0.34));
-const lumos = new THREE.PointLight(0xffdcb8, 6, 8, 1.6);   // 내 지팡이 불빛 (나를 따라다님)
+const lumos = new THREE.PointLight(0xffdcb8, 6, 8, 1.6);    // 내 지팡이 불빛 (나를 따라다님)
 scene.add(lumos);
 
 /* 불빛 자리(촛대·화로·창문)는 많지만, 실제 조명은 내 근처 몇 개만 켠다 (빠르게 그리려고) */
@@ -286,7 +286,7 @@ function instanced(geo, material, matrices) {
   return im;
 }
 
-// ── 도트 텍스처 (손으로 찍은 픽셀 느낌) ──
+// 도트 텍스처 (손으로 찍은 픽셀 느낌)
 const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
 function shadeHex(hex, amt) { const c = new THREE.Color(hex); c.offsetHSL(0, 0, amt); return '#' + c.getHexString(); }
 /* 석회암 마름돌 벽 (64×64 = 가로 2칸 × 세로 2칸) */
@@ -330,7 +330,7 @@ function flagTex(seed, pal, joint) {
 const floorTex = {
   stone: flagTex(5, ['#7a7062', '#837969', '#71685b', '#887e6d', '#6c6357'], '#352e27'),
   dark: flagTex(9, ['#5e5a62', '#67626a', '#57535c', '#6b6670'], '#2a262c'),
-  hall: canvasTex(64, 64, (g) => {          // 현관 홀: 마름모 대리석
+  hall: canvasTex(64, 64, (g) => {           // 현관 홀: 마름모 대리석
     g.fillStyle = '#8e7f69'; g.fillRect(0, 0, 64, 64);
     for (let y = 0; y < 64; y += 16) for (let x = 0; x < 64; x += 16) {
       const dark = ((x + y) / 16) % 2 === 0;
@@ -339,7 +339,7 @@ const floorTex = {
     }
     g.fillStyle = '#c9a03a'; for (let y = 0; y < 64; y += 16) for (let x = 0; x < 64; x += 16) g.fillRect(x, y, 2, 2);
   }, true),
-  tile: canvasTex(64, 64, (g) => {          // 화장실: 초록·흰 작은 타일
+  tile: canvasTex(64, 64, (g) => {           // 화장실: 초록·흰 작은 타일
     g.fillStyle = '#3c4a44'; g.fillRect(0, 0, 64, 64);
     for (let y = 0; y < 64; y += 8) for (let x = 0; x < 64; x += 8) {
       const c = ((x + y) / 8) % 2 ? '#c8cbbf' : '#4f7466';
@@ -396,7 +396,7 @@ const oakTex = canvasTex(32, 32, (g) => {
 
 // 자주 쓰는 재질
 const M_STONE = new THREE.MeshLambertMaterial({ map: ashlarTex, color: 0xe6ddd0 });
-const M_TRIM = new THREE.MeshLambertMaterial({ color: 0xb2a690 });      // 기둥·몰딩 (밝은 석회암)
+const M_TRIM = new THREE.MeshLambertMaterial({ color: 0xb2a690 });       // 기둥·몰딩 (밝은 석회암)
 const M_TRIM_D = new THREE.MeshLambertMaterial({ color: 0x847a68 });
 const M_IRON = new THREE.MeshLambertMaterial({ color: 0x2c2724 });
 const M_GOLD = new THREE.MeshLambertMaterial({ color: 0xb8862e, emissive: 0x2a1a04 });
@@ -405,7 +405,7 @@ const M_FLAME = new THREE.MeshBasicMaterial({ color: 0xffb04a, transparent: true
 const M_FLAME_CORE = new THREE.MeshBasicMaterial({ color: 0xffd890 });
 const M_STATUE = new THREE.MeshLambertMaterial({ color: 0xb3a68e });
 
-// ── 뾰족 아치 모양 ──
+// 뾰족 아치 모양
 /** 아래 왼쪽(-w/2,0) → 위로 → 꼭대기 → 아래 오른쪽(w/2,0) 점 목록 */
 function pointedPts(w, sh, rise, n = 8) {
   const hw = w / 2, apex = archApex(w), pts = [new THREE.Vector2(-hw, 0), new THREE.Vector2(-hw, sh)];
@@ -434,20 +434,20 @@ function normalizeUV(geo) {
   return geo;
 }
 
-// ═════════════════ 3. 성 짓기 ═════════════════
-const walls = { mesh: null, list: [], index: new Map() };   // 벽 칸 인스턴스
-const wallAttach = new Map();   // 벽 칸 → 그 벽에 붙은 장식들 (벽을 낮출 때 같이 숨김)
+// 3. 성 짓기
+const walls = { mesh: null, list: [], index: new Map() };    // 벽 칸 인스턴스
+const wallAttach = new Map();    // 벽 칸 → 그 벽에 붙은 장식들 (벽을 낮출 때 같이 숨김)
 function attach(wallKey, im, idx, m) {
   if (!wallAttach.has(wallKey)) wallAttach.set(wallKey, []);
   wallAttach.get(wallKey).push({ im, idx, m });
 }
-const doors = [];             // 화면 위의 문들 {slot, data, mesh, tag, ...}
-const clickables = [];        // 클릭하면 반응하는 소품 (초상화, 세면대)
+const doors = [];              // 화면 위의 문들 {slot, data, mesh, tag, ...}
+const clickables = [];         // 클릭하면 반응하는 소품 (초상화, 세면대)
 const torchFlames = [];
 const animated = [];
-const triggers = [];          // 가까이 가면 발동하는 비밀
-const occluders = [];         // 카메라와 나 사이에 오면 숨기는 큰 소품
-const vaultGroup = new THREE.Group(); scene.add(vaultGroup);   // 천장 (위에서 내려다볼 땐 숨김)
+const triggers = [];           // 가까이 가면 발동하는 비밀
+const occluders = [];          // 카메라와 나 사이에 오면 숨기는 큰 소품
+const vaultGroup = new THREE.Group(); scene.add(vaultGroup);    // 천장 (위에서 내려다볼 땐 숨김)
 let built = false;
 
 function buildFloor() {
@@ -533,7 +533,7 @@ function cutaway(px, pz) {
   if (!walls.mesh) return;
   const cx = camera.position.x - px, cz = camera.position.z - pz, D = Math.hypot(cx, cz) || 1;
   const ux = cx / D, uz = cz / D;
-  const high = THREE.MathUtils.clamp((camera.position.y - me.y - WALL_H) / 5, 0, 1);   // 0 = 낮은 시점, 1 = 내려다보기
+  const high = THREE.MathUtils.clamp((camera.position.y - me.y - WALL_H) / 5, 0, 1);    // 0 = 낮은 시점, 1 = 내려다보기
   const reach = D + 1.2 + high * 6, wide = 0.75 + high * 6;
   const dirty = new Set();
   walls.list.forEach((w, i) => {
@@ -569,7 +569,7 @@ function hideWall(wx, wz) {
 /* 벽에 붙는 소품: 벽 칸 (wx,wz)의 복도 쪽 면 위치 */
 function wallFace(s, out = 0.5) { return { x: s.wx + 0.5 + s.dx * out, z: s.wz + 0.5 + s.dz * out, rot: Math.atan2(s.dx, s.dz) }; }
 
-// ── 불꽃 (흔들리는 작은 불) ──
+// 불꽃 (흔들리는 작은 불)
 function flame(parent, x, y, z, size = 1) {
   const g = new THREE.Group();
   const outer = new THREE.Mesh(new THREE.ConeGeometry(0.09 * size, 0.32 * size, 5), M_FLAME);
@@ -635,13 +635,13 @@ function portrait(x, z, rot, color, sleepy = false, y = 2.15) {
   const canvasMat = new THREE.MeshLambertMaterial({ map: canvasTex(24, 32, (c) => {
     const grd = c.createLinearGradient(0, 0, 0, 32); grd.addColorStop(0, shadeHex(color, 0.08)); grd.addColorStop(1, shadeHex(color, -0.08));
     c.fillStyle = grd; c.fillRect(0, 0, 24, 32);
-    c.fillStyle = '#2a1d14'; c.fillRect(6, 6, 12, 6);                       // 머리카락
-    c.fillStyle = portraitFaces[seed % 4]; c.fillRect(8, 9, 8, 8);           // 얼굴
+    c.fillStyle = '#2a1d14'; c.fillRect(6, 6, 12, 6);                        // 머리카락
+    c.fillStyle = portraitFaces[seed % 4]; c.fillRect(8, 9, 8, 8);            // 얼굴
     c.fillStyle = '#1a120c'; if (sleepy) { c.fillRect(9, 12, 2, 1); c.fillRect(13, 12, 2, 1); } else { c.fillRect(10, 12, 1, 1); c.fillRect(13, 12, 1, 1); }
     c.fillStyle = '#7a3a2a'; c.fillRect(11, 15, 2, 1);
-    c.fillStyle = ['#3a2a5c', '#5c2a2a', '#2a4a3a', '#2a3a5a'][seed % 4]; c.fillRect(4, 18, 16, 14);   // 옷
+    c.fillStyle = ['#3a2a5c', '#5c2a2a', '#2a4a3a', '#2a3a5a'][seed % 4]; c.fillRect(4, 18, 16, 14);    // 옷
     c.fillStyle = '#d9a441'; c.fillRect(11, 19, 2, 2);
-    if (seed % 3 === 0) { c.fillStyle = '#1a120c'; c.fillRect(5, 3, 14, 3); c.fillRect(8, 0, 8, 4); }   // 모자
+    if (seed % 3 === 0) { c.fillStyle = '#1a120c'; c.fillRect(5, 3, 14, 3); c.fillRect(8, 0, 8, 4); }    // 모자
   }) });
   const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 1.24), canvasMat);
   pic.position.z = 0.03; g.add(pic);
@@ -666,7 +666,7 @@ function candleCloud(cx, cz, w, d, n, y = 3.6) {
   });
 }
 
-// ── 고딕 장식 부품 (한 번 만들어 여러 군데에 복사) ──
+// 고딕 장식 부품 (한 번 만들어 여러 군데에 복사)
 /* 다발 기둥: 가운데 굵은 기둥 + 양옆 가는 기둥 + 받침 + 기둥머리 */
 function columnGeo(h) {
   return mergeGeos([
@@ -737,7 +737,7 @@ const chandList = [];
 function chandelier(x, y, z) { chandList.push(M(x, y, z)); lightSpot(x, y - 0.2, z, 0xffbe80, 8, 9, 0.12); }
 
 /* 복도의 뾰족 아치 천장 (둥근 돌 껍질 + 갈빗대) */
-const ribList = new Map();    // 너비 → 행렬 목록
+const ribList = new Map();     // 너비 → 행렬 목록
 function vaultShell(W, L, rise) {
   const n = 14, pos = [], uv = [], apex = archApex(W);
   const ys = [...Array(n + 1)].map((_, i) => { const x = -W / 2 + W * i / n; return [x, WALL_H + archY(x, W) * rise / apex]; });
@@ -820,7 +820,7 @@ function vaultCorridor(a, along, bay, start, rise, opts) {
 const bossList = [];
 
 /* 복도 장식: 기둥·장식 판·창문·샹들리에·횃불 (벽 칸을 확인하며 놓는다) */
-const reserved = [];           // 다른 장식이 이미 쓰는 벽 자리 {x0,z0,x1,z1}
+const reserved = [];            // 다른 장식이 이미 쓰는 벽 자리 {x0,z0,x1,z1}
 const reserve = (x0, z0, x1, z1) => reserved.push({ x0, z0, x1, z1 });
 const isReserved = (x, z) => reserved.some(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
 function solidWall(wx, wz) { const k = key(wx, wz); return walls.index.has(k) && !doorTileSet.has(k); }
@@ -902,8 +902,8 @@ function finishKits() {
   if (shaftQuads.length) {
     const pos = [], uv = [], pools = [];
     for (const q of shaftQuads) {
-      const ix = q.dx, iz = q.dz;           // 안쪽 방향
-      const px = q.along === 'z' ? 0 : 0.45, pz = q.along === 'z' ? 0.45 : 0;    // 창 너비 방향
+      const ix = q.dx, iz = q.dz;            // 안쪽 방향
+      const px = q.along === 'z' ? 0 : 0.45, pz = q.along === 'z' ? 0.45 : 0;     // 창 너비 방향
       const top = [[q.x - px, 3.4, q.z - pz], [q.x + px, 3.4, q.z + pz]];
       const bot = [[q.x - px + ix * 2.6 + px * 0.6, 0.02, q.z - pz + iz * 2.6 + pz * 0.6], [q.x + px + ix * 2.6 + px * 0.6, 0.02, q.z + pz + iz * 2.6 + pz * 0.6]];
       const quad = [[top[0], 0, 0], [top[1], 1, 0], [bot[0], 0, 1], [top[1], 1, 0], [bot[1], 1, 1], [bot[0], 0, 1]];
@@ -979,7 +979,7 @@ function buildEntranceHall() {
   chandelier(38.5, WALL_H + 3.0 - 2.4, 57);
   lightSpot(38.5, 4.5, 57, 0xffc080, 12, 15, 0.08);
   lightSpot(33, 3.2, 56, 0xffb070, 8.5, 10, 0.1); lightSpot(44, 3.2, 56, 0xffb070, 8.5, 10, 0.1);
-  lightSpot(38.5, 6.4, 53, 0xffc890, 7, 9, 0.05); lightSpot(38.5, 6.4, 61, 0xffc890, 7, 9, 0.05);   // 천장 궁륭을 비추는 빛
+  lightSpot(38.5, 6.4, 53, 0xffc890, 7, 9, 0.05); lightSpot(38.5, 6.4, 61, 0xffc890, 7, 9, 0.05);    // 천장 궁륭을 비추는 빛
 }
 
 function buildDecor() {
@@ -987,10 +987,10 @@ function buildDecor() {
   // 큰 정문 (남쪽, 장식용)
   const gate = buildArchDoor(3.6, 3.0, 1.3, 0xc8b8a8, true);
   gate.group.position.set(38.5, 0, 63.9); gate.group.rotation.y = Math.PI; scene.add(gate.group); occluders.push(gate.group);
-  if (gate.leaves) gate.leaves.forEach((l, i) => { l.rotation.y = i ? -1.35 : 1.35; });   // 안뜰로 열려 있다
+  if (gate.leaves) gate.leaves.forEach((l, i) => { l.rotation.y = i ? -1.35 : 1.35; });    // 안뜰로 열려 있다
   candleCloud(38.5, 57, 14, 11, 40, 4.6);
   candleCloud(39, 26.5, 72, 5, 60, 3.6);
-  buildGrandStair();          // 움직이는 계단이 있는 대계단 탑 (MOVING_STAIR 비밀은 계단을 타면 찾는다)
+  buildGrandStair();           // 움직이는 계단이 있는 대계단 탑 (MOVING_STAIR 비밀은 계단을 타면 찾는다)
   // 중앙 복도: 초상화들 (하나는 졸고 있다)
   const pcolors = ['#2a3a5a', '#4a2a2a', '#2a4a3a', '#4a3a2a'];
   for (let i = 0; i < 4; i++) {
@@ -998,7 +998,7 @@ function buildDecor() {
     portrait(34.0 + 0.06, z, Math.PI / 2, pcolors[i]);
     if (i !== 0) portrait(43.0 - 0.06, z + 2, -Math.PI / 2, pcolors[(i + 2) % 4]);
   }
-  reserve(33.5, 30, 43.5, 50);   // 중앙 복도 가운데 칸 장식은 초상화로
+  reserve(33.5, 30, 43.5, 50);    // 중앙 복도 가운데 칸 장식은 초상화로
   const sleepy = portrait(43.0 - 0.06, 35, -Math.PI / 2, '#3a2a5c', true);
   const zzz = document.createElement('div'); zzz.className = 'cw-me-tag cw-zzz'; zzz.textContent = 'Zzz…';
   container.appendChild(zzz);
@@ -1081,12 +1081,12 @@ function buildDecor() {
   }) }));
   tap.position.set(33.94, 2.2, 12.5); tap.rotation.y = -Math.PI / 2; scene.add(tap);
   const rod = box(0.06, 0.06, 2.7, M_IRON, 33.92, 3.25, 12.5);
-  reserve(33.5, 10, 34.5, 15);     // 태피스트리 자리
-  reserve(27.5, 9.5, 28.5, 15.5); // 필요의 방 빈 벽은 비워 둔다
+  reserve(33.5, 10, 34.5, 15);      // 태피스트리 자리
+  reserve(27.5, 9.5, 28.5, 15.5);  // 필요의 방 빈 벽은 비워 둔다
   // 큰 방 쪽 따뜻한 빛
   lightSpot(38.5, 3.4, 25, 0xffb070, 10, 14, 0.05);
   lightSpot(56.5, 3.4, 11, 0xffb070, 8, 14, 0.05);
-  buildOutdoors();             // 안뜰 · 물약 교실 · 금지된 숲 (v8)
+  buildOutdoors();              // 안뜰 · 물약 교실 · 금지된 숲
 }
 function decorateAllCorridors() {
   const A = (n) => areas.find(a => a.name === n);
@@ -1106,7 +1106,7 @@ function decorateAllCorridors() {
 }
 let sinkHitbox = null;
 
-// ── 문 ──
+// 문
 const doorTileSet = new Set();
 function doorKindLabel(d) {
   if (d.kind === 'STAIRS') return '🔭 천문탑 나선 계단';
@@ -1142,10 +1142,10 @@ function buildArchDoor(w, sh, rise, leafTint = 0xffffff, double = false) {
   return { group: g, leaf: leaves[0], leaves, glow };
 }
 
-/* ── 천문탑 가운데 나선 계단: 문 대신 이 계단을 누르면 관측탑으로 올라간다 ── */
+/* 천문탑 가운데 나선 계단: 문 대신 이 계단을 누르면 관측탑으로 올라간다 */
 const spiral = { group: null, hoverMats: [] };
 const SP_N = 24, SP_STEP = 0.4, SP_RISE = 0.23, SP_R = 1.45;
-const spAngle = (i) => -Math.PI / 2 + i * SP_STEP;            // 첫 계단은 남쪽(입구 쪽)을 본다
+const spAngle = (i) => -Math.PI / 2 + i * SP_STEP;             // 첫 계단은 남쪽(입구 쪽)을 본다
 function buildSpiralStair() {
   const g = new THREE.Group(); g.position.set(TX, 0, TZ); scene.add(g);
   const top = SP_N * SP_RISE + 0.3;
@@ -1200,7 +1200,7 @@ function buildSpiralStair() {
   const beamMat = new THREE.MeshBasicMaterial({ map: shaftTex, color: 0x8fa6ff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.95, ringY, 12, 1, true), beamMat); beam.position.y = ringY / 2; g.add(beam);
   lightSpot(TX, ringY - 0.5, TZ, 0x9fb4ff, 7, 8, 0.06);
-  lightSpot(TX + 0.4, 1.9, TZ + 2.0, 0xffc488, 5, 6, 0.12);     // 계단 앞 따뜻한 빛
+  lightSpot(TX + 0.4, 1.9, TZ + 2.0, 0xffc488, 5, 6, 0.12);      // 계단 앞 따뜻한 빛
   // 반짝이며 내려오는 별가루
   const n = 46, pos = new Float32Array(n * 3), r = rand(19);
   for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = 0.3 + r() * 1.5; pos[i * 3] = Math.cos(a) * d; pos[i * 3 + 1] = r() * ringY; pos[i * 3 + 2] = Math.sin(a) * d; }
@@ -1249,7 +1249,7 @@ function buildDoorMesh(slot, color, wide = 1, tall = 2.5, crest = null) {
 let obsRooms = [];
 function placeDoors(data) {
   const roomDoors = data.doors.filter(d => d.kind === 'ROOM' && d.theme !== 'OBSERVATORY');
-  obsRooms = data.doors.filter(d => d.kind === 'ROOM' && d.theme === 'OBSERVATORY');   // 관측탑 방들은 나선 계단 하나로 올라간다
+  obsRooms = data.doors.filter(d => d.kind === 'ROOM' && d.theme === 'OBSERVATORY');    // 관측탑 방들은 나선 계단 하나로 올라간다
   const assign = [];
   for (const d of data.doors) {
     if (d.kind === 'HALL') assign.push([slots.HALL, d]);
@@ -1301,7 +1301,7 @@ function makeDoor(slot, d) {
   return door;
 }
 
-/* ── 노크턴 대도서관 정문 꾸미기 (v9) ──
+/* 노크턴 대도서관 정문 꾸미기
    두짝문 양옆: 유리 진열창 너머로 사서 책상이 보인다 (그림을 그려 넣은 유리판),
    문 위 간판, 회랑 독서대 두 개, 큰 지구본. */
 const libDeskTex = canvasTex(48, 72, (g) => {
@@ -1333,7 +1333,7 @@ const libSignTex = canvasTex(96, 20, (g) => {
   g.fillText('📚 노크턴 대도서관', 48, 11);
 }, false);
 function libraryFacade(slot, f) {
-  const cx = f.x + 1;                                   // 두짝문 가운데
+  const cx = f.x + 1;                                    // 두짝문 가운데
   const rot = f.rot;
   for (const side of [-1, 1]) {
     const x = cx + side * 4.5, z = f.z;
@@ -1361,7 +1361,7 @@ function libraryFacade(slot, f) {
     // 창턱 + 화분 대신 작은 책 더미
     box(1.9, 0.12, 0.36, M_TRIM, 0, 0.0, 0.16, g);
     g.position.set(x, 0.55, z - (slot.dz || 0) * 0.02); g.rotation.y = rot; scene.add(g);
-    lightSpot(x + Math.sin(rot) * 1.0, 1.8, z + Math.cos(rot) * 1.0, 0xbfe8b0, 4.5, 6, 0.08);   // 램프 불빛이 유리 밖으로 번짐
+    lightSpot(x + Math.sin(rot) * 1.0, 1.8, z + Math.cos(rot) * 1.0, 0xbfe8b0, 4.5, 6, 0.08);    // 램프 불빛이 유리 밖으로 번짐
     // 초록 갓 벽등
     sconce(x + side * 1.4, z + 0.05, rot, 2.5);
   }
@@ -1437,7 +1437,7 @@ function decorateEmptyRoomSlots(used) {
   }
 }
 
-// ── 먼지 (반짝이는 입자) ──
+// 먼지 (반짝이는 입자)
 function dust(bx0, bz0, bx1, bz1) {
   const n = 260, pos = new Float32Array(n * 3), r = rand(11);
   for (let i = 0; i < n; i++) { pos[i * 3] = bx0 + r() * (bx1 - bx0); pos[i * 3 + 1] = r() * 4; pos[i * 3 + 2] = bz0 + r() * (bz1 - bz0); }
@@ -1447,7 +1447,7 @@ function dust(bx0, bz0, bx1, bz1) {
   animated.push((t) => { p.position.y = Math.sin(t * 0.3) * 0.2; });
 }
 
-// ═════════════════ 3-1. 대계단 탑 (움직이는 계단) ═════════════════
+// 3-1. 대계단 탑 (움직이는 계단)
 /* 대계단 복도에서 남쪽으로 들어가는 높은 돌 탑.
    아래·위로 층층이 계단참이 보이고, 가운데 두 계단(A, B)이 천천히 돌아 다른 계단참에 붙는다.
    - A: 1층(북쪽 계단참, 높이 0) → 서쪽/동쪽 중간 계단참(높이 2.6)
@@ -1455,14 +1455,14 @@ function dust(bx0, bz0, bx1, bz1) {
    꼭대기 계단참의 아치문을 지나면 7층 복도로 올라간다. */
 const TW = { x0: 14, x1: 31, z0: 32, z1: 48, cx: 22.5, bottom: -16, top: 22 };
 const inTower = (x, z) => x >= TW.x0 && x < TW.x1 && z >= TW.z0 && z < TW.z1;
-const LANDINGS = [            // 걸을 수 있는 계단참
-  { x0: 14, x1: 31, z0: 32, z1: 35.5, y: 0 },      // 1층 (복도에서 들어오는 곳)
-  { x0: 14, x1: 18, z0: 36.5, z1: 43.5, y: 2.6 },  // 서쪽 중간
-  { x0: 27, x1: 31, z0: 36.5, z1: 43.5, y: 2.6 },  // 동쪽 중간
-  { x0: 14, x1: 31, z0: 44.5, z1: 48, y: 5.2 },    // 꼭대기 (7층으로 가는 아치문)
+const LANDINGS = [             // 걸을 수 있는 계단참
+  { x0: 14, x1: 31, z0: 32, z1: 35.5, y: 0 },       // 1층 (복도에서 들어오는 곳)
+  { x0: 14, x1: 18, z0: 36.5, z1: 43.5, y: 2.6 },   // 서쪽 중간
+  { x0: 27, x1: 31, z0: 36.5, z1: 43.5, y: 2.6 },   // 동쪽 중간
+  { x0: 14, x1: 31, z0: 44.5, z1: 48, y: 5.2 },     // 꼭대기 (7층으로 가는 아치문)
 ];
 const FL_DX = 5.0, FL_DZ = 2.7, FL_L = Math.hypot(FL_DX, FL_DZ), FL_HW = 0.85, FL_H = Math.atan2(FL_DX, FL_DZ);
-const FL_A = 0.3, FL_B = FL_L - 0.75;          // 계단 경사 구간 (양끝은 계단참과 같은 높이의 평평한 디딤판)
+const FL_A = 0.3, FL_B = FL_L - 0.75;           // 계단 경사 구간 (양끝은 계단참과 같은 높이의 평평한 디딤판)
 const flightY = (f, u) => f.y0 + (f.y1 - f.y0) * THREE.MathUtils.clamp((u - FL_A) / (FL_B - FL_A), 0, 1);
 const STAIR_DOCK = 7, STAIR_SWING = 3.2, STAIR_P = 2 * (STAIR_DOCK + STAIR_SWING);
 const flights = [
@@ -1471,7 +1471,7 @@ const flights = [
 ];
 flights.forEach(f => { f.h = f.hW; f.swinging = false; });
 let stairT = 0;
-const towerDeco = [];          // 장식용 위층 계단참 (카메라가 그 밑에서 멈추도록)
+const towerDeco = [];           // 장식용 위층 계단참 (카메라가 그 밑에서 멈추도록)
 function decoClearance(x, z, y) {
   let best = 99;
   for (const l of towerDeco) if (l.y - 0.45 > y && x > l.x0 - 1 && x < l.x1 + 1 && z > l.z0 - 1 && z < l.z1 + 1) best = Math.min(best, l.y - 0.45 - 0.5 - y);
@@ -1502,7 +1502,7 @@ function towerSurface(x, z, refY) {
   return best;
 }
 
-// ── 탑 재료와 부품 ──
+// 탑 재료와 부품
 const M_TOWER = new THREE.MeshLambertMaterial({ map: ashlarTex, color: 0xd9ccb6 });
 const M_STEP = new THREE.MeshLambertMaterial({ map: ashlarTex, color: 0xcdbfa6 });
 const M_RAIL = new THREE.MeshLambertMaterial({ color: 0xa8987e });
@@ -1521,7 +1521,7 @@ function flightGeos(y0, y1, L = FL_L) {
   for (let i = 0; i < N; i++) {
     const um = a + (i + 0.5) * t, top = y0 + dy * (i + 0.5) + ady / 2;
     stone.push([new THREE.BoxGeometry(1.7, 0.24, t + 0.03), M(0, top - 0.12, um)]);
-    stone.push([new THREE.BoxGeometry(1.74, 0.05, 0.06), M(0, top - 0.02, um + t / 2 * (dy > 0 ? -1 : 1))]);   // 계단 코
+    stone.push([new THREE.BoxGeometry(1.74, 0.05, 0.06), M(0, top - 0.02, um + t / 2 * (dy > 0 ? -1 : 1))]);    // 계단 코
     runner.push([new THREE.BoxGeometry(1.0, 0.03, t + 0.035), M(0, top + 0.012, um)]);
   }
   // 양끝 디딤판 (계단참과 높이가 같다)
@@ -1579,14 +1579,14 @@ function landingSlab(list, l, edges) {
   }
 }
 
-// ── 초상화 (금테 액자, 탑 벽을 빽빽하게) ──
+// 초상화 (금테 액자, 탑 벽을 빽빽하게)
 const PORTRAIT_KINDS = 8;
 function drawPortrait(g, k, blink, frame = 0) {
   const W = 20, H = 26;
   const bgs = ['#2a3a5a', '#4a2424', '#24402e', '#4a3a22', '#3a2a50', '#2c2c38', '#3a4a5a', '#3d2a1e'];
   const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, shadeHex(bgs[k], 0.1)); grd.addColorStop(1, shadeHex(bgs[k], -0.1));
   g.fillStyle = grd; g.fillRect(0, 0, W, H);
-  if (k === 6) {                                   // 풍경화: 산과 성, 가끔 작은 사람이 지나간다
+  if (k === 6) {                                    // 풍경화: 산과 성, 가끔 작은 사람이 지나간다
     g.fillStyle = '#6a7fa8'; g.fillRect(0, 0, W, 12); g.fillStyle = '#f3e6c8'; g.fillRect(14, 3, 2, 2);
     g.fillStyle = '#3a4a3a'; g.beginPath(); g.moveTo(0, 15); g.lineTo(6, 8); g.lineTo(11, 14); g.lineTo(15, 9); g.lineTo(20, 15); g.lineTo(20, 26); g.lineTo(0, 26); g.fill();
     g.fillStyle = '#2a3a2a'; g.fillRect(0, 17, W, 9);
@@ -1594,7 +1594,7 @@ function drawPortrait(g, k, blink, frame = 0) {
     const px = (frame % 28) - 4; if (px >= 0 && px < W) { g.fillStyle = '#7a1f22'; g.fillRect(px, 19, 1, 2); g.fillStyle = '#e8c39a'; g.fillRect(px, 18, 1, 1); }
     return;
   }
-  if (k === 7) {                                   // 부엉이
+  if (k === 7) {                                    // 부엉이
     g.fillStyle = '#5a4030'; g.fillRect(5, 8, 10, 13); g.fillStyle = '#8a6a4a'; g.fillRect(7, 12, 6, 8);
     g.fillStyle = blink ? '#5a4030' : '#ffd66b'; g.fillRect(6, 9, 3, 3); g.fillRect(11, 9, 3, 3);
     if (!blink) { g.fillStyle = '#1a120c'; g.fillRect(7, 10, 1, 1); g.fillRect(12, 10, 1, 1); }
@@ -1604,23 +1604,23 @@ function drawPortrait(g, k, blink, frame = 0) {
   const skins = ['#e8c39a', '#d9a97a', '#f0d2b0', '#c48a5c', '#e0b08a', '#f0d2b0'];
   const robes = ['#3a2a5c', '#5c2a2a', '#2a4a3a', '#2a3a5a', '#6a5a2a', '#4a2a4a'];
   const hairs = ['#2a1d14', '#7a4a20', '#c9c0b0', '#1a120c', '#a05a2a', '#d8d0c0'];
-  g.fillStyle = robes[k]; g.fillRect(3, 16, 14, 10);                       // 옷
-  g.fillStyle = '#d9a441'; g.fillRect(9, 17, 2, 2);                         // 브로치
+  g.fillStyle = robes[k]; g.fillRect(3, 16, 14, 10);                        // 옷
+  g.fillStyle = '#d9a441'; g.fillRect(9, 17, 2, 2);                          // 브로치
   g.fillStyle = shadeHex(robes[k], 0.12); g.fillRect(3, 16, 2, 10); g.fillRect(15, 16, 2, 10);
-  g.fillStyle = hairs[k]; g.fillRect(5, 4, 10, 6);                          // 머리카락
-  if (k === 2 || k === 5) g.fillRect(6, 13, 8, 4);                          // 수염
-  g.fillStyle = skins[k]; g.fillRect(6, 6, 8, 8);                           // 얼굴
+  g.fillStyle = hairs[k]; g.fillRect(5, 4, 10, 6);                           // 머리카락
+  if (k === 2 || k === 5) g.fillRect(6, 13, 8, 4);                           // 수염
+  g.fillStyle = skins[k]; g.fillRect(6, 6, 8, 8);                            // 얼굴
   g.fillStyle = hairs[k]; g.fillRect(6, 6, 8, 1);
   g.fillStyle = '#1a120c';
   if (blink) { g.fillRect(7, 9, 2, 1); g.fillRect(11, 9, 2, 1); } else { g.fillRect(8, 9, 1, 1); g.fillRect(11, 9, 1, 1); }
   g.fillStyle = '#7a3a2a'; g.fillRect(9, 12, 2, 1);
-  if (k === 0 || k === 3) { g.fillStyle = '#1a120c'; g.fillRect(4, 3, 12, 2); g.fillRect(7, 0, 6, 3); g.fillStyle = '#d9a441'; g.fillRect(7, 2, 6, 1); }   // 모자
-  if (k === 4) { g.fillStyle = '#d9a441'; g.fillRect(6, 3, 8, 1); g.fillRect(6, 2, 1, 1); g.fillRect(9, 1, 2, 2); g.fillRect(13, 2, 1, 1); }                  // 왕관
+  if (k === 0 || k === 3) { g.fillStyle = '#1a120c'; g.fillRect(4, 3, 12, 2); g.fillRect(7, 0, 6, 3); g.fillStyle = '#d9a441'; g.fillRect(7, 2, 6, 1); }    // 모자
+  if (k === 4) { g.fillStyle = '#d9a441'; g.fillRect(6, 3, 8, 1); g.fillRect(6, 2, 1, 1); g.fillRect(9, 1, 2, 2); g.fillRect(13, 2, 1, 1); }                   // 왕관
 }
 function portraitTex(k, blink, frame) { return canvasTex(20, 26, (g) => drawPortrait(g, k, blink, frame)); }
 
-// ── 탑 짓기 ──
-const towerGroup = new THREE.Group(); scene.add(towerGroup);   // 탑 안쪽 전부 (멀리 있을 땐 통째로 숨겨서 빠르게)
+// 탑 짓기
+const towerGroup = new THREE.Group(); scene.add(towerGroup);    // 탑 안쪽 전부 (멀리 있을 땐 통째로 숨겨서 빠르게)
 function buildGrandStair() {
   const statics = { stone: [], rail: [], runner: [] };
   const before = new Set(scene.children);
@@ -1634,10 +1634,10 @@ function buildGrandStair() {
     return g;
   };
   const mk = (geo, x, z, ry) => { const m = new THREE.Mesh(geo, M_TOWER); m.position.set(x, 0, z); m.rotation.y = ry; scene.add(m); return m; };
-  mk(wallGeo(TW.x0, TW.x1, [{ cx: TW.cx, w: 3, sh: 2.4, rise: 1.0, y: 0 }]), 0, TW.z0, 0);                      // 북 (복도 쪽 입구)
-  mk(wallGeo(-TW.x1, -TW.x0, [{ cx: -TW.cx, w: 2.2, sh: 2.3, rise: 0.9, y: 5.2 }]), 0, TW.z1, Math.PI);        // 남 (7층 아치문)
-  mk(wallGeo(-TW.z1, -TW.z0, []), TW.x0, 0, Math.PI / 2);                                                       // 서
-  mk(wallGeo(TW.z0, TW.z1, []), TW.x1, 0, -Math.PI / 2);                                                         // 동
+  mk(wallGeo(TW.x0, TW.x1, [{ cx: TW.cx, w: 3, sh: 2.4, rise: 1.0, y: 0 }]), 0, TW.z0, 0);                       // 북 (복도 쪽 입구)
+  mk(wallGeo(-TW.x1, -TW.x0, [{ cx: -TW.cx, w: 2.2, sh: 2.3, rise: 0.9, y: 5.2 }]), 0, TW.z1, Math.PI);         // 남 (7층 아치문)
+  mk(wallGeo(-TW.z1, -TW.z0, []), TW.x0, 0, Math.PI / 2);                                                        // 서
+  mk(wallGeo(TW.z0, TW.z1, []), TW.x1, 0, -Math.PI / 2);                                                          // 동
   // 바닥 (아주 깊은 곳) 과 꼭대기 천장
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(TW.x1 - TW.x0, TW.z1 - TW.z0).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: floorTex.stone || floorTex.hall, color: 0x6a5a4a }));
   floor.position.set((TW.x0 + TW.x1) / 2, H0, (TW.z0 + TW.z1) / 2); scene.add(floor);
@@ -1745,7 +1745,7 @@ function buildGrandStair() {
     if (!onWall) return false;
     const la0 = (w.side === 'N' || w.side === 'S') ? l.x0 : l.z0, la1 = (w.side === 'N' || w.side === 'S') ? l.x1 : l.z1;
     if (a + hw < la0 || a - hw > la1) return false;
-    return y + hh > l.y - 1.0 && y - hh < l.y + 1.25;      // 계단참 판·난간과 겹치면 건너뜀
+    return y + hh > l.y - 1.0 && y - hh < l.y + 1.25;       // 계단참 판·난간과 겹치면 건너뜀
   });
   const living = [];
   for (const w of walls4) {
@@ -1899,7 +1899,7 @@ function portalTo(x, z, y, facing, theta, msg) {
   fadeEl.classList.add('on');
   setTimeout(() => {
     me.x = x; me.z = z; me.y = y; me.surf = null; me.safe = null; me.facing = facing;
-    inputTheta = orbit.theta; camSnapped = false;      // 카메라 방향은 그대로 (자유 시점)
+    inputTheta = orbit.theta; camSnapped = false;       // 카메라 방향은 그대로 (자유 시점)
     setTimeout(() => { fadeEl.classList.remove('on'); porting = false; if (msg) toast(msg); }, 120);
   }, 420);
 }
@@ -1909,15 +1909,15 @@ function checkPortals() {
   else if (me.y < 0.5 && me.z > 20.38 && me.z < 21 && Math.abs(me.x - 31) < 1.0) portalTo(TW.cx + 1.2, 46.4, 5.2, -Math.PI / 2, Math.PI / 2, '대계단 탑 꼭대기예요');
 }
 
-// ═════════════════ 3-B. 안뜰 · 금지된 숲 · 물약 교실 · 상점 (재료 채집 → 물약 → 판매) ═════════════════
+// 3-B. 안뜰 · 금지된 숲 · 물약 교실 · 상점 (재료 채집 → 물약 → 판매)
 /* 채집 장소 id 는 "종류#번호" (예: FOREST_MUSHROOM#3). 서버(/api/alchemy/gather)가 무엇이 나올지와 다시 자라는 시간을 정한다.
    가마솥·상점·채집은 alchemy.js 의 window.Alchemy 로 부른다 (없어도 성은 그대로 동작). */
-const forestTiles = new Set();               // 숲 바닥 칸 (둘레에 벽을 세우지 않는다)
+const forestTiles = new Set();                // 숲 바닥 칸 (둘레에 벽을 세우지 않는다)
 const FO = { x0: 4, x1: 74, z0: 92, z1: 138, cx: 39, cz: 115, rx: 32, rz: 22 };
 const COURT = { x0: 25, x1: 52, z0: 67, z1: 89, cx: 38.5, cz: 78 };
 const POTION = { x0: 10, x1: 22, z0: 70, z1: 86 };
-const spots = [];                            // 채집 장소 {id, type, label, pos, vis, glow, until, hit}
-const stations = [];                         // 가마솥·상점 {kind, pos, label, hit}
+const spots = [];                             // 채집 장소 {id, type, label, pos, vis, glow, until, hit}
+const stations = [];                          // 가마솥·상점 {kind, pos, label, hit}
 const pathTiles = new Set();
 const POND = { x: 24.5, z: 122.5, r: 3.4 };
 const SPOT_LABEL = {
@@ -1945,11 +1945,11 @@ function pathDist(x, z) {
 
 /* 설계도: 정문 → 안뜰(회랑) → 쇠 대문 → 금지된 숲, 안뜰 서쪽 → 물약 교실 */
 function buildOutdoorLayout() {
-  area('', 37, 64, 40, 67);                                              // 현관 홀 정문 아래 통로
+  area('', 37, 64, 40, 67);                                               // 현관 홀 정문 아래 통로
   area('안뜰', COURT.x0, COURT.z0, COURT.x1, COURT.z1, { floor: 'court', outdoor: true });
-  area('', 22, 77, 25, 79);                                              // 안뜰 서쪽 회랑 → 물약 교실
+  area('', 22, 77, 25, 79);                                               // 안뜰 서쪽 회랑 → 물약 교실
   area('물약 교실', POTION.x0, POTION.z0, POTION.x1, POTION.z1, { floor: 'dark' });
-  area('', 37, 89, 40, 92);                                              // 쇠 대문
+  area('', 37, 89, 40, 92);                                               // 쇠 대문
   // 숲: 둥글고 울퉁불퉁한 모양 (가장자리는 나무가 빽빽해서 벽 없이도 막힌다)
   const cand = new Set();
   for (let x = FO.x0; x < FO.x1; x++) for (let z = FO.z0; z < FO.z1; z++) {
@@ -1972,11 +1972,11 @@ function buildOutdoorLayout() {
   for (let x = 36; x <= 40; x++) for (let z = 76; z <= 80; z++) if (Math.hypot(x + 0.5 - COURT.cx, z + 0.5 - COURT.cz) < 2.45) block(x, z);
   for (const b of HERB_BEDS) for (let x = Math.floor(b.x - b.w / 2 + 0.01); x < b.x + b.w / 2; x++) block(x, Math.floor(b.z));
   for (const c of arcadeColumns()) block(Math.floor(c.x), Math.floor(c.z));
-  block(46, 72); block(47, 72); block(46, 71); block(47, 71);                                         // 오래된 나무
-  for (let z = 72; z <= 75; z++) { block(50, z); block(51, z); }                                     // 부엉이 잡화점
+  block(46, 72); block(47, 72); block(46, 71); block(47, 71);                                          // 오래된 나무
+  for (let z = 72; z <= 75; z++) { block(50, z); block(51, z); }                                      // 부엉이 잡화점
   // 물약 교실: 작업대, 가마솥, 선반
   for (let x = 14; x <= 17; x++) for (let z = 74; z <= 75; z++) block(x, z);
-  for (let z = 79; z <= 82; z++) block(18, z);      // 가마솥 옆 재료 탁자
+  for (let z = 79; z <= 82; z++) block(18, z);       // 가마솥 옆 재료 탁자
   for (let x = 15; x <= 16; x++) for (let z = 80; z <= 81; z++) block(x, z);
   block(20, 72); block(20, 83); block(20, 78);
   for (let z = 71; z <= 84; z++) block(10, z);
@@ -1992,7 +1992,7 @@ function arcadeColumns() {
   return out.filter(c => !(c.side === 'w' && Math.abs(c.z - 78) < 1.2) && !(c.side === 's' && Math.abs(c.x - 38.5) < 1.6));
 }
 
-// ── 바깥 텍스처 ──
+// 바깥 텍스처
 floorTex.court = flagTex(13, ['#8a8574', '#938d7b', '#7e7a6a', '#8d8a78', '#75735f'], '#2c3424');
 floorTex.forest = canvasTex(64, 64, (g) => {
   g.fillStyle = '#1c2616'; g.fillRect(0, 0, 64, 64);
@@ -2037,7 +2037,7 @@ function textTex(lines, w, h, bg, fg, border) {
   }, false);
 }
 
-// ── 색 있는 도형 합치기 (풀·버섯 같은 작은 소품을 한 번에 그리려고) ──
+// 색 있는 도형 합치기 (풀·버섯 같은 작은 소품을 한 번에 그리려고)
 const M_VC = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 const M_VC_GLOW = new THREE.MeshBasicMaterial({ vertexColors: true, fog: true });
 function mergeColored(list) {
@@ -2059,24 +2059,24 @@ function mergeColored(list) {
 }
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 
-// ── 채집 장소 모양 ──
+// 채집 장소 모양
 function plantParts(type, variant, r) {
   const solid = [], glow = [];
   const S = (geo, m, hex) => solid.push([geo, m, hex]), G = (geo, m, hex) => glow.push([geo, m, hex]);
   if (type === 'COURTYARD_HERB') {
-    if (variant === 0) {          // 라벤더: 가는 줄기 + 보라 이삭
+    if (variant === 0) {           // 라벤더: 가는 줄기 + 보라 이삭
       for (let i = 0; i < 11; i++) {
         const a = r() * 6.28, d = r() * 0.38, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 0.32 + r() * 0.22;
         S(BOX, M(x, h / 2, z, 0, 0.03, h, 0.03, (r() - 0.5) * 0.3, (r() - 0.5) * 0.3), '#5d7a46');
         S(BOX, M(x, h + 0.08, z, 0, 0.07, 0.18, 0.07), pick(r, ['#8a6ad0', '#9b7ae0', '#7458b8']));
       }
       for (let i = 0; i < 6; i++) S(BOX, M((r() - 0.5) * 0.5, 0.06, (r() - 0.5) * 0.5, r() * 3, 0.16, 0.05, 0.05), '#7a9a5e');
-    } else if (variant === 1) {   // 박하: 둥글게 모인 밝은 잎
+    } else if (variant === 1) {    // 박하: 둥글게 모인 밝은 잎
       for (let i = 0; i < 16; i++) {
         const a = r() * 6.28, d = 0.08 + r() * 0.3, h = 0.06 + r() * 0.3;
         S(BOX, M(Math.cos(a) * d, h, Math.sin(a) * d, a, 0.17, 0.04, 0.12, (r() - 0.5) * 0.6), pick(r, ['#6fbf5a', '#82d06a', '#5aa84a']));
       }
-    } else {                      // 쐐기풀: 키 크고 짙은 톱니잎
+    } else {                       // 쐐기풀: 키 크고 짙은 톱니잎
       for (let i = 0; i < 6; i++) {
         const x = (r() - 0.5) * 0.5, z = (r() - 0.5) * 0.5, h = 0.5 + r() * 0.25;
         S(BOX, M(x, h / 2, z, 0, 0.035, h, 0.035), '#3f5a2e');
@@ -2099,9 +2099,9 @@ function plantParts(type, variant, r) {
       for (let p = 0; p < 5; p++) { const a = p * 1.2566; G(BOX, M(x + Math.cos(a) * 0.09, h + 0.03, z + Math.sin(a) * 0.09, -a, 0.13, 0.025, 0.07, 0, 0.35), '#dfe8ff'); }
       G(BOX, M(x, h + 0.06, z, 0, 0.05, 0.05, 0.05), '#fff2a0');
     }
-  } else if (type === 'FOREST_FIREFLY') {           // 반딧불이가 모여 사는 키 작은 덤불
+  } else if (type === 'FOREST_FIREFLY') {            // 반딧불이가 모여 사는 키 작은 덤불
     for (let i = 0; i < 9; i++) S(new THREE.IcosahedronGeometry(0.18 + r() * 0.12, 0), M((r() - 0.5) * 0.6, 0.15 + r() * 0.2, (r() - 0.5) * 0.6), pick(r, ['#1f3a1c', '#264a22', '#1a3018']));
-  } else if (type === 'FOREST_ROOT') {              // 흙더미에서 비틀린 뿌리 + 보라 빛
+  } else if (type === 'FOREST_ROOT') {               // 흙더미에서 비틀린 뿌리 + 보라 빛
     S(new THREE.IcosahedronGeometry(0.42, 0), M(0, 0.05, 0, 0, 1, 0.35, 1), '#2e2416');
     for (let i = 0; i < 6; i++) { const a = i * 1.05 + r() * 0.4; S(BOX, M(Math.cos(a) * 0.32, 0.1, Math.sin(a) * 0.32, -a, 0.42, 0.07, 0.08, 0, 0.25), '#5a3e24'); }
     for (let i = 0; i < 4; i++) S(BOX, M((r() - 0.5) * 0.2, 0.3 + i * 0.05, (r() - 0.5) * 0.2, r() * 3, 0.22, 0.03, 0.08, (r() - 0.5)), '#4a7a3a');
@@ -2143,7 +2143,7 @@ function addStation(kind, x, z, label, hw, hh, hd, range = 2.4) {
   return st;
 }
 
-// ── 밤하늘 (별·달) : 카메라를 따라다니는 큰 공 ──
+// 밤하늘 (별·달) : 카메라를 따라다니는 큰 공
 const sky = new THREE.Group(); scene.add(sky);
 const moonLight = new THREE.DirectionalLight(0x9fb4ff, 0); moonLight.position.set(-30, 60, -40); scene.add(moonLight); scene.add(moonLight.target);
 const hemiOut = new THREE.HemisphereLight(0x5a6ea8, 0x1a2414, 0); scene.add(hemiOut);
@@ -2182,7 +2182,7 @@ function buildSky() {
   animated.push(() => { moon.lookAt(camera.position); halo.lookAt(camera.position); halo.material.opacity = 0.2 + outF * 0.35; moon.material.opacity = 0.35 + outF * 0.65; });
 }
 
-// ── 안뜰 ──
+// 안뜰
 function buildCourtyard() {
   const C2 = COURT;
   // 정문 활짝 열기 (현관 홀 남쪽 큰 문)
@@ -2337,7 +2337,7 @@ function buildCourtyard() {
     const g = [], iron = [];
     for (const sx of [36.4, 40.6]) { g.push([new THREE.BoxGeometry(0.8, 3.6, 0.8), M(sx, 1.8, 89.5)], [new THREE.BoxGeometry(1.0, 0.25, 1.0), M(sx, 3.7, 89.5)], [new THREE.ConeGeometry(0.42, 0.7, 4), M(sx, 4.15, 89.5, Math.PI / 4)]); }
     scene.add(new THREE.Mesh(mergeGeos(g), M_TRIM));
-    for (const [hx, dir] of [[37.0, 1], [40.0, -1]]) {            // 문짝 두 개가 바깥(숲 쪽)으로 열려 있다
+    for (const [hx, dir] of [[37.0, 1], [40.0, -1]]) {             // 문짝 두 개가 바깥(숲 쪽)으로 열려 있다
       const leaf = [];
       for (let i = 0; i <= 6; i++) leaf.push([new THREE.BoxGeometry(0.05, 2.6 + Math.sin(i / 6 * Math.PI) * 0.4, 0.05), M(i * 0.25, 1.3 + Math.sin(i / 6 * Math.PI) * 0.2, 0)]);
       leaf.push([new THREE.BoxGeometry(1.55, 0.07, 0.06), M(0.75, 0.4, 0)], [new THREE.BoxGeometry(1.55, 0.07, 0.06), M(0.75, 2.1, 0)]);
@@ -2408,7 +2408,7 @@ function buildShop() {
   addStation('shop', sx - 0.3, sz, '부엉이 잡화점', 1.4, 2.0, 3.8, 2.6);
 }
 
-// ── 물약 교실 ──
+// 물약 교실
 function buildPotionClass() {
   const A = areas.find(a => a.name === '물약 교실');
   decorateCorridor(A, 'z', { bay: 4, start: 70, rise: 2.4, pick: () => 'panel' });
@@ -2462,11 +2462,11 @@ function buildPotionClass() {
   // 창문 대신 둥근 초록 등불
   for (const z of [72, 78, 84]) sconce(21.95, z, -Math.PI / 2, 2.6);
   addStation('cauldron', 16, 81, '큰 가마솥', 2.2, 1.6, 2.2, 2.5);
-  buildBrewProps();             // 재료 탁자·국자·불 (직접 끓이기)
+  buildBrewProps();              // 재료 탁자·국자·불 (직접 끓이기)
 }
 
-// ── 금지된 숲 ──
-const trees = [];                        // {x, z, parts:[{im, idx, m}], hidden}
+// 금지된 숲
+const trees = [];                         // {x, z, parts:[{im, idx, m}], hidden}
 const treeGrid = new Map();              // "gx,gz" → [tree]
 function buildForest() {
   // 숲 바깥 땅 (나무 사이로 검은 빈 곳이 보이지 않게)
@@ -2679,7 +2679,7 @@ function updateOutdoor(t, dt) {
   sky.visible = outF > 0.02 || camera.position.y - me.y > WALL_H + 1;
 }
 
-// ── 채집·가마솥·상점 다루기 ──
+// 채집·가마솥·상점 다루기
 let gathering = false;
 const pops = [];
 function spotLeft(s) { return Math.max(0, Math.ceil((s.until - Date.now()) / 1000)); }
@@ -2713,7 +2713,7 @@ async function gatherSpot(s, direct) {
   if (gathering || porting || game || brew) return;
   const left = spotLeft(s);
   if (left > 0) { toast(`${s.label}: 아직 자라는 중이에요 · ${left}초`); return; }
-  if (!direct && startGatherGame(s)) return;          // 먼저 손놀림 (성공하면 direct 로 다시 불린다)
+  if (!direct && startGatherGame(s)) return;           // 먼저 손놀림 (성공하면 direct 로 다시 불린다)
   gathering = true; keys.clear(); me.target = null; clearTrip();
   me.facing = Math.atan2(s.pos.x - me.x, s.pos.z - me.z);
   me.bendT = 0.0001;
@@ -2857,16 +2857,16 @@ function buildOutdoors() {
   }
 }
 
-// ═════════════════ 직접 해 보는 채집 · 가마솥 (손으로 하는 물약 만들기) ═════════════════
+// 직접 해 보는 채집 · 가마솥 (손으로 하는 물약 만들기)
 // 가마솥: 조합서를 고르면 카메라가 솥 앞으로 다가가고, 재료 넣기·불 세기·국자 젓기를 직접 한다.
 // 채집: 장소마다 짧은 손놀림(꾹 누르기·톡톡·잡기·줄다리기)을 성공해야 서버에 채집을 요청한다.
-const CAUL = new V3(16, 1.14, 81);                       // 큰 가마솥 물약 표면 가운데
-const BREW_STAND = { x: 13.75, z: 81.4 };                // 끓이는 동안 내가 서 있는 자리
+const CAUL = new V3(16, 1.14, 81);                        // 큰 가마솥 물약 표면 가운데
+const BREW_STAND = { x: 13.75, z: 81.4 };                 // 끓이는 동안 내가 서 있는 자리
 const BREW_CAM = new V3(16.9, 3.9, 85.8), BREW_LOOK = new V3(17.75, 0.85, 80.9);
-let bigPot = null;                                       // buildPotionClass 가 채움 {liquid, fire}
-let brew = null;                                         // 끓이는 중일 때만
+let bigPot = null;                                        // buildPotionClass 가 채움 {liquid, fire}
+let brew = null;                                          // 끓이는 중일 때만
 const brewCam = { k: 0, look: new V3() };
-const potBottles = [];                                   // 탁자 위에서 반짝이는 완성 물약
+const potBottles = [];                                    // 탁자 위에서 반짝이는 완성 물약
 let brewFx = null;
 let eHeld = false;
 const HEAT_SCALE = [0, 0.75, 1.15, 1.7];
@@ -2913,7 +2913,7 @@ function buildBrewProps() {
   for (let i = 0; i < 46; i++) brewFx.sm.push({ t: Math.random(), a: Math.random() * 6.28 });
 }
 
-// ── 재료 단지 (탁자 위) + 화면 위 이름표 ──
+// 재료 단지 (탁자 위) + 화면 위 이름표
 function jarSlot(i) { return new V3(18.3 + (i % 2) * 0.5, 1.12, 79.75 + Math.floor(i / 2) * 0.56 + (i % 2) * 0.14); }
 function rebuildJars() {
   if (!brew) return;
@@ -2958,7 +2958,7 @@ function caulScreen() {
   return { x: cx, y: cy, rad: Math.max(40, Math.abs(ex - cx)) };
 }
 
-// ── 들어가기 / 나오기 ──
+// 들어가기 / 나오기
 function enterBrew(key) {
   if (brew || porting || me.script) return;
   const sess = window.Alchemy.beginBrew(key);
@@ -3099,7 +3099,7 @@ function streamFx(color) {
       const arr = geo.attributes.position;
       for (let i = 0; i < n; i++) {
         let k = (i / n + u * 2.2) % 1;
-        if (k > u * 1.6 + 0.05) k = 0;               // 처음엔 솥에서 조금씩 올라온다
+        if (k > u * 1.6 + 0.05) k = 0;                // 처음엔 솥에서 조금씩 올라온다
         const q = 1 - k;
         arr.setXYZ(i, q * q * a.x + 2 * q * k * mid.x + k * k * b.x, q * q * a.y + 2 * q * k * mid.y + k * k * b.y, q * q * a.z + 2 * q * k * mid.z + k * k * b.z);
       }
@@ -3124,7 +3124,7 @@ function burstAt(at, color, n = 20, power = 1.6) {
   animated.push(fn);
 }
 
-// ── 입력 ──
+// 입력
 function brewKeyDown(e, k) {
   const s = brew.s;
   if (k === 'escape') { leaveBrew(); return true; }
@@ -3144,7 +3144,7 @@ function brewKeyDown(e, k) {
   if (k === 'arrowleft' || k === 'q') { brew.keyDir = -1; return true; }
   if (k === 'arrowright' || k === 'r') { brew.keyDir = 1; return true; }
   if (k === 'h' || k === '?') return false;
-  return true;                                     // 걷기·지도 등은 끓이는 동안 잠깐 멈춤
+  return true;                                      // 걷기·지도 등은 끓이는 동안 잠깐 멈춤
 }
 function brewPointerDown(e) {
   if (!brew) return false;
@@ -3170,7 +3170,7 @@ function brewPointerMove(e) {
   }
   if (brew.pouring || brew.s.done || brew.s.ruined) return true;
   const c = caulScreen(), d = Math.hypot(e.clientX - c.x, e.clientY - c.y);
-  const held = brew.stir || (e.target === canvas && d < c.rad * 1.6 && d > c.rad * 0.12);   // 버튼 없이 솥 위에서 원을 그려도 된다
+  const held = brew.stir || (e.target === canvas && d < c.rad * 1.6 && d > c.rad * 0.12);    // 버튼 없이 솥 위에서 원을 그려도 된다
   if (!held) return true;
   const a = Math.atan2(e.clientY - c.y, e.clientX - c.x);
   if (!brew.stir) brew.stir = { last: a, hover: true };
@@ -3202,7 +3202,7 @@ function stirBy(da) {
   while (brew.acc <= -Math.PI * 2) { brew.acc += Math.PI * 2; brew.s.stir('CCW'); }
 }
 
-// ── 매 프레임 ──
+// 매 프레임
 function updateBrew(dt, t) {
   brewCam.k += ((brew ? 1 : 0) - brewCam.k) * Math.min(1, dt * 3.2);
   if (!brewFx) return;
@@ -3264,13 +3264,13 @@ function brewBlendCamera() {
   camera.position.lerp(BREW_CAM, e);
   brewCam.look.copy(_look).lerp(BREW_LOOK, e);
   camera.lookAt(brewCam.look);
-  camera.updateMatrixWorld();        // 이번 프레임 화면 위 이름표(단지)가 새 시점을 쓰게
+  camera.updateMatrixWorld();         // 이번 프레임 화면 위 이름표(단지)가 새 시점을 쓰게
 }
 
-// ═════════ 채집 손놀림 ═════════
+// 채집 손놀림
 let game = null;
 const guEl = document.createElement('div'); guEl.className = 'cw-gatherui'; guEl.hidden = true; container.appendChild(guEl);
-const moonShafts = new Map();                // spot → 달빛 기둥
+const moonShafts = new Map();                 // spot → 달빛 기둥
 function moonState(s) {
   const per = 32, on = 17, ph = (Date.now() / 1000 + (parseInt(s.id.split('#')[1], 10) || 0) * 9.7) % per;
   return ph < on ? { lit: true, left: Math.ceil(on - ph) } : { lit: false, wait: Math.ceil(per - ph) };
@@ -3400,7 +3400,7 @@ function updateGame(dt, t) {
   const g = game, s = g.s;
   g.t += dt;
   if (Math.hypot(s.pos.x - me.x, s.pos.z - me.z) > s.range + 2.5) { cancelGame(); return; }
-  project(s.pos.clone().setY(3.05), guEl, 99);          // 내 이름표보다 위에
+  project(s.pos.clone().setY(3.05), guEl, 99);           // 내 이름표보다 위에
   if (g.type === 'COURTYARD_HERB' || g.type === 'FOREST_MOONFLOWER') {
     if (g.type === 'FOREST_MOONFLOWER' && !moonState(s).lit) { cancelGame('🌙 달빛이 사라져서 꽃이 닫혔어요'); return; }
     const holding = g.hold || g.mouse;
@@ -3450,29 +3450,29 @@ function miniKeyUp(e) {
 }
 
 
-// ═════════════════ 4. 나 (마법사) ═════════════════
+// 4. 나 (마법사)
 const me = { x: 38.5, z: 55.2, y: 0, facing: Math.PI, moving: false, target: null, w: null, surf: null, safe: null };
 function lookOf(m) { const l = { ...(m && m.look) }; if (!l.robeColor) l.robeColor = m?.houseColor || '#3b3f6b'; return l; }
 const meTag = document.createElement('div'); meTag.className = 'cw-me-tag'; meTag.textContent = (ME.nickname || '나') + ' ★';
 container.appendChild(meTag);
 
 const keys = new Set();
-const camKeys = new Set();     // 화살표·Q/R: 마우스 없이 시점 돌리기
-let inputTheta = 0;            // 키를 누른 순간의 카메라 방향 (카메라가 돌아도 걷는 방향은 그대로)
+const camKeys = new Set();      // 화살표·Q/R: 마우스 없이 시점 돌리기
+let inputTheta = 0;             // 키를 누른 순간의 카메라 방향 (카메라가 돌아도 걷는 방향은 그대로)
 window.addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
   if (alchemyOpen()) { keys.clear(); camKeys.clear(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (miniKeyDown(e)) return;                 // 가마솥 앞·채집 손놀림 중에는 그쪽 조작이 먼저
+  if (miniKeyDown(e)) return;                  // 가마솥 앞·채집 손놀림 중에는 그쪽 조작이 먼저
   const k = e.key.toLowerCase();
   if (['w', 'a', 's', 'd'].includes(k)) { if (!keys.has(k)) inputTheta = orbit.theta; keys.add(k); me.target = null; clearTrip(); e.preventDefault(); }
   if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'q', 'r'].includes(k)) { camKeys.add(k); e.preventDefault(); }
-  if (k === '=' || k === '+') { zoomStep(-1.2); e.preventDefault(); }       // 가까이
-  if (k === '-' || k === '_') { zoomStep(1.2); e.preventDefault(); }        // 멀리
+  if (k === '=' || k === '+') { zoomStep(-1.2); e.preventDefault(); }        // 가까이
+  if (k === '-' || k === '_') { zoomStep(1.2); e.preventDefault(); }         // 멀리
   if (k === 'home' || k === 'c') { resetCamera(); e.preventDefault(); }
   if (k === 'tab') { e.preventDefault(); cycleTarget(e.shiftKey ? -1 : 1); return; }
   if (k === 'e' || k === 'enter') {
-    if (k === 'enter' && e.target.closest && e.target.closest('button, a')) return;   // 포커스된 버튼은 버튼대로
+    if (k === 'enter' && e.target.closest && e.target.closest('button, a')) return;    // 포커스된 버튼은 버튼대로
     e.preventDefault();
     if (!activateTarget() && !interactNear()) enterNearDoor();
   }
@@ -3501,7 +3501,7 @@ function updateMe(dt, t) {
   let mx = 0, mz = 0;
   if (ix || iz) {
     // 카메라가 보는 방향 기준으로 돌린다
-    const s = Math.sin(orbit.theta), c = Math.cos(orbit.theta);   // 자유 시점: 지금 카메라 방향 기준
+    const s = Math.sin(orbit.theta), c = Math.cos(orbit.theta);    // 자유 시점: 지금 카메라 방향 기준
     mx = ix * c + iz * s; mz = -ix * s + iz * c;
   } else if (me.target) {
     const dx = me.target.x - me.x, dz = me.target.z - me.z, d = Math.hypot(dx, dz);
@@ -3517,14 +3517,14 @@ function updateMe(dt, t) {
     mx /= len; mz /= len;
     const step = SPEED * dt;
     const nx = me.x + mx * step, nz = me.z + mz * step;
-    const loose = !canStand(me.x, me.z);        // 지금 자리가 가장자리에 걸쳐 있으면 가운데만 보고 움직인다 (끼임 방지)
+    const loose = !canStand(me.x, me.z);         // 지금 자리가 가장자리에 걸쳐 있으면 가운데만 보고 움직인다 (끼임 방지)
     let moved = false;
     if (canStand(nx, nz, loose)) { me.x = nx; me.z = nz; moved = true; }
-    else if (canStand(nx, me.z, loose)) { me.x = nx; moved = true; }      // 벽을 따라 미끄러지기
+    else if (canStand(nx, me.z, loose)) { me.x = nx; moved = true; }       // 벽을 따라 미끄러지기
     else if (canStand(me.x, nz, loose)) { me.z = nz; moved = true; }
     if (!moved) {
       me.target = null; me.moving = false;
-      if (me.enterAfter) { const ea = me.enterAfter; clearTrip(); if (nearDoor) ea.then(); }    // 막혔어도 문 바로 앞이면 들어간다
+      if (me.enterAfter) { const ea = me.enterAfter; clearTrip(); if (nearDoor) ea.then(); }     // 막혔어도 문 바로 앞이면 들어간다
       else me.path = null;
     }
     const want = Math.atan2(mx, mz);
@@ -3535,7 +3535,7 @@ function updateMe(dt, t) {
   if (inTower(me.x, me.z)) {
     const s = towerSurface(me.x, me.z, me.y);
     if (s) { me.y = s.y; me.surf = s.f; if (footOk(me.x, me.z, me.y) && !(s.f && s.f.swinging)) me.safe = { x: me.x, z: me.z, y: me.y }; }
-    else rescueMe();                 // 발밑이 사라졌다 → 가장 가까운 안전한 자리로
+    else rescueMe();                  // 발밑이 사라졌다 → 가장 가까운 안전한 자리로
   } else { me.y = 0; me.surf = null; me.safe = { x: me.x, z: me.z, y: 0 }; }
   me.w.group.position.set(me.x, me.y, me.z);
   me.w.setFacing(me.facing);
@@ -3543,7 +3543,7 @@ function updateMe(dt, t) {
   lumos.position.set(me.x, me.y + 2.6 * AV + 0.6, me.z);
 }
 
-/* ── 마우스 없이도: 키보드 시점 · 확대 · 되돌리기 ── */
+/* 마우스 없이도: 키보드 시점 · 확대 · 되돌리기 */
 function updateCamKeys(dt) {
   if (!camKeys.size || alchemyOpen()) return;
   const yaw = (camKeys.has('arrowleft') || camKeys.has('q') ? 1 : 0) - (camKeys.has('arrowright') || camKeys.has('r') ? 1 : 0);
@@ -3551,18 +3551,18 @@ function updateCamKeys(dt) {
   orbit.theta += yaw * dt * 2.0;
   orbit.phi = Math.max(0.55, Math.min(1.42, orbit.phi + pitch * dt * 0.9));
 }
-function zoomStep(delta) {          // delta > 0 : 멀리
+function zoomStep(delta) {           // delta > 0 : 멀리
   orbit.tRadius = Math.max(orbit.min, Math.min(orbit.max, orbit.tRadius + delta * (orbit.tRadius < CAM_R0 + 1 && delta < 0 ? 0.5 : 1)));
   // 멀리 빼면 위에서 내려다보는 각도로, 가까이 오면 어깨 너머 각도로
   orbit.phi = THREE.MathUtils.clamp(1.28 - (orbit.tRadius - CAM_R0) * 0.05, 0.6, 1.32);
 }
 function resetCamera() {
-  orbit.theta = me.facing + Math.PI;         // 내 등 뒤에서
+  orbit.theta = me.facing + Math.PI;          // 내 등 뒤에서
   orbit.tRadius = CAM_R0; orbit.phi = 1.28;
   toast('시점을 되돌렸어요');
 }
 
-/* ── Tab 으로 가까운 문·채집 장소·가마솥·상점·소품 고르기 → E/Enter 로 실행 ── */
+/* Tab 으로 가까운 문·채집 장소·가마솥·상점·소품 고르기 → E/Enter 로 실행 */
 let kbTarget = null;
 const kbRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.8, 20),
   new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthTest: false }));
@@ -3588,7 +3588,7 @@ function targetCandidates() {
   if (!inT) for (const st of stations) add('station', st, st.pos, st.kind === 'shop' ? '🦉 부엉이 잡화점' : st.kind === 'bottle' ? '🧪 ' + st.label : '⚗️ 가마솥', 14);
   for (const c of clickables) if (c.hint && Math.abs((c.pos.y || 0) - me.y) < 4) add('prop', c, c.pos, '🔍 ' + c.hint, 8);
   for (const p of portalHits) if (Math.abs(p.mesh.position.y - 1.3 - me.y) < 1.5) add('portal', p, p.pos, p.pos.z > 30 ? '↗ 7층 복도로' : '↗ 탑 꼭대기로', 10);
-  const fx = -Math.sin(orbit.theta), fz = -Math.cos(orbit.theta);    // 화면 앞쪽을 먼저
+  const fx = -Math.sin(orbit.theta), fz = -Math.cos(orbit.theta);     // 화면 앞쪽을 먼저
   for (const c of out) { const dx = c.pos.x - me.x, dz = c.pos.z - me.z, l = Math.hypot(dx, dz) || 1; c.score = c.d + (1 - (dx * fx + dz * fz) / l) * 4; }
   return out.sort((a, b) => a.score - b.score);
 }
@@ -3644,7 +3644,7 @@ function enlargeDoorHits() {
   }
 }
 
-/* ── 도움말 (H 또는 ?) + 처음 한 번 안내 ── */
+/* 도움말 (H 또는 ?) + 처음 한 번 안내 */
 const helpWin = document.createElement('div');
 helpWin.className = 'cw-window cw-help-win'; helpWin.hidden = true;
 helpWin.innerHTML = `<header class="cw-title"><span>⌨️ 조작 도움말</span><button type="button" class="cw-x" aria-label="닫기">✕</button></header>
@@ -3682,7 +3682,7 @@ function closeHelp() { helpWin.hidden = true; }
   setTimeout(() => el.classList.add('out'), 9000); setTimeout(() => el.remove(), 9800);
 })();
 
-// ═════════════════ 5. 카메라 · 입력 ═════════════════
+// 5. 카메라 · 입력
 const camTarget = new THREE.Vector3(), _look = new THREE.Vector3();
 let camSnapped = false, camClip = 99;
 function placeCamera(dt) {
@@ -3709,17 +3709,17 @@ function placeCamera(dt) {
   camera.position.set(camTarget.x + r * Math.sin(phi) * Math.sin(orbit.theta),
     camTarget.y + r * Math.cos(phi),
     camTarget.z + r * Math.sin(phi) * Math.cos(orbit.theta));
-  const fade = r < 1.7 ? 0.45 : 1;          // 아주 가까우면 내 캐릭터를 반투명하게
+  const fade = r < 1.7 ? 0.45 : 1;           // 아주 가까우면 내 캐릭터를 반투명하게
   if (me.w && me.w.fade !== fade) { me.w.fade = fade; me.w.meshes.forEach(m => { m.material.opacity = fade; m.material.depthWrite = fade === 1; }); }
   // 낮은 시점에선 내 앞쪽을 보게 해서 복도 끝(아치 천장)이 화면에 들어오게
   const high = THREE.MathUtils.clamp((camera.position.y - me.y - WALL_H) / 5, 0, 1);
-  const side = 0.35 * (1 - high);          // 어깨 너머로 살짝 비켜서
+  const side = 0.35 * (1 - high);           // 어깨 너머로 살짝 비켜서
   camera.position.x += Math.cos(orbit.theta) * side; camera.position.z -= Math.sin(orbit.theta) * side;
   const fx = camTarget.x - camera.position.x, fz = camTarget.z - camera.position.z, fl = Math.hypot(fx, fz) || 1;
   const ahead = 2.2 * (1 - high);
   _look.set(camTarget.x + fx / fl * ahead + Math.cos(orbit.theta) * side, camTarget.y + 0.45 * (1 - high), camTarget.z + fz / fl * ahead - Math.sin(orbit.theta) * side);
   camera.lookAt(_look);
-  brewBlendCamera();                 // 가마솥 앞에 서면 솥 가까이로 (나오면 원래 자유 시점)
+  brewBlendCamera();                  // 가마솥 앞에 서면 솥 가까이로 (나오면 원래 자유 시점)
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -3817,8 +3817,8 @@ canvas.addEventListener('wheel', (e) => {
   // 마우스 휠·트랙패드 모두: 값의 단위를 맞추고, 한 번에 너무 많이 움직이지 않게
   const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1;
   const dx = e.deltaX * unit, dy = e.deltaY * unit;
-  if (e.ctrlKey) { zoomStep(THREE.MathUtils.clamp(dy * 0.05, -1.5, 1.5)); return; }    // 트랙패드 핀치(=ctrl+휠)
-  if (Math.abs(dx) > Math.abs(dy) * 1.2) { orbit.theta -= THREE.MathUtils.clamp(dx, -80, 80) * 0.004; return; }   // 두 손가락 좌우 = 시점
+  if (e.ctrlKey) { zoomStep(THREE.MathUtils.clamp(dy * 0.05, -1.5, 1.5)); return; }     // 트랙패드 핀치(=ctrl+휠)
+  if (Math.abs(dx) > Math.abs(dy) * 1.2) { orbit.theta -= THREE.MathUtils.clamp(dx, -80, 80) * 0.004; return; }    // 두 손가락 좌우 = 시점
   zoomStep(THREE.MathUtils.clamp(dy * 0.012, -1.6, 1.6));
 }, { passive: false });
 
@@ -3833,7 +3833,7 @@ function clickProp(ref) {
   }
 }
 
-// ═════════════════ 6. 비밀 ═════════════════
+// 6. 비밀
 let state = { doors: [], secrets: [], totalSecrets: 6 };
 const found = new Set();
 async function discover(k) {
@@ -3894,7 +3894,7 @@ function checkRequirement() {
   const side = me.z < 12.5 ? -1 : 1;
   if (req.side !== null && side !== req.side) {
     const now = performance.now();
-    if (now - req.last > 30000) req.crossings = 0;     // 30초 안에 세 번
+    if (now - req.last > 30000) req.crossings = 0;      // 30초 안에 세 번
     req.crossings++; req.last = now;
     if (req.crossings === 2) toast('벽이 살짝… 일렁이는 것 같아요?');
     if (req.crossings >= 3) revealSecretDoor('REQUIREMENT');
@@ -3911,7 +3911,7 @@ function checkTriggers() {
   }
 }
 
-// ═════════════════ 7. 문 앞 안내 · 지도 ═════════════════
+// 7. 문 앞 안내 · 지도
 let nearDoor = null, dismissed = null;
 const prompt = $('cw-prompt');
 function updateNearDoor() {
@@ -3929,7 +3929,7 @@ function updateNearDoor() {
   if (focusDoor && !nearDoor && Math.hypot(focusDoor.front.x - me.x, focusDoor.front.z - me.z) > 14) { focusDoor = null; renderDoorWin(); }
   for (const d of doors) d.tag.classList.toggle('near', d === nearDoor);
 }
-let focusDoor = null;           // 잠긴 문을 눌렀을 때 멀리서도 안내 창을 띄운다
+let focusDoor = null;            // 잠긴 문을 눌렀을 때 멀리서도 안내 창을 띄운다
 const popDoor = () => focusDoor || (nearDoor && dismissed !== nearDoor ? nearDoor : null);
 function renderDoorWin() {
   const win = $('cw-door'), door = popDoor();
@@ -3993,7 +3993,7 @@ function findPath(sx, sz, tx, tz) {
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
       const nk = key(x + dx, z + dz);
       if (prev.has(nk) || !ok(nk)) continue;
-      if (dx && dz && (!ok(key(x + dx, z)) || !ok(key(x, z + dz)))) continue;   // 모서리 자르지 않기
+      if (dx && dz && (!ok(key(x + dx, z)) || !ok(key(x, z + dz)))) continue;    // 모서리 자르지 않기
       prev.set(nk, k); q.push(nk);
     }
   }
@@ -4063,7 +4063,7 @@ function climbStairs(roomId) {
   let tt = 0;
   me.script = (dt) => {
     tt += dt;
-    if (tt < 0.35) {                                        // 첫 계단 앞으로
+    if (tt < 0.35) {                                         // 첫 계단 앞으로
       const u = tt / 0.35, tx = TX, tz = TZ + r + 0.35;
       me.x += (tx - me.x) * Math.min(1, u * 0.9 + dt * 6); me.z += (tz - me.z) * Math.min(1, u * 0.9 + dt * 6); me.y = 0;
       me.facing = Math.PI;
@@ -4110,7 +4110,7 @@ function drawMap(cv, opts) {
     s = 5; ox = W / 2 - me.x * s; oz = H / 2 - me.z * s;
     g.fillStyle = '#1a120c'; g.fillRect(0, 0, W, H);
   } else {
-    const PADX = 9;            // 바깥 벽 문 이름표가 잘리지 않게 좌우 여백
+    const PADX = 9;             // 바깥 벽 문 이름표가 잘리지 않게 좌우 여백
     s = Math.min(W / (bbox.x1 - bbox.x0 + PADX * 2), H / (bbox.z1 - bbox.z0));
     ox = -bbox.x0 * s + (W - (bbox.x1 - bbox.x0) * s) / 2; oz = -bbox.z0 * s + (H - (bbox.z1 - bbox.z0) * s) / 2;
     g.fillStyle = '#e1cfa6'; g.fillRect(0, 0, W, H);
@@ -4154,7 +4154,7 @@ function drawMap(cv, opts) {
   }
   // 문
   for (const d of doors) {
-    if (d.stairs) {          // 나선 계단 표시: 둥근 판 위에 소용돌이 계단
+    if (d.stairs) {           // 나선 계단 표시: 둥근 판 위에 소용돌이 계단
       const cx = X(TX), cz = Z(TZ), R = s * 1.5;
       g.fillStyle = d.data.locked ? '#7a6a5a' : '#8fa6ff'; g.beginPath(); g.arc(cx, cz, R, 0, Math.PI * 2); g.fill();
       g.strokeStyle = highlight === d ? '#c0392b' : '#1c140f'; g.lineWidth = highlight === d ? 3 : 1.5; g.stroke();
@@ -4196,7 +4196,7 @@ function drawMap(cv, opts) {
       g.fillStyle = 'rgba(243,230,200,.85)'; g.fillRect(X(cx) - tw / 2 - 3, Z(cz) - s * 0.9, tw + 6, s * 1.3);
       g.fillStyle = '#6a5642'; g.fillText(a.name, X(cx), Z(cz) + 3);
     }
-    // 지도 꾸밈: 걸어갈 수는 없지만 성 설계도처럼 보이게 하는 표시들 (v9)
+    // 지도 꾸밈: 걸어갈 수는 없지만 성 설계도처럼 보이게 하는 표시들
     g.font = `italic ${Math.max(9, s * 0.85)}px Galmuri11, monospace`; g.textAlign = 'center';
     for (const n of MAP_NOTES) {
       if (n.x < bbox.x0 - 6 || n.x > bbox.x1 + 6 || n.z < bbox.z0 - 3 || n.z > bbox.z1 + 3) continue;
@@ -4253,7 +4253,7 @@ function renderLegend() {
   }
 }
 
-// ═════════════════ 8. 라벨 위치 · 루프 ═════════════════
+// 8. 라벨 위치 · 루프
 const _v = new THREE.Vector3();
 function project(v, el, maxDist = 18) {
   _v.copy(v).project(camera);
@@ -4287,7 +4287,7 @@ function loop() {
   updateOutdoor(t, dt); updateSpots(t, dt); updateBrew(dt, t); updateGame(dt, t); updateTreeOcclusion(dt);
   if (alchemyOpen()) keys.clear();
   checkTriggers(); checkRequirement(); updateNearDoor(); updateHover();
-  const hideTags = inTower(me.x, me.z) || me.y > 0.5;      // 탑 안에서는 벽 너머 문 이름표를 숨긴다
+  const hideTags = inTower(me.x, me.z) || me.y > 0.5;       // 탑 안에서는 벽 너머 문 이름표를 숨긴다
   for (const d of doors) { if (hideTags) d.tag.style.display = 'none'; else project(d.top, d.tag); }
   project(new THREE.Vector3(me.x, me.y + 2.9 * AV, me.z), meTag, 99);
   for (const c of clickables) if (c.tag) project(c.pos, c.tag, 8);
@@ -4322,7 +4322,7 @@ function updatePrompt() {
   if (!target) { prompt.hidden = true; return; }
   if (prompt.dataset.html !== html) { prompt.innerHTML = html; prompt.dataset.html = html; }
   prompt.hidden = false;
-  $('cw-areabanner')?.classList.remove('on');   // 안내와 겹치지 않게 구역 이름은 접는다
+  $('cw-areabanner')?.classList.remove('on');    // 안내와 겹치지 않게 구역 이름은 접는다
   project(target, prompt, 99);
 }
 /* 새 구역에 들어가면 화면 위쪽에 이름이 잠깐 뜬다 */
@@ -4334,7 +4334,7 @@ function showAreaBanner(name) {
   clearTimeout(bannerTimer); bannerTimer = setTimeout(() => el.classList.remove('on'), 2200);
 }
 
-// ═════════════════ 9. 시작 ═════════════════
+// 9. 시작
 async function refresh() {
   try {
     const data = await api('GET', '/api/castle');
@@ -4389,7 +4389,7 @@ async function start() {
   loop();
   setInterval(refresh, 10000);
   built = true;
-  window.__castle = { me, doors, slots, orbit, flights, kb: () => kbTarget, spots, stations, brew: () => brew, game: () => game, potBottles, moonState, caulScreen,   // 자동 테스트용 (화면 동작과는 상관없음)
+  window.__castle = { me, doors, slots, orbit, flights, kb: () => kbTarget, spots, stations, brew: () => brew, game: () => game, potBottles, moonState, caulScreen,    // 자동 테스트용 (화면 동작과는 상관없음)
     screenOf: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera), r = canvas.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; } };
 }
 start();

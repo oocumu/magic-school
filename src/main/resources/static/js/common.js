@@ -3,13 +3,13 @@
 /** CSRF 토큰을 실어서 REST API 를 호출하고 JSON 을 돌려준다. 실패하면 서버 메시지로 에러를 던진다. */
 async function api(method, url, body) {
   const headers = { 'Accept': 'application/json' };
-  const token = document.querySelector('meta[name="_csrf"]')?.content;
+  const token = decodeURIComponent((document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || '') || document.querySelector('meta[name="_csrf"]')?.content;  // 쿠키 값이 항상 최신
   const header = document.querySelector('meta[name="_csrf_header"]')?.content;
   if (token && header) headers[header] = token;
 
   const options = { method, headers, credentials: 'same-origin' };
   if (body instanceof FormData) {
-    options.body = body;                       // 파일 업로드: Content-Type 은 브라우저가 정함
+    options.body = body;                        // 파일 업로드: Content-Type 은 브라우저가 정함
   } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(body);

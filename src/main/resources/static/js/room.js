@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════════
+/*
    자습실 화면 로직 — 모든 데이터는 REST API 로 주고받는다.
    입장(POST) → 30초마다 heartbeat(PUT) → 나가기(DELETE)
    5초마다 presence/tasks 를 다시 읽어(GET) 화면과 3D 방을 갱신.
@@ -8,14 +8,14 @@
   const base = `/api/rooms/${R.id}`;
   const $ = (id) => document.getElementById(id);
   let presence = [];
-  let lastCheerCounts = {};        // 내 카드의 응원 수 변화 감지용
+  let lastCheerCounts = {};         // 내 카드의 응원 수 변화 감지용
   let left = false;
   let away = false;
-  let sideClosed = false;          // 오른쪽 노트 창을 접었는지
+  let sideClosed = false;           // 오른쪽 노트 창을 접었는지
   const CAT = Object.fromEntries((R.categories || []).map(c => [c.name, c]));
   const catChip = (name) => { const c = CAT[name]; return c ? `<span class="cat" style="background:${c.color}">${c.emoji} ${esc(c.label)}</span>` : ''; };
 
-  // ───────── 입장 / heartbeat / 퇴장 ─────────
+  // 입장 / heartbeat / 퇴장
   async function enter() {
     try {
       presence = await api('POST', `${base}/presence`);
@@ -29,7 +29,7 @@
   function leaveBeacon() {
     if (left) return;
     left = true;
-    const token = document.querySelector('meta[name="_csrf"]').content;
+    const token = decodeURIComponent((document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || '') || document.querySelector('meta[name="_csrf"]')?.content;  // 쿠키 값이 항상 최신
     const header = document.querySelector('meta[name="_csrf_header"]').content;
     // 창을 닫아도 요청이 끝까지 가도록 keepalive 사용
     fetch(`${base}/presence`, { method: 'DELETE', keepalive: true, credentials: 'same-origin', headers: { [header]: token } });
@@ -38,12 +38,12 @@
     ev.preventDefault();
     left = true;
     try { await api('DELETE', `${base}/presence`); } catch (e) { /* 무시 */ }
-    location.href = `/castle?from=${R.id}`;        // 성 복도의 이 방 문 앞으로 돌아간다
+    location.href = `/castle?from=${R.id}`;         // 성 복도의 이 방 문 앞으로 돌아간다
   });
   window.addEventListener('pagehide', leaveBeacon);
   setInterval(() => { if (!left) api('PUT', `${base}/presence`).catch(() => enter()); }, 30_000);
 
-  // ───────── 함께 있는 사람 ─────────
+  // 함께 있는 사람
   async function refreshPresence() {
     try { presence = await api('GET', `${base}/presence`); renderPresence(); } catch (e) { /* 다음 주기에 다시 */ }
   }
@@ -75,8 +75,8 @@
     el.textContent = s[1];
   }
 
-  // ───────── 집중 모래시계 ─────────
-  let running = R.running;   // {id, startedAt, label} 또는 null
+  // 집중 모래시계
+  let running = R.running;    // {id, startedAt, label} 또는 null
   let targetMin = 0;
   let startedClientMs = running ? new Date(running.startedAt).getTime() : 0;
 
@@ -146,7 +146,7 @@
   setInterval(tick, 1000);
   tick();
 
-  // ───────── 지금 하는 일 + 응원 ─────────
+  // 지금 하는 일 + 응원
   let tasks = [];
   async function refreshTasks() {
     try { tasks = await api('GET', `${base}/tasks`); renderTasks(); } catch (e) { /* 무시 */ }
@@ -232,7 +232,7 @@
     try { await sendCheer(task.id, 'STAR'); } catch (e) { toast(e.message, true); }
   });
 
-  // ───────── 자료실 (파일 업로드/다운로드) ─────────
+  // 자료실 (파일 업로드/다운로드)
   function size(n) { return n < 1024 ? n + 'B' : n < 1048576 ? (n / 1024).toFixed(1) + 'KB' : (n / 1048576).toFixed(1) + 'MB'; }
   async function refreshFiles() {
     try {
@@ -263,11 +263,11 @@
     if (b && confirm('이 자료를 지울까요?')) {
       try { await api('DELETE', `/api/files/${b.dataset.file}`); refreshFiles(); } catch (e) { toast(e.message, true); }
     } else if (ev.target.closest('a')) {
-      setTimeout(refreshFiles, 1200);   // 다운로드 수 갱신
+      setTimeout(refreshFiles, 1200);    // 다운로드 수 갱신
     }
   });
 
-  // ───────── 자리비움 (이 시간은 하루 표에 남지 않음) ─────────
+  // 자리비움 (이 시간은 하루 표에 남지 않음)
   function renderAway() {
     $('away-btn').textContent = away ? '🔔 돌아왔어요' : '💤 자리비움';
     $('away-btn').classList.toggle('away-on', away);
@@ -278,7 +278,7 @@
   async function setAway(on) {
     await api('PUT', `${base}/presence/status`, { status: on ? 'AWAY' : 'ACTIVE' });
     away = on;
-    if (on && running) { running = null; tick(); }   // 서버가 켜진 타이머를 끝낸다
+    if (on && running) { running = null; tick(); }    // 서버가 켜진 타이머를 끝낸다
     renderAway();
     refreshPresence();
   }
@@ -289,7 +289,7 @@
     } catch (e) { toast(e.message, true); }
   });
 
-  // ───────── 위치 동기화 (3D 방에서 걷기) ─────────
+  // 위치 동기화 (3D 방에서 걷기)
   async function refreshPositions() {
     try {
       const list = await api('GET', `${base}/positions`);
@@ -308,7 +308,7 @@
     }, 250);
   });
 
-  // ───────── 초대장 ─────────
+  // 초대장
   const inviteBtn = $('invite-btn');
   if (inviteBtn) {
     inviteBtn.addEventListener('click', () => {
@@ -335,7 +335,7 @@
     });
   }
 
-  // ───────── 오른쪽 탭 ─────────
+  // 오른쪽 탭
   let activeTab = 'chat';
   function showTab(name) {
     activeTab = name;
@@ -345,7 +345,7 @@
   }
   document.querySelectorAll('.gtabs [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
-  // ───────── 채팅 (2초마다 after=마지막id 로 새 줄만) ─────────
+  // 채팅 (2초마다 after=마지막id 로 새 줄만)
   const chatLog = $('chat-log'), chatInput = $('chat-input'), chatNew = $('chat-new');
   const seen = new Set();
   let lastChatId = 0, unread = 0, chatFilter = 'all', chatLoaded = false, chatBusy = false;
@@ -400,7 +400,7 @@
     chatBusy = true;
     try {
       const list = await api('GET', `${base}/chat?after=${lastChatId}`);
-      addChat(list || [], chatLoaded);   // 첫 로딩은 말풍선 없이
+      addChat(list || [], chatLoaded);    // 첫 로딩은 말풍선 없이
       chatLoaded = true;
     } catch (e) { /* 다음 주기에 */ }
     finally { chatBusy = false; }
@@ -432,7 +432,7 @@
     chatInput.value = ''; updateCount();
     try {
       const m = await api('POST', `${base}/chat`, { content });
-      if (m && m.id) addChat([m], true);   // 내 말풍선도 바로 띄움 (id 로 중복 방지)
+      if (m && m.id) addChat([m], true);    // 내 말풍선도 바로 띄움 (id 로 중복 방지)
       else refreshChat();
       scrollChat(true);
     } catch (e) {
@@ -455,18 +455,18 @@
     }
     if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const k = ev.key.toLowerCase();
-    if (k === 'f' && !$('focus-btn').disabled) { ev.preventDefault(); $('focus-btn').click(); }   // F: 모래시계 시작/멈춤
-    if (k === 'z') { ev.preventDefault(); $('away-btn').click(); }                               // Z: 자리비움
+    if (k === 'f' && !$('focus-btn').disabled) { ev.preventDefault(); $('focus-btn').click(); }    // F: 모래시계 시작/멈춤
+    if (k === 'z') { ev.preventDefault(); $('away-btn').click(); }                                // Z: 자리비움
     if (ev.key === 'Escape') closePeople();
   });
 
-  // ───────── 창 접기/펴기 (오른쪽 노트 · 아래 도크 · 사람 목록) ─────────
+  // 창 접기/펴기 (오른쪽 노트 · 아래 도크 · 사람 목록)
   function setSide(open) {
     sideClosed = !open;
     $('gmain').classList.toggle('side-closed', sideClosed);
     $('side-open').hidden = !sideClosed;
     if (open && activeTab === 'chat') setUnread(0);
-    window.dispatchEvent(new Event('resize'));            // 3D 캔버스 크기 다시 맞추기
+    window.dispatchEvent(new Event('resize'));             // 3D 캔버스 크기 다시 맞추기
   }
   $('side-close').addEventListener('click', () => setSide(false));
   $('side-open').addEventListener('click', () => setSide(true));
@@ -481,13 +481,13 @@
   pop.querySelector('[data-close]').addEventListener('click', closePeople);
   document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) closePeople(); });
 
-  // ───────── 카메라 버튼 (3D 방으로 전달) ─────────
+  // 카메라 버튼 (3D 방으로 전달)
   const camZoom = (delta) => window.dispatchEvent(new CustomEvent('camera-zoom', { detail: { delta } }));
-  $('zoom-in')?.addEventListener('click', () => camZoom(+1));    // +1 = 가까이
-  $('zoom-out')?.addEventListener('click', () => camZoom(-1));   // -1 = 멀리
+  $('zoom-in')?.addEventListener('click', () => camZoom(+1));     // +1 = 가까이
+  $('zoom-out')?.addEventListener('click', () => camZoom(-1));    // -1 = 멀리
   $('zoom-reset')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('camera-reset')));
 
-  // ───────── 상단 시계 ─────────
+  // 상단 시계
   const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   function gameClock() {
     const d = new Date(), h = d.getHours();
@@ -499,7 +499,7 @@
   gameClock();
   setInterval(gameClock, 1000);
 
-  // ───────── 시작 ─────────
+  // 시작
   enter().then(() => { refreshTasks(); refreshFiles(); refreshChat(); });
   setInterval(() => { if (!left) refreshChat(); }, 2000);
   setInterval(() => { if (!left) { refreshPresence(); refreshTasks(); } }, 5000);

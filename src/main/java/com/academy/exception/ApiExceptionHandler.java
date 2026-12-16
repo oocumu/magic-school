@@ -17,10 +17,6 @@ import java.util.Map;
 /**
  * REST API(@RestController, /api/**) 에서 던져진 예외를 JSON 으로 바꿔 준다.
  * 화면 컨트롤러 예외는 PageExceptionHandler 가 처리한다.
- *
- * 역할: api 패키지(REST)에서 난 예외를 같은 JSON 모양(ErrorResponse)과 상태 코드로 바꾼다.
- * 누가 부르나: 스프링 MVC 가 api/* 컨트롤러에서 예외가 터지면 자동 호출
- * 누구를 부르나: ErrorResponse.of(), AlchemyService.CooldownException(429 + Retry-After)
  */
 @RestControllerAdvice(basePackages = "com.academy.api")
 public class ApiExceptionHandler {

@@ -2,10 +2,6 @@ package com.academy.domain;
 
 /**
  * 기숙사(아바타 색, 분위기, 기숙사 휴게실을 정하는 값).
- *
- * 역할: 정해진 값 목록(enum). DB 에는 상수 이름이 문자열로 저장된다.
- * 누가 부르나: Member, StudyRoom(휴게실), RoomService·CastleService(출입), StatsQueryService(기숙사 컵), 폼들
- * 누구를 부르나: RoomTheme
  */
 public enum House {
     STAR("아스트렐 기숙사", "#ffd66b", "⭐", "별을 읽는 탐구심. 밤새 질문을 품고 답을 찾아 나서는 마법사들",

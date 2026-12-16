@@ -5,10 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 방 초대장. 링크(/invites/{code})를 받은 사람은 비공개 방에도 들어올 수 있게 된다.
- *
- * 역할: DB room_invite 테이블의 한 줄을 나타내는 JPA 엔티티.
- * 누가 부르나: InviteService
- * 누구를 부르나: StudyRoom, Member(초대한 사람)
  */
 @Entity
 @Table(name = "room_invite")
@@ -28,7 +24,7 @@ public class RoomInvite {
     private Member inviter;
 
     @Column(length = 60)
-    private String message;          // 초대장에 적는 한마디
+    private String message;           // 초대장에 적는 한마디
 
     @Column(nullable = false)
     private LocalDateTime createdAt;

@@ -18,10 +18,6 @@ import java.util.Locale;
 
 /**
  * 계정 관리: 이메일 바꾸기, 비밀번호 바꾸기, (관리자) 회원 목록·임시 비밀번호 발급.
- *
- * 역할: 내 정보 관리(이메일·비밀번호)와 관리자의 임시 비밀번호 발급. 비밀번호는 언제나 BCrypt 로만 저장.
- * 누가 부르나: AccountController(/me/account, /me/password), AdminMemberController(/admin/members)
- * 누구를 부르나: MemberRepository, PasswordEncoder, PasswordPolicy, MailService
  */
 @Service
 @Transactional(readOnly = true)

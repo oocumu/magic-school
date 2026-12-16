@@ -20,10 +20,6 @@ import java.util.Optional;
 /**
  * [데이터 수집기] 집중 타이머.
  * 시작/종료 시각은 브라우저가 아니라 "서버 시계" 로 기록해서 조작을 막는다.
- *
- * 역할: [데이터 수집기] 집중 타이머 시작/종료. 시각은 서버 시계로 기록한다.
- * 누가 부르나: FocusApiController, PresenceService(퇴장·자리비움 때 타이머 끄기), RoomPageController·MyPageController(조회)
- * 누구를 부르나: FocusSessionRepository, RoomVisitRepository, AwayPeriodRepository, EventLogger, ChatService.system
  */
 @Service
 @Transactional(readOnly = true)

@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════════
+/*
    물약 공방 창 (가방 · 가마솥 · 상점) + 골드 HUD
    - 기본 창 모양(.cw-window, .cw-title, .cw-table, .cw-btn)은 castle.css 를 그대로 쓴다.
    ════════════════════════════════════════════════════════════ */
@@ -102,7 +102,7 @@
   .al-brew { grid-template-columns: 1fr; }
 }
 
-/* ════════ 조합서 패널 (3D 가마솥 앞에서 끓이는 동안) ════════ */
+/* 조합서 패널 (3D 가마솥 앞에서 끓이는 동안) */
 .al-book { right: 14px; top: 60px; width: 296px; max-height: calc(100% - 80px); display: flex; flex-direction: column; z-index: 25;
   animation: al-pop .18s steps(3); white-space: nowrap; word-break: keep-all; }
 .al-book[hidden] { display: none; }
@@ -149,7 +149,7 @@
 .castle-wrap.brewing .cw-mini, .castle-wrap.brewing .cw-prompt { display: none; }
 .castle-wrap.brewing .castle-stage { cursor: var(--cur-pointer, pointer); }
 
-/* ════════ 채집 미니 상호작용 ════════ */
+/* 채집 미니 상호작용 */
 .cw-gatherui { position: absolute; z-index: 18; left: 0; top: 0; pointer-events: none; transform: translate(-50%, -100%);
   display: flex; flex-direction: column; align-items: center; gap: 6px; white-space: nowrap; word-break: keep-all; }
 .cw-gatherui[hidden] { display: none; }

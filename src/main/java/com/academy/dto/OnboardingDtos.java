@@ -12,10 +12,6 @@ import java.util.Map;
 
 /**
  * 입학 준비(캐릭터 → 기숙사 배정 → 지팡이) REST API 의 요청/응답 모양.
- *
- * 역할: /api/onboarding/** JSON 모양 모음(record). 질문 응답에는 점수(가중치)가 절대 들어가지 않는다.
- * 누가 부르나: OnboardingApiController, OnboardingService → 브라우저 onboarding.js
- * 누구를 부르나: SortingQuestion, Wand
  */
 public final class OnboardingDtos {
     private OnboardingDtos() { }

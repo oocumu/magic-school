@@ -7,10 +7,6 @@ import jakarta.validation.constraints.Pattern;
 
 /**
  * 캐릭터 꾸미기 폼 (templates/me/avatar.html)
- *
- * 역할: 캐릭터 꾸미기 폼 값(모자·머리·색 ...)을 받아 검증하고 AvatarLook 으로 바꾼다.
- * 누가 부르나: MyPageController(/me/avatar) 가 폼 바인딩, templates/me/avatar.html 과 연결
- * 누구를 부르나: AvatarLook (toLook / from)
  */
 public class AvatarForm {
 

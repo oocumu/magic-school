@@ -5,10 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * "지금 하는 일" 카드. 방 사람들에게 공유된다.
- *
- * 역할: DB task_post 테이블의 한 줄을 나타내는 JPA 엔티티.
- * 누가 부르나: TaskService
- * 누구를 부르나: Member, StudyRoom, TaskCategory, TaskStatus
  */
 @Entity
 @Table(name = "task_post")

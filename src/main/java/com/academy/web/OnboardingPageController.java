@@ -23,10 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * 입학 준비 화면들: ① 캐릭터 만들기 → ② 말하는 모자(기숙사 배정) → ③ 부엉이 소포 + 지팡이 → 성으로!
  * 그리고 나중에 지팡이만 다시 고르는 /me/wand.
  *
- * 역할: /welcome/** 화면을 열고, 지금 단계가 아닌 주소로 오면 알맞은 단계로 다시 보낸다(새로고침해도 이어 하기).
- * 누가 부르나: 브라우저. 가입 직후 AuthController 가 /welcome/character 로 보내고,
  *             OnboardingInterceptor 가 다른 화면에 가려는 새 입학생을 여기로 돌려보낸다.
- * 누구를 부르나: OnboardingService(단계, 캐릭터 저장), MemberService → templates/welcome/character.html, welcome/ceremony.html
  */
 @Controller
 public class OnboardingPageController {

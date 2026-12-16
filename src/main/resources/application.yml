@@ -1,8 +1,6 @@
-# ════════════════════════════════════════════════
-#  노크턴 설정 파일 (YAML 은 한글을 그대로 쓸 수 있어요)
-# ════════════════════════════════════════════════
+# 노크턴 설정 파일 (YAML 은 한글을 그대로 쓸 수 있어요)
 
-# ───────── 사이트 정보: 이름은 여기만 바꾸면 모든 화면에 반영 ─────────
+# 사이트 정보: 이름은 여기만 바꾸면 모든 화면에 반영
 academy:
   name: 노크턴
   english-name: Nocturne
@@ -26,7 +24,7 @@ server:
 spring:
   application:
     name: nocturne
-  # ───────── DB: SQLite (프로젝트 폴더/data/academy.db 파일 하나에 모두 저장) ─────────
+  # DB: SQLite (프로젝트 폴더/data/academy.db 파일 하나에 모두 저장)
   datasource:
     url: jdbc:sqlite:data/academy.db?busy_timeout=5000
     driver-class-name: org.sqlite.JDBC
@@ -38,17 +36,17 @@ spring:
       ddl-auto: update           # 엔티티를 보고 테이블을 자동으로 만들고/고친다
     open-in-view: false
     show-sql: false
-  # ───────── HTML 폼에서도 PUT/DELETE 쓰기 (숨은 _method 필드) ─────────
+  # HTML 폼에서도 PUT/DELETE 쓰기 (숨은 _method 필드)
   mvc:
     hiddenmethod:
       filter:
         enabled: true
-  # ───────── 파일 업로드 크기 제한 ─────────
+  # 파일 업로드 크기 제한
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 12MB
-  # ───────── 메일 (임시 비밀번호·재설정 링크). MAIL_HOST 를 비워 두면 메일 없이 동작 ─────────
+  # 메일 (임시 비밀번호·재설정 링크). MAIL_HOST 를 비워 두면 메일 없이 동작
   mail:
     host: ${MAIL_HOST:}
     port: ${MAIL_PORT:587}
@@ -61,7 +59,7 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
-  # ───────── 다국어 메시지 (messages.properties) ─────────
+  # 다국어 메시지 (messages.properties)
   messages:
     basename: messages
     encoding: UTF-8
@@ -69,7 +67,7 @@ spring:
   thymeleaf:
     cache: false
 
-# ───────── 로그: 콘솔 + logs/academy.log 파일 ─────────
+# 로그: 콘솔 + logs/academy.log 파일
 logging:
   file:
     name: logs/academy.log

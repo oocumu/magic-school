@@ -19,10 +19,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * 마이페이지 - 내 정보 관리 (이메일, 비밀번호).
- *
- * 역할: 내 계정 정보 보기(아이디·가입일·기숙사·추천 코드), 이메일 바꾸기, 비밀번호 바꾸기(임시 비밀번호 강제 변경 포함).
- * 누가 부르나: 브라우저(회원). 임시 비밀번호로 로그인한 회원은 PasswordChangeInterceptor 가 /me/password 로 보냄
- * 누구를 부르나: AccountService → templates/me/account.html, me/password.html
  */
 @Controller
 public class AccountController {
@@ -89,7 +85,7 @@ public class AccountController {
         }
         boolean fromAccount = "account".equals(back) && !me.isMustChangePassword();
         if (binding.hasErrors()) {
-            form.setCurrentPassword(null);   // 비밀번호는 다시 채워 보여 주지 않는다
+            form.setCurrentPassword(null);    // 비밀번호는 다시 채워 보여 주지 않는다
             form.setNewPassword(null);
             form.setNewPasswordConfirm(null);
             if (fromAccount) {
@@ -104,7 +100,7 @@ public class AccountController {
             return "me/password";
         }
         boolean wasForced = me.isMustChangePassword();
-        me.setMustChangePassword(false);   // 세션의 로그인 정보도 바로 풀어 준다
+        me.setMustChangePassword(false);    // 세션의 로그인 정보도 바로 풀어 준다
         redirect.addFlashAttribute("toast", "새 비밀번호로 바꿨어요.");
         return wasForced ? "redirect:/castle" : "redirect:/me/account";
     }

@@ -13,10 +13,6 @@ import java.util.List;
  *   GET  /api/castle                  성 안의 문 목록 (인원·집중 수·잠김) + 내가 찾은 비밀
  *   GET  /api/castle/secrets          내가 찾은 비밀 목록
  *   POST /api/castle/secrets/{key}    비밀 발견 기록 → 처음이면 201, 이미 찾았으면 200
- *
- * 역할: 성 지도 REST API: 문 목록(GET /api/castle), 비밀 발견(POST /api/castle/secrets/{key}).
- * 누가 부르나: 브라우저의 castle.js (10초마다 문 목록 갱신), room3d.js (대도서관 열람 제한 구역)
- * 누구를 부르나: CastleService → JSON (CastleView / Found)
  */
 @RestController
 @RequestMapping("/api/castle")

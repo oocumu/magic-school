@@ -19,10 +19,6 @@ import java.util.List;
 
 /**
  * 자습실 자료실: 파일 업로드/목록/다운로드/삭제
- *
- * 역할: 자습실 자료실: 업로드(정보는 DB, 내용은 디스크)/목록/다운로드(횟수+1)/삭제.
- * 누가 부르나: FileApiController
- * 누구를 부르나: RoomFileRepository, RoomService.getAccessible, MemberService, FileStorageService
  */
 @Service
 @Transactional(readOnly = true)

@@ -12,10 +12,6 @@ import java.time.LocalDateTime;
 
 /**
  * 임시 비밀번호로 로그인한 사람은 비밀번호를 바꾸기 전까지 다른 화면을 못 쓰게 막는다.
- *
- * 역할: 로그인 정보(LoginMember)의 mustChangePassword 가 true 면 화면 요청은 /me/password 로 보내고, API 는 403 JSON.
- * 누가 부르나: 스프링 MVC (AccountWebConfig 가 등록, 컨트롤러 실행 직전마다)
- * 누구를 부르나: SecurityContextHolder (지금 로그인한 사람)
  */
 public class PasswordChangeInterceptor implements HandlerInterceptor {
 

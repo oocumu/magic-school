@@ -6,15 +6,11 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 비밀번호 바꾸기 / 재설정 폼 (지금 비밀번호, 새 비밀번호, 새 비밀번호 확인).
- *
- * 역할: 새 비밀번호 규칙(가입과 같음: 8~30자, 영문+숫자) 검증. 재설정 링크 화면에서는 currentPassword 대신 token 을 쓴다.
- * 누가 부르나: AccountController(POST /me/password), PasswordResetController(POST /password/reset)
- * 누구를 부르나: AccountService.changePassword, PasswordResetService.reset 로 전달
  */
 public class PasswordChangeForm {
 
-    private String currentPassword;      // 마이페이지에서 바꿀 때만 (재설정 링크에서는 비어 있음)
-    private String token;                // 재설정 링크에서만
+    private String currentPassword;       // 마이페이지에서 바꿀 때만 (재설정 링크에서는 비어 있음)
+    private String token;                 // 재설정 링크에서만
 
     @NotBlank(message = "{valid.password.required}")
     @Size(min = 8, max = 30, message = "{valid.password.size}")

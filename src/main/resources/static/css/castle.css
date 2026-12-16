@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════════
+/*
    노크턴 성 탐험 화면 (templates/castle.html)
    - 픽셀 "창" 패널: 제목줄 + ✕ 닫기 버튼 + 양피지 본문
    - 색은 노크턴의 어두운 고딕 팔레트를 그대로 쓴다
@@ -13,7 +13,7 @@
 .castle-fallback { display: none; gap: 10px; align-content: center; }
 .castle-fallback a { color: #d9a441; }
 
-/* ── 픽셀 창 ── */
+/* 픽셀 창 */
 .cw-window { position: absolute; z-index: 20; background: #e9dcbf; color: #1c140f; border: 3px solid #120c08;
   box-shadow: inset -3px -3px 0 0 #cdb994, inset 3px 3px 0 0 #f6ecd4, 4px 4px 0 0 rgba(0,0,0,.65); }
 .cw-title { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; background: #2a1d14; color: #f3e6c8;
@@ -46,7 +46,7 @@
 .cw-btn:disabled { cursor: not-allowed; filter: grayscale(.8) brightness(.8); }
 .cw-btn kbd { font: inherit; font-size: 10px; padding: 0 4px; border: 1px solid currentColor; opacity: .75; }
 
-/* ── HUD ── */
+/* HUD */
 .cw-vignette { position: absolute; inset: 0; z-index: 5; pointer-events: none;
   background: radial-gradient(ellipse at 50% 55%, transparent 52%, rgba(8,4,2,.55) 82%, rgba(5,2,1,.85) 100%); }
 .cw-hud-left { position: absolute; z-index: 15; left: 18px; top: 16px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
@@ -163,7 +163,7 @@
   transition: opacity .38s steps(5); }
 .cw-fade.on { opacity: 1; }
 
-/* ── v5: 문 클릭으로 들어가기 · 관측탑 나선 계단 ── */
+/* 문 클릭으로 들어가기 · 관측탑 나선 계단 */
 .cw-door-tag { pointer-events: auto; cursor: var(--cur-pointer, pointer); }
 .cw-door-tag.locked { cursor: var(--cur-locked, not-allowed); }
 .cw-door-tag.stairs { border-color: #8fa6ff; }
@@ -181,14 +181,14 @@
 .cw-btn.small { padding: 4px 9px; font-size: 12px; }
 .cw-fade.stars { background: radial-gradient(ellipse at 50% 30%, #1b2350 0%, #070a1c 60%, #030409 100%); }
 
-/* v8: 채집하면 머리 위로 떠오르는 획득 표시 */
+/* 채집하면 머리 위로 떠오르는 획득 표시 */
 .cw-gain { position: absolute; left: 0; top: 0; z-index: 12; pointer-events: none; white-space: nowrap;
   font: bold 13px Galmuri11, monospace; color: #fff3c4; padding: 2px 7px; background: rgba(18,12,8,.82);
   border: 2px solid #120c08; box-shadow: inset 0 0 0 1px rgba(217,164,65,.6), 2px 2px 0 rgba(0,0,0,.5);
   text-shadow: 1px 1px 0 #000; image-rendering: pixelated; }
 .cw-gain.rare { color: #d9b8ff; box-shadow: inset 0 0 0 1px rgba(190,140,255,.8), 0 0 10px rgba(170,110,255,.5); }
 
-/* ── 마우스 없이도 (노트북 트랙패드·키보드) ── */
+/* 마우스 없이도 (노트북 트랙패드·키보드) */
 .cw-help-win { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow: auto; z-index: 40; }
 .cw-help-win[hidden] { display: none; }
 .cw-keys { width: 100%; border-collapse: collapse; font-size: 13px; }

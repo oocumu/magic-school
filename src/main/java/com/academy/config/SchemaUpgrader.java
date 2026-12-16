@@ -15,10 +15,7 @@ import java.util.Map;
  * 옛 DB 고치기: member.house 가 NOT NULL 로 만들어진 DB 에서 그 제약만 풀어 준다.
  * (ddl-auto: update 는 새 컬럼은 추가해 주지만, 이미 있는 컬럼의 NOT NULL 은 바꾸지 않기 때문)
  *
- * 역할: 서버가 켜질 때 한 번, SQLite 의 member 테이블 정의를 보고 house 컬럼에 NOT NULL 이 있으면
  *       SQLite 공식 방법(새 테이블 만들기 → 복사 → 옛 테이블 지우기 → 이름 바꾸기)으로 다시 만든다. 데이터는 그대로.
- * 누가 부르나: 스프링 시작 직후 (ApplicationRunner, @Order(0) = 다른 초기화보다 먼저)
- * 누구를 부르나: JdbcTemplate (sqlite_master, PRAGMA table_info)
  */
 @Component
 @Order(0)

@@ -27,13 +27,9 @@ import java.util.*;
  * 회원마다 정해진 생활 패턴(아침형/올빼미형, 뽀모도로 25분/50분 등)을 따라 쌓고,
  * 이어서 통계 프로그램(StatsAggregator)을 돌려 통계 화면이 비어 보이지 않게 한다.
  * (실서비스라면 이 부분 없이 실제 사용 기록만으로 통계가 쌓인다.)
- *
- * 역할: 빈 DB 에 시연용 회원·방·과거 로그를 만들고 통계까지 돌린다 (academy.demo.enabled=true 일 때만).
- * 누가 부르나: 스프링 부트가 시작 직후 자동 실행(ApplicationRunner, @Order(1))
- * 누구를 부르나: 각종 Repository(room_visit, focus_session, event_log, alchemy_log ...) + StatsAggregator.aggregate()
  */
 @Component
-@Order(1)   // 공용 방 만들기(CommonRoomInitializer, Order 2)보다 먼저
+@Order(1)    // 공용 방 만들기(CommonRoomInitializer, Order 2)보다 먼저
 @ConditionalOnProperty(name = "academy.demo.enabled", havingValue = "true", matchIfMissing = false)
 public class DemoDataInitializer implements ApplicationRunner {
 
@@ -132,7 +128,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         for (Habit h : HABITS) {
             Member m = new Member(h.username(), encoder.encode("magic1234"), h.nickname(), h.house());
             m.changeLook(h.look());
-            m.chooseWand(DEMO_WANDS[members.size() % DEMO_WANDS.length]);   // 시연 회원은 입학식을 이미 마친 상태 (기숙사·지팡이 있음)
+            m.chooseWand(DEMO_WANDS[members.size() % DEMO_WANDS.length]);    // 시연 회원은 입학식을 이미 마친 상태 (기숙사·지팡이 있음)
             members.add(memberRepository.save(m));
         }
         List<StudyRoom> rooms = List.of(
@@ -163,7 +159,7 @@ public class DemoDataInitializer implements ApplicationRunner {
     }
 
     private void simulateHistory(List<Member> members, List<StudyRoom> rooms) {
-        Random random = new Random(2026);   // 매번 같은 결과가 나오도록 고정 시드
+        Random random = new Random(2026);    // 매번 같은 결과가 나오도록 고정 시드
         LocalDate today = LocalDate.now();
         for (int d = historyDays; d >= 1; d--) {
             LocalDate day = today.minusDays(d);
@@ -188,7 +184,7 @@ public class DemoDataInitializer implements ApplicationRunner {
                     LocalDateTime end = cursor.plusMinutes(h.sessionMinutes() - 3 + random.nextInt(7));
                     fs.finish(end);
                     eventLogRepository.save(new EventLog(m, room, EventType.FOCUS_END, end, fs.getId()));
-                    cursor = end.plusMinutes(5 + random.nextInt(11));   // 쉬는 시간
+                    cursor = end.plusMinutes(5 + random.nextInt(11));    // 쉬는 시간
                     // 가끔 쉬는 시간이 길어지면 자리비움을 켠다 (하루 표에서 빈칸이 된다)
                     if (s < sessions - 1 && random.nextDouble() < 0.25) {
                         LocalDateTime awayStart = end.plusMinutes(1);

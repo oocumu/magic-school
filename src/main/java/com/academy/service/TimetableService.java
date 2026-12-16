@@ -22,10 +22,6 @@ import java.util.List;
 /**
  * 10분 단위 하루 표: 조회(실시간 계산) + 저장·공유.
  * 계산 규칙은 통계 프로그램과 같은 TimetableBuilder 를 쓴다.
- *
- * 역할: 10분 단위 하루 표를 원본 기록에서 바로 계산하고, 스냅샷으로 저장·공유·박수.
- * 누가 부르나: TimetableApiController, TimetablePageController, MyPageController
- * 누구를 부르나: FocusSession·RoomVisit·AwayPeriod·SharedTimetable Repository, TimetableBuilder, CodeGenerator
  */
 @Service
 @Transactional(readOnly = true)

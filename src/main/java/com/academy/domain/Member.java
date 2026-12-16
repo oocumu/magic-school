@@ -6,9 +6,6 @@ import java.time.LocalDateTime;
 /**
  * 회원(마법사).
  *
- * 역할: DB member 테이블의 한 줄을 나타내는 JPA 엔티티.
- * 누가 부르나: 거의 모든 서비스 (MemberService 가 주인)
- * 누구를 부르나: House, Role, AvatarLook, Wand, OnboardingStep
  *
  * 기숙사(house)는 비어 있을 수 있다(null = 아직 말하는 모자에게 배정 전). 새 입학생은
  * onboardingStep 이 CHARACTER → SORTING → WAND → null(끝) 순서로 진행된다.
@@ -25,14 +22,14 @@ public class Member {
     private String username;
 
     @Column(nullable = false)
-    private String password;          // BCrypt 암호화된 값만 저장
+    private String password;           // BCrypt 암호화된 값만 저장
 
     @Column(nullable = false, length = 20)
     private String nickname;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private House house;              // null = 아직 기숙사 배정 전 (SchemaUpgrader 가 옛 DB 의 NOT NULL 을 풀어 줌)
+    private House house;               // null = 아직 기숙사 배정 전 (SchemaUpgrader 가 옛 DB 의 NOT NULL 을 풀어 줌)
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
@@ -40,10 +37,10 @@ public class Member {
 
     @Enumerated(EnumType.STRING)
     @Column(length = 12)
-    private OnboardingStep onboardingStep;   // 입학 준비 단계 (null = 다 끝남 / 예전 회원)
+    private OnboardingStep onboardingStep;    // 입학 준비 단계 (null = 다 끝남 / 예전 회원)
 
     @Embedded
-    private Wand wand;                // 부엉이 소포로 받은 지팡이 (null = 아직)
+    private Wand wand;                 // 부엉이 소포로 받은 지팡이 (null = 아직)
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -52,10 +49,10 @@ public class Member {
     @Column(length = 100)
     private String bio;
 
-    private String avatarFileName;    // 업로드한 프로필 이미지(서버 저장 이름)
+    private String avatarFileName;     // 업로드한 프로필 이미지(서버 저장 이름)
 
     @Embedded
-    private AvatarLook look;          // 캐릭터 꾸미기
+    private AvatarLook look;           // 캐릭터 꾸미기
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
@@ -65,17 +62,17 @@ public class Member {
     private int coins;
 
     @Column(length = 16)
-    private String signupCode;        // 가입할 때 쓴 추천 코드 (관리자 확인용)
+    private String signupCode;         // 가입할 때 쓴 추천 코드 (관리자 확인용)
 
-    // ───────── 계정 관리 (v10) ─────────
+    // 계정 관리
     @Column(length = 100)
-    private String email;             // 비밀번호 재설정 메일 주소 (옛 회원은 비어 있을 수 있음, 중복 검사는 서비스에서)
+    private String email;              // 비밀번호 재설정 메일 주소 (옛 회원은 비어 있을 수 있음, 중복 검사는 서비스에서)
 
     /** 임시 비밀번호로 바뀐 상태면 true → 로그인 후 비밀번호 변경 화면으로 강제 이동 */
     @Column(columnDefinition = "boolean default false")
     private Boolean mustChangePassword = false;
 
-    private LocalDateTime passwordChangedAt;   // 마지막으로 비밀번호를 바꾼 시각
+    private LocalDateTime passwordChangedAt;    // 마지막으로 비밀번호를 바꾼 시각
 
     protected Member() { }
 
@@ -96,7 +93,7 @@ public class Member {
 
     public void changeLook(AvatarLook look) { this.look = look; }
 
-    // ── 입학 준비(온보딩) ──
+    // 입학 준비(온보딩)
     /** 새 입학생: 기숙사 없이 시작, 고른 기숙사는 희망으로만 기억 → 캐릭터 만들기부터 */
     public void startOnboarding(House preferred) {
         this.house = null;

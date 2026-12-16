@@ -13,10 +13,6 @@ import java.util.List;
  * 통계 API
  *   GET  /api/stats/rankings        최근 7일 랭킹
  *   POST /api/stats/aggregations    (관리자) 통계 가공 작업을 새로 하나 "생성" = 지금 즉시 재계산 → 201
- *
- * 역할: 통계 REST API: 주간 랭킹, (관리자) 통계 즉시 재가공 POST /api/stats/aggregations.
- * 누가 부르나: 브라우저(랭킹), 관리자(재가공) — SecurityConfig 가 aggregations 는 ADMIN 만 허용
- * 누구를 부르나: StatsQueryService.weeklyRanking, StatsAggregator.aggregateAll
  */
 @RestController
 @RequestMapping("/api/stats")

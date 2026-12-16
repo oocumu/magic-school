@@ -1,9 +1,9 @@
-/* ════════════════════════════════════════════════
+/*
  *  노크턴 소리: 클릭할 때 "딸깍" + 신비로운 배경 음악
  *  - 음악 파일 없이 Web Audio API 로 그 자리에서 소리를 합성한다 (저작권 걱정 없음, 용량 0)
  *  - 브라우저는 사용자가 한 번 누르기 전에는 소리를 못 내게 막으므로, 첫 클릭/키 입력 때 시작
  *  - 화면 위쪽(시계 옆) 버튼으로 음악·효과음을 따로 켜고 끌 수 있고, 설정은 localStorage 에 저장
- * ════════════════════════════════════════════════ */
+ * */
 (function () {
   'use strict';
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -18,7 +18,7 @@
   var ctx = null, master, bgmBus, sfxBus, reverb, padFilter, lfo;
   var scheduler = null, nextChordAt = 0, nextBellAt = 0, chordIdx = 0;
 
-  /* ── 음 높이 ── */
+  /* 음 높이 */
   function hz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
 
   /* D 도리안 느낌의 4마디 진행 (Dm9 → B♭maj7 → Gm9 → Asus4) */
@@ -30,9 +30,9 @@
   ];
   /* 오르골/첼레스타 음: D 도리안 위쪽 음들 */
   var BELL = [74, 76, 77, 79, 81, 84, 86, 88, 89];
-  var CHORD_LEN = 8;          // 화음 하나 길이(초)
+  var CHORD_LEN = 8;           // 화음 하나 길이(초)
 
-  /* ── 오디오 그래프 준비 ── */
+  /* 오디오 그래프 준비 */
   function setup() {
     if (ctx) return true;
     try { ctx = new AC(); } catch (e) { return false; }
@@ -68,7 +68,7 @@
     return true;
   }
 
-  /* ── 배경 음악 ── */
+  /* 배경 음악 */
   function padVoice(midi, t0, dur, level) {
     var g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t0);
@@ -162,7 +162,7 @@
     bgmBus.gain.linearRampToValueAtTime(0, now + 1.2);
   }
 
-  /* ── 딸깍 ── */
+  /* 딸깍 */
   var lastClick = 0;
   function click() {
     if (!pref.sfx || !setup()) return;
@@ -190,7 +190,7 @@
     o.start(t); o.stop(t + 0.05);
   }
 
-  /* ── 첫 입력 때 소리 켜기 (브라우저 자동 재생 정책) ── */
+  /* 첫 입력 때 소리 켜기 (브라우저 자동 재생 정책) */
   function wake() {
     if (!(pref.bgm || pref.sfx) || !setup()) return;
     if (ctx.state !== 'running') ctx.resume();
@@ -210,7 +210,7 @@
     wake();
   }, true);
 
-  /* ── 켜고 끄는 버튼 ── */
+  /* 켜고 끄는 버튼 */
   function render() {
     var dock = document.getElementById('snd-dock');
     if (!dock) return;
@@ -254,7 +254,7 @@
       if (which === 'bgm') { if (pref.bgm) { wake(); startBgm(); } else stopBgm(); }
       else if (pref.sfx) { wake(); click(); }
       render();
-      btn.blur();   // 스페이스바가 게임 조작으로 다시 이 버튼을 누르지 않도록
+      btn.blur();    // 스페이스바가 게임 조작으로 다시 이 버튼을 누르지 않도록
     });
     // 화면 위쪽 줄에 자리(data-snd-host)가 있으면 거기에, 없으면 왼쪽 아래에 띄운다
     var host = document.querySelector('[data-snd-host]');

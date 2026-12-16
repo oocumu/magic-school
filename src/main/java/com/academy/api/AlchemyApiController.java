@@ -18,10 +18,6 @@ import org.springframework.web.bind.annotation.*;
  *   GET  /api/alchemy/shop     상점에서 파는 물건
  *   POST /api/alchemy/buy      {item, qty} → 골드 (모자라면 400)
  * 오류는 모두 ApiExceptionHandler 가 같은 JSON 모양(status, error, message, fieldErrors)으로 바꾼다.
- *
- * 역할: 물약 공방 REST API(/api/alchemy/*): 요청 검증 후 AlchemyService 에 넘기기만 한다.
- * 누가 부르나: 브라우저의 alchemy.js (성 화면에서 채집 장소·가마솥·상점을 누를 때)
- * 누구를 부르나: AlchemyService → JSON 응답 (오류는 ApiExceptionHandler)
  */
 @RestController
 @RequestMapping("/api/alchemy")

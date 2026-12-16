@@ -7,10 +7,6 @@ import java.util.Random;
 /**
  * 성 안뜰·금지된 숲의 채집 장소 종류.
  * 클라이언트는 "FOREST_MUSHROOM#3" 처럼 "종류#번호" 로 장소를 보낸다.
- *
- * 역할: 정해진 값 목록(enum). DB 에는 상수 이름이 문자열로 저장된다.
- * 누가 부르나: AlchemyService.gather()
- * 누구를 부르나: AlchemyItem, Random(가중치 뽑기)
  */
 public enum GatherSpotType {
     COURTYARD_HERB(45, List.of(new Drop(AlchemyItem.LAVENDER, 34, false),

@@ -10,10 +10,6 @@ import org.springframework.stereotype.Service;
 
 /**
  * 메일 보내기 창구. 메일 설정(MAIL_HOST)이 없으면 보내지 않고 false 를 돌려준다 → 서버는 그대로 잘 켜진다.
- *
- * 역할: 임시 비밀번호·재설정 링크 메일을 보낸다. 설정이 없거나 실패하면 false (예외를 밖으로 던지지 않음).
- * 누가 부르나: AccountService(임시 비밀번호), PasswordResetService(재설정 링크)
- * 누구를 부르나: Spring 의 JavaMailSender (spring.mail.host 가 있을 때만 생김 → ObjectProvider 로 "있으면" 꺼내 씀)
  */
 @Service
 public class MailService {

@@ -23,7 +23,7 @@ class AccountServiceTest {
 
     private MemberRepository members;
     private MailService mail;
-    private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);   // 테스트라 가볍게
+    private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);    // 테스트라 가볍게
     private AccountService service;
     private Member admin;
     private Member student;
@@ -56,7 +56,7 @@ class AccountServiceTest {
 
     @Test
     void 메일을_못_보내면_관리자_화면에_한번_보여줄_원문을_돌려준다() {
-        when(mail.send(anyString(), anyString(), anyString())).thenReturn(false);   // 설정 없음/실패
+        when(mail.send(anyString(), anyString(), anyString())).thenReturn(false);    // 설정 없음/실패
         AccountService.TempPasswordResult r = service.issueTempPassword(1L, 2L);
 
         assertFalse(r.mailed());

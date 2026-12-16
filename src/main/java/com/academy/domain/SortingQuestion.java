@@ -6,10 +6,6 @@ import java.util.List;
  * 말하는 모자의 기숙사 배정 질문 6개 (노크턴만의 짧은 상황 질문).
  * 답마다 기숙사별 점수(별·달·새벽·숲 순서)가 숨어 있고, 이 점수는 서버에만 있다.
  * 브라우저는 질문/답 글자와 모자의 짧은 반응만 받는다(GET /api/onboarding/questions).
- *
- * 역할: 배정 질문·답·점수표(enum). 점수 합이 가장 큰 기숙사가 배정된다.
- * 누가 부르나: SortingService(점수 계산), OnboardingApiController(질문 목록 → JSON)
- * 누구를 부르나: House
  */
 public enum SortingQuestion {
 

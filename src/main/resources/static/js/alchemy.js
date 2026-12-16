@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════════
+/*
    물약 공방 (가방 · 가마솥 · 상점) 화면
    - 성(castle.js)에서 채집 장소·가마솥·상점 카운터를 누르면 이 파일의 window.Alchemy 를 부른다.
    - 서버 API: /api/alchemy/me, gather, brew, sell, shop, buy  (AlchemyApiController)
@@ -7,10 +7,10 @@
 (() => {
   'use strict';
 
-  // ── 서버 호출: 429 의 retryAfterSec 까지 넘겨주려고 common.js 의 api() 대신 따로 둔다 ──
+  // 서버 호출: 429 의 retryAfterSec 까지 넘겨주려고 common.js 의 api() 대신 따로 둔다
   async function call(method, url, body) {
     const headers = { Accept: 'application/json' };
-    const token = document.querySelector('meta[name="_csrf"]')?.content;
+    const token = decodeURIComponent((document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || '') || document.querySelector('meta[name="_csrf"]')?.content;  // 쿠키 값이 항상 최신
     const header = document.querySelector('meta[name="_csrf_header"]')?.content;
     if (token && header) headers[header] = token;
     const opt = { method, headers, credentials: 'same-origin' };
@@ -27,9 +27,9 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (msg, err) => { if (window.toast) window.toast(msg, !!err); };
 
-  // ── 상태 ──
+  // 상태
   let state = { coins: 0, brewed: 0, items: [], recipes: [], cooldowns: {} };
-  const localCd = {};               // spotId → 다시 채집 가능한 시각(ms)
+  const localCd = {};                // spotId → 다시 채집 가능한 시각(ms)
   const listeners = [];
   let openName = null;              // 'bag' | 'brew' | 'shop' | null
   let shopList = null;
@@ -51,7 +51,7 @@
     return state;
   }
 
-  // ── 바탕 DOM ──
+  // 바탕 DOM
   // 화면 문구: castle.html 이 messages*.properties 로 채운 window.I18N 을 쓰고, 없으면(미리보기 등) 한국어 기본값
   const T = (key, fallback) => (window.I18N && window.I18N[key]) || fallback;
 
@@ -91,7 +91,7 @@
     if (state.coins !== before) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
   }
 
-  // ── 창 열고 닫기 ──
+  // 창 열고 닫기
   function show(name, title, keys) {
     openName = name;
     resultShown = false;
@@ -113,7 +113,7 @@
     t.hidden = list.length === 0;
   }
 
-  // ════════ 가방 ════════
+  // 가방
   let bagTab = 'INGREDIENT';
   function openBag() {
     show('bag', T('al.bag', '🎒 가방'), T('al.bag.keys', '<kbd>B</kbd> 가방 닫기 · <kbd>Esc</kbd> 닫기 · 물약 교실의 가마솥에서 조합, 상점에서 판매'));
@@ -142,9 +142,9 @@
     });
   }
 
-  // ════════ 가마솥: 조합법 고르기 → (성 안 3D 가마솥에서) 직접 끓이기 ════════
+  // 가마솥: 조합법 고르기 → (성 안 3D 가마솥에서) 직접 끓이기
   let pick = null, resultShown = false;
-  const brewHooks = [];             // castle.js 가 등록: 조합법을 고르면 3D 가마솥 모드로 들어간다
+  const brewHooks = [];              // castle.js 가 등록: 조합법을 고르면 3D 가마솥 모드로 들어간다
   const HEAT_NAME = ['꺼짐', '약불', '중불', '강불'];
   const stepText = (st) => st.type === 'ADD' ? `${st.emoji} ${esc(st.label)} ${st.qty}개 넣기`
     : st.type === 'HEAT' ? `🔥 불을 <b>${HEAT_NAME[st.level]}</b>으로`
@@ -191,7 +191,7 @@
     brewHooks.forEach((cb) => cb(r.key));
   }
 
-  // ── 조리 세션: 단계 순서·불 세기·젓는 방향을 따라 품질(0~100)을 깎는다 ──
+  // 조리 세션: 단계 순서·불 세기·젓는 방향을 따라 품질(0~100)을 깎는다
   let session = null;
   function beginBrew(key) {
     const r = state.recipes.find((x) => x.key === key);
@@ -203,7 +203,7 @@
     r.steps.filter((st) => st.type === 'ADD').forEach((st) => { need[st.item] = (need[st.item] || 0) + st.qty; });
     const subs = [];
     const s = session = {
-      recipe: r, steps: r.steps, idx: 0, part: 0,      // part: 현재 단계에서 채운 양(개수/바퀴)
+      recipe: r, steps: r.steps, idx: 0, part: 0,       // part: 현재 단계에서 채운 양(개수/바퀴)
       quality: 100, heat: 0, overT: 0, ruined: false, done: false, busy: false,
       avail, need, used: {}, early: {}, log: [], color: '#7fc4e8', mood: 'calm',
       on(cb) { subs.push(cb); return () => subs.splice(subs.indexOf(cb), 1); },
@@ -324,7 +324,7 @@
     return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
   }
 
-  // ── 조합서 패널 (화면 왼쪽, 끓이는 동안만) ──
+  // 조합서 패널 (화면 왼쪽, 끓이는 동안만)
   const book = document.createElement('aside');
   book.className = 'cw-window al-book';
   book.hidden = true;
@@ -391,7 +391,7 @@
     $('al-tobag').addEventListener('click', () => { bagTab = 'POTION'; openBag(); });
   }
 
-  // ════════ 상점 ════════
+  // 상점
   let shopTab = 'sell';
   const qtys = {};
   async function openShop() {
@@ -475,7 +475,7 @@
     } catch (e) { say(e.message, true); }
   }
 
-  // ════════ 채집 ════════
+  // 채집
   function cooldown(spotId) {
     const t = localCd[spotId];
     return t ? Math.max(0, Math.ceil((t - Date.now()) / 1000)) : 0;
@@ -496,7 +496,7 @@
     }
   }
 
-  // ── 키보드 ──
+  // 키보드
   window.addEventListener('keydown', (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.isContentEditable;
     if (typing) return;
@@ -519,7 +519,7 @@
     if (/^(w|a|s|d|e|m|W|A|S|D|E|M)$/.test(e.key) || e.code === 'Space' || e.key.startsWith('Arrow')) e.stopImmediatePropagation();
   }, true);
 
-  // ── 시작 ──
+  // 시작
   let resolveReady;
   const ready = new Promise((r) => { resolveReady = r; });
   function boot() {

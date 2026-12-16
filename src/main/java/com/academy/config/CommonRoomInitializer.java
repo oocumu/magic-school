@@ -21,10 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 서버를 켤 때마다: 모두가 함께 있는 공용 방 "대연회장"과 기숙사 휴게실 4개 중 없는 것을 만든다.
  * 공용 방은 수정/삭제할 수 없다 (RoomService 에서 막음).
- *
- * 역할: 서버 시작 때 관리자·공용 방(대연회장·대도서관·휴게실 4·숨겨진 방 2)을 없으면 만든다.
- * 누가 부르나: 스프링 부트가 시작 직후 자동 실행(ApplicationRunner, @Order(2))
- * 누구를 부르나: MemberRepository, StudyRoomRepository, ChatMessageRepository, PasswordEncoder
  */
 @Component
 @Order(2)

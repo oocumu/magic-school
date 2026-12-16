@@ -19,10 +19,6 @@ import java.util.List;
 
 /**
  * "지금 하는 일" 공유 + 응원
- *
- * 역할: "지금 하는 일" 카드 올리기/수정/삭제와 응원 보내기 (응원은 event_log 에도 기록).
- * 누가 부르나: TaskApiController
- * 누구를 부르나: TaskPostRepository, CheerRepository, RoomService, MemberService, EventLogger
  */
 @Service
 @Transactional(readOnly = true)
@@ -66,7 +62,7 @@ public class TaskService {
         if (!t.isWrittenBy(memberId)) throw new ForbiddenException("내가 쓴 카드만 고칠 수 있어요.");
         String content = req.content() == null || req.content().isBlank() ? null : req.content().trim();
         t.update(content, req.status(), req.category());
-        t.getMember().getNickname();   // 트랜잭션 안에서 작성자 정보를 미리 읽어 둔다(지연 로딩 오류 방지)
+        t.getMember().getNickname();    // 트랜잭션 안에서 작성자 정보를 미리 읽어 둔다(지연 로딩 오류 방지)
         return t;
     }
 

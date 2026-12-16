@@ -1,30 +1,23 @@
-/* ════════════════════════════════════════════════════════════
-   onboarding.js — 입학식 (연회장 한 장면)
-   ② 말하는 모자의 기숙사 배정  →  ③ 부엉이 소포 + 지팡이 고르기
-   (그리고 /me/wand 에서는 부엉이 없이 지팡이 고르기 창만)
-
-   흐름(누가 누구에게 무엇을 주나)
-     ceremony.html 이 window.ONBOARD = {stage, mode, me(MemberSummary), wand, preferred} 를 준다
-     → 이 파일이 연회장을 그리고(Three.js) 대화창을 띄운다
-     → GET  /api/onboarding/questions   : 질문 6개 (점수 없이 글자만)
-     → POST /api/onboarding/sorting     : 고른 답 번호들 → 서버(SortingService)가 기숙사를 정해 저장 → 결과만 받아 연출
-     → GET  /api/onboarding/wand-options: 나무·심·손잡이·색 목록
-     → POST /api/onboarding/wand        : 고른 지팡이 저장 → /welcome/done → 성(/castle) + 환영 토스트
-
-   조작: 클릭·Enter·Space = 다음 대사, 1~4 = 대답 고르기, Esc = 연출 건너뛰기
-   캐릭터는 wizard-compat.js 의 makeWizard 로 만든다(새 wizard.js 의 setHouse/setWand 를 쓰고, 없으면 대신 처리).
-   ════════════════════════════════════════════════════════════ */
+/*
+ * 입학식 화면: 말하는 모자 기숙사 배정 → 부엉이 소포 → 지팡이 고르기.
+ * /me/wand 에서는 지팡이 고르기 창만 띄운다.
+ *
+ * 쓰는 API: GET /api/onboarding/questions, POST /api/onboarding/sorting,
+ *           GET /api/onboarding/wand-options, POST /api/onboarding/wand
+ * 기숙사 점수 계산은 서버(SortingService)가 하고, 여기서는 결과만 받아 연출한다.
+ * 조작: 클릭·Enter = 다음 대사, 1~4 = 대답, Esc = 건너뛰기
+ */
 import * as THREE from 'three';
 import { makeWizard, buildWandMesh, HOUSES, disposeObj } from './wizard-compat.js';
 
 const OB = window.ONBOARD || {};
 const ME = OB.me || {};
-const MODE = OB.mode || 'ceremony';           // ceremony | change
-let STAGE = OB.stage || 'SORTING';            // SORTING | WAND
+const MODE = OB.mode || 'ceremony';            // ceremony | change
+let STAGE = OB.stage || 'SORTING';             // SORTING | WAND
 const PIXEL = 3;
 const $ = (id) => document.getElementById(id);
 
-/* ───────── 아주 작은 효과음 (Web Audio, 설정에서 효과음을 끄면 조용) ───────── */
+/* 아주 작은 효과음 (Web Audio, 설정에서 효과음을 끄면 조용) */
 const Sfx = (() => {
   let ctx = null;
   const on = () => !window.NocturneSound || !window.NocturneSound.prefs || window.NocturneSound.prefs.sfx;
@@ -63,7 +56,7 @@ const Sfx = (() => {
   };
 })();
 
-/* ───────── 렌더러 / 장면 ───────── */
+/* 렌더러 / 장면 */
 const host = $('ob-stage');
 let renderer = null;
 try {
@@ -81,11 +74,11 @@ const FOG = 0x0b0814;
 scene.background = new THREE.Color(FOG);
 scene.fog = new THREE.Fog(FOG, 13, 32);
 const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 80);
-const cam = {                                  // 카메라는 목표값을 향해 부드럽게 따라간다
+const cam = {                                   // 카메라는 목표값을 향해 부드럽게 따라간다
   pos: new THREE.Vector3(0, 2.2, 6.6), look: new THREE.Vector3(0, 1.6, 0),
   tPos: new THREE.Vector3(0, 2.2, 6.6), tLook: new THREE.Vector3(0, 1.6, 0), speed: 2.2,
 };
-const CAM_HOME = { pos: [0, 2.3, 8.4], look: [0, 1.25, 0] };   // 대화창(아래 ⅓)에 가리지 않게 캐릭터가 위쪽에 오도록
+const CAM_HOME = { pos: [0, 2.3, 8.4], look: [0, 1.25, 0] };    // 대화창(아래 ⅓)에 가리지 않게 캐릭터가 위쪽에 오도록
 function camTo(pos, look, speed = 2.2) { cam.tPos.set(...pos); cam.tLook.set(...look); cam.speed = speed; }
 function camSnap() { cam.pos.copy(cam.tPos); cam.look.copy(cam.tLook); }
 
@@ -103,7 +96,7 @@ function box(w, h, d, mat, x, y, z, parent = scene) {
   m.position.set(x, y, z); parent.add(m); return m;
 }
 
-/* ── 연회장 (castle.js / room3d.js 의 촛불·돌 느낌을 작게 옮겨 옴) ── */
+/* 연회장 (castle.js / room3d.js 의 촛불·돌 느낌을 작게 옮겨 옴) */
 const flames = [];
 const hallBanners = {};
 let floatCandles = null;
@@ -187,7 +180,7 @@ function buildHall() {
       box(0.1, 0.28, 0.1, 0xe8dcc0, x, 1.08, z);
       const f = box(0.07, 0.11, 0.07, new THREE.MeshBasicMaterial({ color: 0xffcf5a }), x, 1.28, z);
       flames.push({ f, phase: r() * 6 });
-      box(0.3, 0.06, 0.3, 0xb08a3a, x + 0.45, 0.96, z + 0.7);   // 금빛 접시
+      box(0.3, 0.06, 0.3, 0xb08a3a, x + 0.45, 0.96, z + 0.7);    // 금빛 접시
     }
   }
   // 앞쪽 단(교수석이 있을 자리)과 기둥 (뒤쪽 어둠 속)
@@ -210,7 +203,7 @@ function buildHall() {
   const data = [];
   for (let i = 0; i < N; i++) {
     let x, z;
-    do { x = (r() - 0.5) * 17; z = -16 + r() * 18; } while (Math.abs(x) < 1.6 && z > -2.5);   // 캐릭터 바로 위는 비움
+    do { x = (r() - 0.5) * 17; z = -16 + r() * 18; } while (Math.abs(x) < 1.6 && z > -2.5);    // 캐릭터 바로 위는 비움
     data.push({ x, y: 4.2 + r() * 4.5, z, ph: r() * 6 });
   }
   scene.add(body, flame);
@@ -235,7 +228,7 @@ function drawCrest(g, key, cx, cy, s, color) {
   g.fill();
 }
 
-/* ── 의자 (세 다리 나무 의자) ── */
+/* 의자 (세 다리 나무 의자) */
 const STOOL_TOP = 0.46;
 function buildStool() {
   const g = new THREE.Group();
@@ -250,11 +243,11 @@ function buildStool() {
   return g;
 }
 
-/* ── 말하는 모자 (복셀) ──
+/* 말하는 모자 (복셀)
    낡은 가죽 고깔모자. 앞쪽 주름이 눈썹·눈·입이 되고, 말할 때 입 주름이 벌어졌다 닫힌다. */
 function buildHat() {
-  const root = new THREE.Group();      // 위치 (머리 위)
-  const sway = new THREE.Group();      // 흔들림
+  const root = new THREE.Group();       // 위치 (머리 위)
+  const sway = new THREE.Group();       // 흔들림
   root.add(sway);
   const C = [0x5c4a30, 0x524128, 0x665235, 0x4a3a24];
   const dark = lam(0x1e140c), stitch = lam(0xc9b48a), patch = lam(0x7a5a3a), band = lam(0x3a2418);
@@ -321,7 +314,7 @@ function buildHat() {
   };
 }
 
-/* ── 반짝이 (샤랄라) ── */
+/* 반짝이 (샤랄라) */
 const sparkTex = canvasTexture(16, 16, (g) => {
   g.fillStyle = '#fff';
   g.fillRect(7, 0, 2, 16); g.fillRect(0, 7, 16, 2); g.fillRect(5, 5, 6, 6);
@@ -349,7 +342,7 @@ function updateParticles(dt) {
     const arr = p.pts.geometry.attributes.position.array;
     const k = p.age / p.life;
     for (let j = 0; j < p.vel.length; j++) {
-      if (p.spiral) {        // 몸을 휘감아 올라가는 반짝이
+      if (p.spiral) {         // 몸을 휘감아 올라가는 반짝이
         const q = p.ph[j], a = q.a + p.age * q.sp, h = q.h + p.age * 1.6;
         arr[j * 3] = p.center.x + Math.cos(a) * q.r * (1 - k * 0.3);
         arr[j * 3 + 1] = p.center.y + h - 0.2;
@@ -366,7 +359,7 @@ function updateParticles(dt) {
   }
 }
 
-/* ── 부엉이 + 소포 ── */
+/* 부엉이 + 소포 */
 function buildOwl() {
   const g = new THREE.Group();
   const mats = [];
@@ -381,7 +374,7 @@ function buildOwl() {
   for (const sx of [-1, 1]) {
     box(0.13, 0.13, 0.03, eyeW, sx * 0.11, 0.02, 0.235, head);
     box(0.06, 0.07, 0.03, pupil, sx * 0.11, 0.02, 0.25, head);
-    box(0.08, 0.14, 0.08, brownD, sx * 0.2, 0.22, 0, head).rotation.z = -sx * 0.3;   // 귀깃
+    box(0.08, 0.14, 0.08, brownD, sx * 0.2, 0.22, 0, head).rotation.z = -sx * 0.3;    // 귀깃
   }
   box(0.06, 0.08, 0.08, beak, 0, -0.07, 0.25, head);
   const wings = [];
@@ -392,8 +385,8 @@ function buildOwl() {
     box(0.2, 0.04, 0.18, brownD, sx * 0.86, 0, -0.06, w);
     wings.push({ w, sx });
   }
-  box(0.26, 0.05, 0.24, brownD, 0, -0.26, -0.24, g).rotation.x = 0.4;   // 꼬리
-  for (const sx of [-1, 1]) box(0.06, 0.1, 0.06, beak, sx * 0.1, -0.31, 0.04, g);   // 발
+  box(0.26, 0.05, 0.24, brownD, 0, -0.26, -0.24, g).rotation.x = 0.4;    // 꼬리
+  for (const sx of [-1, 1]) box(0.06, 0.1, 0.06, beak, sx * 0.1, -0.31, 0.04, g);    // 발
   g.userData = { wings, head, mats };
   return g;
 }
@@ -426,7 +419,7 @@ function buildParcel(houseKey) {
   return g;
 }
 
-/* ───────── 장면 만들기 ───────── */
+/* 장면 만들기 */
 buildHall();
 const stool = buildStool();
 let myHouse = ME.house || null;
@@ -441,7 +434,7 @@ function spawnWizard({ house, uncolored, pose, wand, hatOff }) {
   wiz = makeWizard(THREE, look, { house, uncolored, pose, wand });
   charRoot.add(wiz.group);
   placeWizard();
-  wiz.update(0);          // 포즈를 바로 적용 (머리 높이를 재기 전에)
+  wiz.update(0);           // 포즈를 바로 적용 (머리 높이를 재기 전에)
 }
 function placeWizard() {
   if (wiz.pose === 'sit') { charRoot.position.set(0, STOOL_TOP - wiz.seatHeight(), 0); }
@@ -461,9 +454,9 @@ function headTop() {
 let hatHeadY = 2.0;
 function seatHat() { hatHeadY = headTop() - 0.1; hat.root.position.set(0, hatHeadY, 0.02); hatOnHead = true; }
 
-/* ───────── 작은 애니메이션 도구 (건너뛰기 지원) ───────── */
+/* 작은 애니메이션 도구 (건너뛰기 지원) */
 const tweens = [];
-let skipFlag = false;           // 지금 연출을 건너뛰는 중
+let skipFlag = false;            // 지금 연출을 건너뛰는 중
 function tween(dur, fn, ease = (k) => k) {
   return new Promise(res => {
     if (skipFlag || dur <= 0) { fn(1); res(); return; }
@@ -475,10 +468,10 @@ function finishTweens() { while (tweens.length) { const tw = tweens.shift(); tw.
 const easeInOut = (k) => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 const easeOut = (k) => 1 - Math.pow(1 - k, 3);
 
-/* ───────── 대화창 (비주얼 노벨) ───────── */
+/* 대화창 (비주얼 노벨) */
 const D = { box: $('ob-dialog'), name: $('ob-name'), text: $('ob-text'), choices: $('ob-choices'), next: $('ob-next'), prog: $('ob-progress') };
 let advance = null;          // 지금 "다음"을 기다리는 함수
-let typing = null;           // 지금 타자 치는 중이면 {finish}
+let typing = null;            // 지금 타자 치는 중이면 {finish}
 function showDialog(v) { D.box.hidden = !v; }
 
 /** 한 줄 말하기. wait=false 면 다 친 뒤 바로 다음으로, hold 초만큼 머무름 */
@@ -567,7 +560,7 @@ function skip() {
 $('ob-skip').addEventListener('click', skip);
 function skippable(v) { $('ob-skip').hidden = !v; if (!v) skipFlag = false; }
 
-/* ───────── 페이드 ───────── */
+/* 페이드 */
 const fadeEl = $('ob-fade');
 function fade(to, sec = 0.8) {
   fadeEl.style.transition = `opacity ${skipFlag ? 0 : sec}s ease`;
@@ -575,7 +568,7 @@ function fade(to, sec = 0.8) {
   return wait(sec);
 }
 
-/* ───────── 매 프레임 ───────── */
+/* 매 프레임 */
 const clock = new THREE.Clock();
 let owlState = null;
 function frame() {
@@ -621,7 +614,7 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
-/* ───────── ② 기숙사 배정 ───────── */
+/* ② 기숙사 배정 */
 const HOUSE_LINES = {
   STAR: ['호기심으로 반짝이는 눈… 밤새 질문을 품고 답을 찾아 나설 아이로구나.', '별자리 탑의 친구들이 망원경을 닦으며 너를 기다리고 있단다.'],
   MOON: ['고요한 물처럼 깊은 생각… 서두르지 않는 지혜가 보이는구나.', '달빛 서재의 친구들이 따뜻한 찻잔을 데워 두었단다.'],
@@ -739,11 +732,11 @@ function setStepBar(n) {
   });
 }
 
-/* ───────── ③ 부엉이 소포 ───────── */
+/* ③ 부엉이 소포 */
 let parcel = null;
 async function owlDelivery() {
   skippable(true);
-  showDialog(false);               // 날아오는 동안은 장면만 보이게
+  showDialog(false);                // 날아오는 동안은 장면만 보이게
   const owl = buildOwl();
   owl.scale.setScalar(0.8);
   scene.add(owl);
@@ -758,11 +751,11 @@ async function owlDelivery() {
     new THREE.Vector3(-1.0, 3.4, -0.4), new THREE.Vector3(lap.x + 0.2, lap.y + 1.25, lap.z + 0.25),
     new THREE.Vector3(1.8, 3.8, 1.2), new THREE.Vector3(4.6, 7.5, -2.5), new THREE.Vector3(7.5, 13.5, -11),
   ], false, 'catmullrom', 0.4);
-  const RELEASE = 4 / 7;            // 다섯 번째 점(손 위)에서 놓음
+  const RELEASE = 4 / 7;             // 다섯 번째 점(손 위)에서 놓음
   const DUR = 6.2;
   let released = false, hooted = false, whooshed = false;
   const tan = new THREE.Vector3(), look = new THREE.Vector3();
-  camTo([0.4, 2.4, 7.4], [-0.9, 3.8, -1.5], 0.8);   // 살짝 올려다보며 기다림 (부엉이가 어둠에서 나타나는 곳)
+  camTo([0.4, 2.4, 7.4], [-0.9, 3.8, -1.5], 0.8);    // 살짝 올려다보며 기다림 (부엉이가 어둠에서 나타나는 곳)
   owlState = {
     u: 0,
     tick(dt) {
@@ -774,7 +767,7 @@ async function owlDelivery() {
       look.copy(owl.position).add(new THREE.Vector3(tan.x, tan.y * 0.3, tan.z));
       owl.lookAt(look);
       owl.rotation.z += -tan.x * 0.3;
-      const flap = u > RELEASE - 0.06 && u < RELEASE + 0.04 ? 16 : u < 0.3 ? 5 : 11;   // 내려올 땐 활공, 멈칫할 때 퍼덕퍼덕
+      const flap = u > RELEASE - 0.06 && u < RELEASE + 0.04 ? 16 : u < 0.3 ? 5 : 11;    // 내려올 땐 활공, 멈칫할 때 퍼덕퍼덕
       owl.userData.wings.forEach(({ w, sx }) => { w.rotation.z = sx * Math.sin(clock.elapsedTime * flap) * (u < 0.3 ? 0.25 : 0.7); });
       // 안개 속에서 스르륵 나타나고 사라짐 (어디서 나왔는지 모르게)
       const alpha = Math.min(1, u / 0.16) * Math.min(1, (1 - u) / 0.22);
@@ -836,7 +829,7 @@ async function unwrap() {
   await openWandPanel();
 }
 
-/* ───────── 지팡이 고르기 창 ───────── */
+/* 지팡이 고르기 창 */
 const SUGGEST = {
   STAR: { wood: 'holly', core: 'star', length: 11, color: '#5a3b24', handle: 'crystal' },
   MOON: { wood: 'ebony', core: 'unicorn', length: 12, color: '#3a2a5c', handle: 'spiral' },
@@ -854,7 +847,7 @@ function framePanel() {
   const frac = Math.min(0.6, pw / window.innerWidth);
   const dist = 6.4;
   const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist * camera.aspect;
-  const shift = frac * halfW;                   // 화면의 (frac/2)*2 만큼 → 남은 영역 가운데
+  const shift = frac * halfW;                    // 화면의 (frac/2)*2 만큼 → 남은 영역 가운데
   camTo([shift, 2.0, 0.62 + dist], [shift, 1.35, 0.62], 2);
 }
 
@@ -958,7 +951,7 @@ function initWandPreview() {
     },
     tick(dt) {
       t += dt;
-      pivot.rotation.set(t * 0.9, Math.sin(t * 0.5) * 0.35, Math.PI / 2 - 0.12);   // 눕혀서 제 몸통 축으로 빙글
+      pivot.rotation.set(t * 0.9, Math.sin(t * 0.5) * 0.35, Math.PI / 2 - 0.12);    // 눕혀서 제 몸통 축으로 빙글
       if (mesh) mesh.userData.tip.material.opacity = 0.6 + Math.abs(Math.sin(t * 3)) * 0.4;
       r2.render(s2, c2);
     },
@@ -994,7 +987,7 @@ async function saveWand() {
 }
 $('ob-wand-save').addEventListener('click', saveWand);
 
-/* ───────── 시작 ───────── */
+/* 시작 */
 async function start() {
   resize();
   if (renderer) renderer.setAnimationLoop(frame); else setInterval(frame, 50);

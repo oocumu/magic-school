@@ -5,10 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 비밀번호 재설정 링크 한 장.
- *
- * 역할: "비밀번호를 잊으셨나요?" 로 만든 재설정 링크(토큰)의 기록. 토큰 원문은 저장하지 않고 SHA-256 해시만 저장.
- * 누가 부르나: PasswordResetService (만들기·확인·사용 처리)
- * 누구를 부르나: Member (누구의 링크인지)
  */
 @Entity
 @Table(name = "password_reset_token")
@@ -32,7 +28,7 @@ public class PasswordResetToken {
     @Column(nullable = false)
     private LocalDateTime expiresAt;
 
-    private LocalDateTime usedAt;     // 사용했거나 무효로 만든 시각 (null 이면 아직 유효)
+    private LocalDateTime usedAt;      // 사용했거나 무효로 만든 시각 (null 이면 아직 유효)
 
     protected PasswordResetToken() { }
 

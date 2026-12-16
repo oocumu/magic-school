@@ -30,10 +30,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *   GET    /rooms/{id}/edit  수정 폼
  *   PUT    /rooms/{id}       수정   (폼의 숨은 _method=put 으로 전송)
  *   DELETE /rooms/{id}       삭제   (폼의 숨은 _method=delete 로 전송)
- *
- * 역할: 자습실 화면들: 목록, 만들기/수정 폼, 입장(3D 방), 삭제, 내 휴게실로 이동.
- * 누가 부르나: 브라우저(목록은 누구나, 나머지는 회원)
- * 누구를 부르나: RoomService, FocusService, StatsQueryService(히트맵), MemberService → templates/rooms/*.html (+ room.js, room3d.js)
  */
 @Controller
 @RequestMapping("/rooms")
@@ -96,7 +92,7 @@ public class RoomPageController {
     @GetMapping("/lounge")
     public String myLounge(@AuthenticationPrincipal LoginMember me) {
         var house = memberService.get(me.getId()).getHouse();
-        if (house == null) return "redirect:/welcome";      // 아직 기숙사 배정 전
+        if (house == null) return "redirect:/welcome";       // 아직 기숙사 배정 전
         return "redirect:/rooms/" + roomService.loungeOf(house).getId();
     }
 

@@ -19,10 +19,6 @@ import java.util.List;
  *   PUT  /api/focus-sessions/{id}             {"status":"DONE"} 로 종료
  *   GET  /api/members/me/focus-sessions       내 최근 기록
  *   GET  /api/members/me/focus-sessions/running  켜져 있는 타이머 (없으면 204)
- *
- * 역할: 집중 타이머 REST API: 시작(POST)/종료(PUT status=DONE)/내 기록/켜진 타이머.
- * 누가 부르나: 브라우저의 room.js (모래시계 버튼)
- * 누구를 부르나: FocusService → FocusResponse JSON
  */
 @RestController
 @RequestMapping("/api")

@@ -11,7 +11,7 @@
 <body class="game-body">
 <div class="game">
 
-    <!-- ───────── 상단 상태바 ───────── -->
+    <!-- 상단 상태바 -->
     <header class="gbar">
         <a class="gbar-logo" th:href="@{/castle(from=${room.id})}" title="성 복도로">
             <img th:src="@{/images/logo.svg}" alt="">
@@ -49,7 +49,7 @@
     </header>
 
     <div class="gmain" id="gmain">
-        <!-- ───────── 가운데: 3D 자습실 + 아래 도크 ───────── -->
+        <!-- 가운데: 3D 자습실 + 아래 도크 -->
         <section class="gcenter">
             <div class="gstage" id="stage">
                 <div class="stage-fallback" id="stage-fallback">이 브라우저에서는 3D 방을 그릴 수 없어요 😢<br>위쪽 🧙 버튼으로 함께 있는 친구를 확인해 주세요.</div>
@@ -94,7 +94,7 @@
             </div>
         </section>
 
-        <!-- ───────── 오른쪽: 탭 패널 ───────── -->
+        <!-- 오른쪽: 탭 패널 -->
         <aside class="win gside" id="gside">
             <div class="win-bar"><span>📜 마법 노트</span><button type="button" class="win-x" id="side-close" title="노트 접기 (방을 넓게)">✕</button></div>
             <nav class="gtabs" role="tablist">

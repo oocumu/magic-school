@@ -8,10 +8,6 @@ import java.util.List;
 /**
  * 내 지팡이. member 테이블 안에 컬럼 5개(wand_wood, wand_core, wand_length, wand_color, wand_handle)로 함께 저장된다.
  * 모든 컬럼은 비어 있을 수 있다(= 아직 부엉이 소포를 받지 않음).
- *
- * 역할: 지팡이 모양 값 묶음(@Embeddable) + 고를 수 있는 값 목록(나무·심·손잡이)과 한글 이름·설명.
- * 누가 부르나: Member(포함), OnboardingService(저장/검사), ApiResponses.LookResponse(JSON 으로 내보냄) → JS wizard.js / onboarding.js 가 그림
- * 누구를 부르나: 없음
  */
 @Embeddable
 public class Wand {
@@ -41,7 +37,7 @@ public class Wand {
 
     @Column(name = "wand_wood", length = 10) private String wood;
     @Column(name = "wand_core", length = 10) private String core;
-    @Column(name = "wand_length") private Integer length;      // 인치(9~14)
+    @Column(name = "wand_length") private Integer length;       // 인치(9~14)
     @Column(name = "wand_color", length = 7) private String color;
     @Column(name = "wand_handle", length = 10) private String handle;
 

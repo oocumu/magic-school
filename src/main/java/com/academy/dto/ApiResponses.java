@@ -6,10 +6,6 @@ import java.time.LocalDateTime;
 
 /**
  * REST API 가 돌려주는 JSON 모양들 (엔티티를 그대로 내보내지 않기 위한 DTO)
- *
- * 역할: REST API 가 돌려주는 JSON 모양 모음(record). 엔티티를 그대로 내보내지 않기 위한 DTO.
- * 누가 부르나: api/* 컨트롤러와 서비스가 XxxResponse.of(엔티티) 로 만듦 → JS 가 받아 화면에 그림
- * 누구를 부르나: domain 엔티티(Member, StudyRoom, ChatMessage, FocusSession ...)에서 값만 꺼내 복사
  */
 public final class ApiResponses {
     private ApiResponses() { }
@@ -32,7 +28,7 @@ public final class ApiResponses {
     public record MemberSummary(Long id, String nickname, String house, String houseColor, boolean hasAvatar,
                                 LookResponse look) {
         public static MemberSummary of(Member m) {
-            House h = m.getHouse();      // 배정 전이면 null
+            House h = m.getHouse();       // 배정 전이면 null
             return new MemberSummary(m.getId(), m.getNickname(), h == null ? null : h.name(),
                     h == null ? null : h.getColor(), m.getAvatarFileName() != null, LookResponse.of(m));
         }

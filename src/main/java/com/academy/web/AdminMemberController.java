@@ -11,10 +11,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * 관리자 화면: 회원 관리 (목록·검색·임시 비밀번호 발급).
- *
- * 역할: /admin/members 회원 표와 "임시 비밀번호 발급" 버튼. 메일을 못 보내면 임시 비밀번호를 관리자 화면에 한 번만 보여 준다.
- * 누가 부르나: 브라우저(관리자) → SecurityConfig 가 /admin/** 는 ADMIN 만 통과시킴
- * 누구를 부르나: AccountService.members / issueTempPassword, MailService.isEnabled → templates/admin/members.html
  */
 @Controller
 @RequestMapping("/admin/members")
@@ -45,7 +41,7 @@ public class AdminMemberController {
         if (r.mailed()) {
             redirect.addFlashAttribute("toast", r.nickname() + " 님 메일로 임시 비밀번호를 보냈어요.");
         } else {
-            redirect.addFlashAttribute("tempResult", r);   // flash: 다음 화면에서 딱 한 번만 보임
+            redirect.addFlashAttribute("tempResult", r);    // flash: 다음 화면에서 딱 한 번만 보임
         }
         if (q != null && !q.isBlank()) redirect.addAttribute("q", q.trim());
         return "redirect:/admin/members";

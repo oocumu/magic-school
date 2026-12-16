@@ -5,10 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 자습실 채팅 한 줄. SYSTEM 메시지는 member 가 없다.
- *
- * 역할: DB chat_message 테이블의 한 줄을 나타내는 JPA 엔티티.
- * 누가 부르나: ChatService(저장·조회), CommonRoomInitializer·DemoDataInitializer(환영 메시지)
- * 누구를 부르나: StudyRoom, Member, ChatType
  */
 @Entity
 @Table(name = "chat_message", indexes = @Index(name = "idx_chat_room", columnList = "room_id, id"))

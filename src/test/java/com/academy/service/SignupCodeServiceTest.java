@@ -54,7 +54,7 @@ class SignupCodeServiceTest {
     void 횟수를_다_쓰면_더_가입할_수_없다() {
         SignupCode c = new SignupCode("NOC-AAAAAA", null, admin, 1, null);
         when(codes.findByCode("NOC-AAAAAA")).thenReturn(Optional.of(c));
-        service.consume(" noc-aaaaaa ");          // 소문자·공백도 허용
+        service.consume(" noc-aaaaaa ");           // 소문자·공백도 허용
         assertEquals(1, c.getUseCount());
         BusinessException e = assertThrows(BusinessException.class, () -> service.consume("NOC-AAAAAA"));
         assertEquals(400, e.getStatus());

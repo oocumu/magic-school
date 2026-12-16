@@ -35,18 +35,14 @@ import java.util.*;
  *
  * 같은 날짜를 다시 계산하면 그 날짜의 결과를 지우고 새로 만든다(멱등).
  * 웹 서버 안에서는 10분마다(StatsScheduler), 따로 실행할 때는 StatsBatchApplication 이 호출한다.
- *
- * 역할: 원본 로그 → 가공 테이블(daily_stat, room_hourly_stat, member_badge, daily_timetable, daily_alchemy_stat).
- * 누가 부르나: StatsScheduler(10분마다), StatsBatchApplication(단독 실행), StatsApiController(관리자 수동), DemoDataInitializer
- * 누구를 부르나: EventLog·RoomVisit·FocusSession·AwayPeriod·AlchemyLog·SecretDiscovery Repository(읽기) → 가공 Repository(쓰기), TimetableBuilder
  */
 @Component
 public class StatsAggregator {
 
     private static final Logger log = LoggerFactory.getLogger(StatsAggregator.class);
-    private static final long MIN_FOCUS_FOR_STREAK = 60;          // 1분
-    private static final long BADGE_HOUR_THRESHOLD = 10 * 60;     // 특정 시간대 칭호: 10분 이상
-    private static final long HOURGLASS_SECONDS = 3 * 60 * 60;    // 하루 3시간
+    private static final long MIN_FOCUS_FOR_STREAK = 60;           // 1분
+    private static final long BADGE_HOUR_THRESHOLD = 10 * 60;      // 특정 시간대 칭호: 10분 이상
+    private static final long HOURGLASS_SECONDS = 3 * 60 * 60;     // 하루 3시간
 
     private final EventLogRepository eventLogRepository;
     private final RoomVisitRepository visitRepository;
@@ -115,7 +111,7 @@ public class StatsAggregator {
         return new AggregationResult(from.toString(), to.toString(), daily, hourly, alchemy, newBadges, elapsed);
     }
 
-    // ────────────────────────────── 하루 계산 ──────────────────────────────
+    // 하루 계산
 
     private DayResult aggregateDay(LocalDate day, Map<Long, Set<Badge>> earned) {
         LocalDateTime dayStart = day.atStartOfDay();
@@ -234,7 +230,7 @@ public class StatsAggregator {
             for (int h = 0; h < 24; h++) {
                 LocalDateTime hs = dayStart.plusHours(h), he = hs.plusHours(1);
                 Set<Long> unique = new HashSet<>();
-                List<long[]> sweep = new ArrayList<>();   // [시각(초), +1/-1]
+                List<long[]> sweep = new ArrayList<>();    // [시각(초), +1/-1]
                 for (RoomVisit v : rv) {
                     LocalDateTime s = max(v.getEnteredAt(), hs), e = min(visitEnd(v, now), he);
                     if (s.isBefore(e)) {
@@ -251,7 +247,7 @@ public class StatsAggregator {
         return rows;
     }
 
-    // ────────────────────────────── 물약 경제 ──────────────────────────────
+    // 물약 경제
 
     /** alchemy_log + secret_discovery → daily_alchemy_stat (하루치, 멱등) */
     private int aggregateAlchemyDay(LocalDate day) {
@@ -308,7 +304,7 @@ public class StatsAggregator {
         }
     }
 
-    // ────────────────────────────── 칭호 ──────────────────────────────
+    // 칭호
 
     private int awardBadges(Map<Long, Set<Badge>> earned) {
         // 누적 응원 칭호는 전체 원본 로그 기준
@@ -329,7 +325,7 @@ public class StatsAggregator {
         return created;
     }
 
-    // ────────────────────────────── 계산 도우미 ──────────────────────────────
+    // 계산 도우미
 
     private int previousStreak(Long memberId, LocalDate day) {
         return dailyStatRepository.findByMemberIdAndStatDateBetweenOrderByStatDate(memberId, day.minusDays(1), day.minusDays(1))

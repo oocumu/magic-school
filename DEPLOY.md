@@ -83,6 +83,7 @@ java -jar target/magic-academy-1.0.0.jar --spring.profiles.active=prod
    TZ=Asia/Seoul
    DEMO_ENABLED=false       # 시연용 가짜 회원·기록이 필요하면 true
    ADMIN_PASSWORD=나만아는긴비밀번호   # 처음 만들어지는 admin 계정의 비밀번호 (없으면 admin1234)
+   REMEMBER_ME_KEY=아무긴문자열        # 로그인 유지 쿠키 서명 키 (재배포해도 로그인 유지)
    ```
    `PORT` 는 Railway 가 알아서 넣어 주므로 따로 넣지 않아도 됩니다. DB/업로드 경로는 Dockerfile 기본값(/data/…)이 볼륨을 가리킵니다.
 5. **Settings → Networking → Generate Domain** 을 누르면 `https://….up.railway.app` 주소가 생깁니다.

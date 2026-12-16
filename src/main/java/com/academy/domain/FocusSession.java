@@ -6,10 +6,6 @@ import java.time.LocalDateTime;
 
 /**
  * 집중 타이머 한 번(시작~종료).
- *
- * 역할: DB focus_session 테이블의 한 줄을 나타내는 JPA 엔티티.
- * 누가 부르나: FocusService(시작·종료), StatsAggregator·TimetableService(계산)
- * 누구를 부르나: Member, StudyRoom, TaskCategory, FocusStatus
  */
 @Entity
 @Table(name = "focus_session")
@@ -29,11 +25,11 @@ public class FocusSession {
     private StudyRoom room;
 
     @Column(length = 60)
-    private String label;              // 무엇에 집중했는지
+    private String label;               // 무엇에 집중했는지
 
     @Enumerated(EnumType.STRING)
     @Column(length = 15)
-    private TaskCategory category;     // 하는 일 종류 (하루 표 색)
+    private TaskCategory category;      // 하는 일 종류 (하루 표 색)
 
     @Column(nullable = false)
     private LocalDateTime startedAt;

@@ -16,10 +16,6 @@ import java.time.LocalDate;
  *   - 인자 없음        : 로그가 처음 쌓인 날부터 오늘까지 전체 재계산
  *   - 인자 "7"          : 최근 7일만 재계산
  * (웹 서버가 켜져 있어도 실행할 수 있지만, 발표 때는 서버를 끈 상태에서 보여 주는 게 깔끔하다.)
- *
- * 역할: 웹 서버 없이 DB 만 열어 통계를 한 번 가공하고 결과를 콘솔에 찍는 별도 프로그램.
- * 누가 부르나: Eclipse 에서 Run As → Java Application (인자 "7" 이면 최근 7일만)
- * 누구를 부르나: AcademyApplication 설정(웹 끔·스케줄 끔·데모 끔) → StatsAggregator.aggregate()/aggregateAll()
  */
 public class StatsBatchApplication {
 

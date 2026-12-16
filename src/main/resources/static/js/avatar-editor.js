@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════════
+/*
    캐릭터 꾸미기 미리보기
    - 폼 입력(hat, hatColor, robeColor, hair, hairColor, skin, eyes, accessory, sparkle, blush)이 바뀔 때마다
      wizard.js 로 마법사를 다시 만들어 돌려 보여 준다.
@@ -11,7 +11,7 @@ import { buildWizard } from './wizard.js';
 const box = document.getElementById('avatar-preview');
 const form = box && (box.closest('form') || document.querySelector('form[data-avatar-form]') || document);
 const FIELDS = ['hat', 'hatColor', 'robeColor', 'hair', 'hairColor', 'skin', 'eyes', 'accessory'];
-const TOGGLES = ['sparkle', 'blush'];          // 체크박스 (켜기/끄기)
+const TOGGLES = ['sparkle', 'blush'];           // 체크박스 (켜기/끄기)
 const PIXEL = 3;
 
 if (box) {
@@ -93,7 +93,7 @@ if (box) {
     if (wizard) {
       if (auto) rotation = Math.sin(t * 0.6) * 0.8;
       wizard.setFacing(rotation);
-      wizard.userData.update(dt);          // 눈 깜빡임 등
+      wizard.userData.update(dt);           // 눈 깜빡임 등
       wizard.setPose('stand', t);
     }
     flames.forEach((f, i) => f.scale.y = 0.8 + Math.abs(Math.sin(t * 8 + i)) * 0.5);

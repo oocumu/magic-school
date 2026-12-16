@@ -25,10 +25,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * 마이페이지: 내 통계, 칭호, 프로필 수정, 프로필 사진 업로드
- *
- * 역할: 마이페이지(/me): 내 통계·칭호·하루 표·물약 카드, 프로필 수정, 캐릭터 꾸미기, 프로필 사진.
- * 누가 부르나: 브라우저(회원)
- * 누구를 부르나: MemberService, StatsQueryService, FocusService, TimetableService, RoomService, AlchemyService → templates/me/*.html
  */
 @Controller
 @RequestMapping("/me")
@@ -68,7 +64,7 @@ public class MyPageController {
         model.addAttribute("timetable", timetableService.build(me.getId(), java.time.LocalDate.now()));
         model.addAttribute("categories", TaskCategory.values());
         model.addAttribute("shared", timetableService.mine(me.getId()));
-        var alchemy = alchemyService.me(me.getId());                     // 물약 공방 카드
+        var alchemy = alchemyService.me(me.getId());                      // 물약 공방 카드
         model.addAttribute("alchemy", alchemy);
         model.addAttribute("alchemyItemCount", alchemy.items().stream().mapToInt(i -> i.qty()).sum());
         // 대시보드 "내 자습실" 카드: 내가 방장인 방만
@@ -93,7 +89,7 @@ public class MyPageController {
             return "me/edit";
         }
         memberService.updateProfile(me.getId(), form);
-        me.setNickname(form.getNickname());   // 화면 상단 닉네임도 바로 바뀌게
+        me.setNickname(form.getNickname());    // 화면 상단 닉네임도 바로 바뀌게
         redirect.addFlashAttribute("toast", "프로필을 고쳤어요.");
         return "redirect:/me";
     }

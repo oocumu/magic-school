@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════════
+/*
    10분 단위 하루 표 (144칸)
    slots 문자열 한 글자 = 10분.  S/C/R/A/V/E = 하는 일 종류, '.' = 방에 있음(쉬는 중), '-' = 없음/자리비움
    window.TT_CATEGORIES = [{name, code, label, emoji, color}] 는 템플릿이 넣어 준다.
@@ -96,7 +96,7 @@
     // 고정 표 (상세 페이지)
     document.querySelectorAll('[data-slots]').forEach(el => render(el, el.dataset.slots));
 
-    // ── 마이페이지: 날짜 고르기 + 저장·공유 ──
+    // 마이페이지: 날짜 고르기 + 저장·공유
     const grid = document.getElementById('tt-grid');
     const dateInput = document.getElementById('tt-date');
     let current = window.TT_TODAY || null;
@@ -133,7 +133,7 @@
       downloadPng(slots, `${pngBtn.dataset.name || '나'}의 하루 · ${date}`, `nocturne-${date}.png`);
     });
 
-    // ── 공유 표 응원 / 삭제 ──
+    // 공유 표 응원 / 삭제
     const cheerBtn = document.getElementById('tt-cheer');
     if (cheerBtn) cheerBtn.addEventListener('click', async () => {
       try {

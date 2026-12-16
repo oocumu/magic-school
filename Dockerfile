@@ -1,9 +1,6 @@
-# ════════════════════════════════════════════════
-#  노크턴 도커 이미지 (Railway / Fly.io / 내 서버 어디서든 같은 방식으로 실행)
-#  1단계: Maven 으로 JAR 만들기  →  2단계: JRE 만 있는 작은 이미지에서 실행
-# ════════════════════════════════════════════════
+# 노크턴 도커 이미지: Maven 으로 JAR 를 만들고, JRE 이미지에서 실행한다
 
-# ── 1단계: 빌드 ──
+# 빌드
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /src
 COPY pom.xml .
@@ -11,7 +8,7 @@ RUN mvn -q -B dependency:go-offline
 COPY src ./src
 RUN mvn -q -B clean package -DskipTests
 
-# ── 2단계: 실행 ──
+# 실행
 FROM eclipse-temurin:17-jre
 ENV TZ=Asia/Seoul \
     SPRING_PROFILES_ACTIVE=prod \
@@ -20,9 +17,8 @@ ENV TZ=Asia/Seoul \
     LOG_FILE=/data/logs/academy.log \
     JAVA_OPTS="-Xmx384m -Dfile.encoding=UTF-8"
 
-# 데이터 폴더 미리 만들기 (SQLite 는 폴더를 직접 만들지 않음)
-# ※ Railway 는 Dockerfile 의 VOLUME 명령을 허용하지 않는다 → 볼륨은 Railway 화면에서 /data 로 붙인다.
-# ※ Railway 볼륨은 root 소유로 붙으므로, 쓰기 오류가 없도록 root 로 실행한다.
+# SQLite 는 폴더를 직접 만들지 않아서 미리 만든다.
+# 볼륨은 Railway 화면에서 /data 로 붙인다 (Dockerfile 의 VOLUME 은 Railway 가 막음).
 RUN mkdir -p /app /data/uploads /data/logs
 WORKDIR /app
 COPY --from=build /src/target/*.jar /app/app.jar

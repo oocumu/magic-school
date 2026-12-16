@@ -24,10 +24,6 @@ import java.util.Optional;
 
 /**
  * 스스로 비밀번호 재설정 (실제 서비스들이 쓰는 방식: 메일로 1회용 링크).
- *
- * 역할: "비밀번호를 잊으셨나요?" → 재설정 링크 메일 → 새 비밀번호 저장. 토큰은 해시만 저장, 30분·1회용, 1시간에 3번까지.
- * 누가 부르나: PasswordResetController(/password/forgot, /password/reset)
- * 누구를 부르나: MemberRepository, PasswordResetTokenRepository, PasswordEncoder, PasswordPolicy, MailService
  */
 @Service
 @Transactional(readOnly = true)
