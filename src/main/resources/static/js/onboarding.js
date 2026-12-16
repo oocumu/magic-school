@@ -648,7 +648,7 @@ async function sortingCeremony() {
     answers.push(pick);
     const reaction = questions[i].answers[pick].reaction;
     skippable(true);
-    if (reaction) { hat.cheer = 0.6; await say(reaction, { wait: false, hold: 1.1 }); }
+    if (reaction) { hat.cheer = 0.6; await say(reaction); }
   }
   // 서버가 배정 (점수표는 서버에만 있음)
   let result;
@@ -663,17 +663,17 @@ async function sortingCeremony() {
   // 뜸 들이기: 카메라가 천천히 다가가고 모자가 갸웃갸웃
   hat.thinking = true; Sfx.hmm();
   camTo([0, 2.5, 4.1], [0, 2.0, 0], 0.9);
-  await say('흠…', { wait: false, hold: 0.9 });
-  await say('흐음… 어렵구나, 어려워…', { wait: false, hold: 1.0 });
-  await say(HOUSE_LINES[result.house][0], { wait: false, hold: 1.4 });
+  await say('흠…');
+  await say('흐음… 어렵구나, 어려워…');
+  await say(HOUSE_LINES[result.house][0]);
   if (result.preferred && result.honored) {
-    await say(`네 대답들은 ${HOUSES[result.scoredHouse].name} 쪽으로도 기울어 있구나…`, { wait: false, hold: 1.1 });
-    await say('하지만 입학 전에 마음속으로 정해 둔 곳이 있었지? 네가 원한다면… 좋아, 그 마음을 믿어 보마!', { wait: false, hold: 1.2 });
+    await say(`네 대답들은 ${HOUSES[result.scoredHouse].name} 쪽으로도 기울어 있구나…`);
+    await say('하지만 입학 전에 마음속으로 정해 둔 곳이 있었지? 네가 원한다면… 좋아, 그 마음을 믿어 보마!');
   } else if (result.preferred) {
-    await say('게다가 네가 바라던 곳과도 딱 맞는구나!', { wait: false, hold: 1.0 });
+    await say('게다가 네가 바라던 곳과도 딱 맞는구나!');
   }
   hat.thinking = false;
-  await say('좋아, 정했다! 너는——', { wait: false, hold: 0.5 });
+  await say('좋아, 정했다! 너는——');
   skippable(false);
   await announce(result);
   await say(HOUSE_LINES[result.house][1]);
@@ -978,12 +978,12 @@ async function saveWand() {
     setTimeout(() => { panel.hidden = true; }, 500);
     camTo([0, 2.0, 5.6], [0, 1.4, 0.4], 1.6);
     if (MODE === 'change') {
-      await say(`${saved.woodLabel}에 ${saved.coreLabel}… 새 짝꿍도 잘 어울리는구나!`, { wait: false, hold: 1.4 });
+      await say(`${saved.woodLabel}에 ${saved.coreLabel}… 새 짝꿍도 잘 어울리는구나!`);
       location.href = '/me';
       return;
     }
     await say(`${saved.woodLabel}에 ${saved.coreLabel}… 손에 꼭 맞는 좋은 짝을 골랐구나.`);
-    await say(`이제 정말 노크턴의 학생이란다. ${HOUSES[myHouse].crest} ${HOUSES[myHouse].name}의 문이 너를 기다리고 있어.`, { wait: false, hold: 0.3 });
+    await say(`이제 정말 노크턴의 학생이란다. ${HOUSES[myHouse].crest} ${HOUSES[myHouse].name}의 문이 너를 기다리고 있어.`);
     D.next.hidden = true;
     $('ob-finish').hidden = false;
     $('ob-start').focus({ preventScroll: true });
