@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Oracle Cloud(Ubuntu) 서버 한 번에 설치하기
-#   bash oracle-setup.sh 내이름.duckdns.org [nocturne-backup-....zip]
+#   bash oracle-setup.sh 내이름.duckdns.org            (새 DB, 관리자 계정만)
+#   bash oracle-setup.sh 내이름.duckdns.org 백업.zip   (예전 데이터 가져오기)
 # - Java·Maven·Caddy 설치, GitHub 에서 코드 받아 빌드, systemd 로 실행, HTTPS 자동
 # - GitHub main 에 push 하면 2분 안에 서버가 알아서 새 버전으로 바뀐다 (nocturne-update.timer)
 set -euo pipefail
@@ -48,6 +49,7 @@ fi
 
 echo "== 6. 설정 파일 ($APP/env, 나중에 sudo nano $APP/env 로 수정)"
 if ! sudo test -f $APP/env; then
+  read -rsp "관리자(admin) 비밀번호로 쓸 값을 입력하세요 (화면에 안 보여요): " ADMIN_PW; echo
   sudo tee $APP/env >/dev/null <<ENV
 SPRING_PROFILES_ACTIVE=prod
 PORT=8080
@@ -58,7 +60,7 @@ TZ=Asia/Seoul
 DEMO_ENABLED=false
 BASE_URL=https://$DOMAIN
 REMEMBER_ME_KEY=$(head -c 24 /dev/urandom | base64)
-ADMIN_PASSWORD=
+ADMIN_PASSWORD=$ADMIN_PW
 MAIL_HOST=
 MAIL_USERNAME=
 MAIL_PASSWORD=

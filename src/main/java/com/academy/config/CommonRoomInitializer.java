@@ -46,10 +46,11 @@ public class CommonRoomInitializer implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         Member owner = memberRepository.findByUsername("admin").orElseGet(() -> {
             // 처음 만들 때의 비밀번호: 환경변수 ADMIN_PASSWORD 가 있으면 그것, 없으면 admin1234 (실서버에서는 꼭 바꾸기)
-            String pw = System.getenv().getOrDefault("ADMIN_PASSWORD", "admin1234");
+            String envPw = System.getenv("ADMIN_PASSWORD");
+            String pw = (envPw == null || envPw.isBlank()) ? "admin1234" : envPw;
             Member admin = new Member("admin", encoder.encode(pw), "교장 선생님", House.STAR);
             admin.promoteToAdmin();
-            log.info("관리자 계정(admin)을 만들었어요. 비밀번호는 {}", System.getenv("ADMIN_PASSWORD") != null ? "ADMIN_PASSWORD 환경변수 값" : "admin1234 (바로 바꾸세요)");
+            log.info("관리자 계정(admin)을 만들었어요. 비밀번호는 {}", (envPw != null && !envPw.isBlank()) ? "ADMIN_PASSWORD 환경변수 값" : "admin1234 (바로 바꾸세요)");
             return memberRepository.save(admin);
         });
         boolean hallExists = roomRepository.findCommonRooms().stream().anyMatch(StudyRoom::isGreatHall);
