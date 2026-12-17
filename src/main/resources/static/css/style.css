@@ -1144,3 +1144,4 @@ body:has(.guide-home) .castle { opacity: .22; }
 /* 관리자: DB 저장 위치 경고 */
 .storage-warn { margin: 0 0 16px; padding: 12px 16px; border: 2px solid #c0642a; border-radius: 10px; background: rgba(192, 100, 42, .15); color: #f3e6c8; word-break: keep-all; }
 .storage-warn small { display: block; opacity: .7; margin-top: 4px; }
+.admin-backup { margin: 0 0 16px; text-align: right; }

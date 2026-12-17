@@ -23,8 +23,11 @@ public class PostgresEnvironment implements EnvironmentPostProcessor {
 
         URI uri = URI.create(raw.replaceFirst("^postgres(ql)?://", "http://"));
         String[] userInfo = uri.getRawUserInfo() == null ? new String[0] : uri.getRawUserInfo().split(":", 2);
+        // Neon 주소에 붙는 channel_binding 은 JDBC 드라이버 이름이 달라서 빼고, sslmode 같은 나머지는 그대로
+        String query = uri.getRawQuery() == null ? "" : String.join("&", java.util.Arrays.stream(uri.getRawQuery().split("&"))
+                .filter(kv -> !kv.startsWith("channel_binding=")).toList());
         String jdbcUrl = "jdbc:postgresql://" + uri.getHost() + (uri.getPort() > 0 ? ":" + uri.getPort() : "")
-                + uri.getRawPath() + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery());
+                + uri.getRawPath() + (query.isEmpty() ? "" : "?" + query);
 
         Map<String, Object> p = new HashMap<>();
         p.put("spring.datasource.url", jdbcUrl);

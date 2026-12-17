@@ -1,0 +1,7 @@
+[Unit]
+Description=Nocturne: GitHub 새 버전 확인
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/nocturne/update.sh

@@ -1,0 +1,9 @@
+[Unit]
+Description=Nocturne: 2분마다 GitHub 확인
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

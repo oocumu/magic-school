@@ -10,6 +10,7 @@
         ⚠️ DB가 영구 디스크에 저장되지 않고 있어요. 재배포하면 추천 코드와 회원 정보가 사라져요.
         Railway에서 Volume을 <b>/data</b>에 붙여 주세요. <small th:text="${storage.dbFile}">/data/academy.db</small>
     </div>
+    <p class="admin-backup"><a class="btn small lav" th:href="@{/admin/backup}">💾 백업 받기 (DB + 업로드 파일)</a></p>
     <div class="dash">
         <!-- 새 코드 만들기 -->
         <section class="pixel-box span-4">

@@ -10,16 +10,9 @@ Wants=network-online.target
 User=nocturne
 Group=nocturne
 WorkingDirectory=/opt/nocturne
-Environment=SPRING_PROFILES_ACTIVE=prod
-Environment=PORT=8080
-Environment=DB_PATH=/opt/nocturne/data/academy.db
-Environment=UPLOAD_DIR=/opt/nocturne/data/uploads
-Environment=LOG_FILE=/opt/nocturne/data/logs/academy.log
-Environment=TZ=Asia/Seoul
-# 데모 계정이 필요 없으면 false 로 (처음 DB 를 만들 때만 의미 있음)
-Environment=DEMO_ENABLED=true
+EnvironmentFile=/opt/nocturne/env
 ExecStartPre=/bin/mkdir -p /opt/nocturne/data/uploads /opt/nocturne/data/logs
-ExecStart=/usr/bin/java -Xmx512m -Dfile.encoding=UTF-8 -jar /opt/nocturne/app.jar
+ExecStart=/usr/bin/java -Xmx2g -XX:+UseG1GC -Dfile.encoding=UTF-8 -jar /opt/nocturne/app.jar
 SuccessExitStatus=143
 Restart=always
 RestartSec=5

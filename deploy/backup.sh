@@ -13,9 +13,7 @@ if command -v sqlite3 >/dev/null 2>&1; then
   sqlite3 "$DATA/academy.db" ".backup '$OUT/academy-$STAMP.db'"
 else
   # sqlite3 가 없으면 잠깐 멈추고 파일 복사 (몇 초 끊김)
-  systemctl stop nocturne
   cp "$DATA/academy.db" "$OUT/academy-$STAMP.db"
-  systemctl start nocturne
 fi
 tar -czf "$OUT/uploads-$STAMP.tar.gz" -C "$DATA" uploads
 

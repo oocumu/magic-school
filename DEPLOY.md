@@ -285,3 +285,17 @@ VM(방법 B)이라면 같은 값을 systemd 서비스 파일의 `Environment=` �
 4. `MIGRATE_FROM_SQLITE` 삭제 → 앱 서비스의 **Volume 분리(Detach)** (바로 지우지 말고 며칠 두었다가 삭제)
 
 이사는 Postgres 의 회원 테이블이 비어 있을 때만 실행되므로, 여러 번 재시작해도 데이터가 두 번 들어가지 않는다.
+
+
+---
+
+## 부록. Oracle Cloud 무료 서버로 옮기기 (자동 업데이트)
+
+1. 지금 사이트에서 관리자로 로그인 → 추천 코드 화면 → **💾 백업 받기** (DB + 업로드 파일 zip)
+2. Oracle Cloud 에 Ubuntu VM(Ampere A1, 2 OCPU / 12GB) 을 만들고 22·80·443 포트를 연다
+3. 백업 zip 과 `deploy/oracle-setup.sh` 를 서버에 올린 뒤
+   `bash oracle-setup.sh 내이름.duckdns.org nocturne-backup-....zip`
+4. 스크립트가 보여 주는 키를 GitHub → Settings → Deploy keys 에 추가하고 Enter
+5. 이후 GitHub main 에 push 하면 서버가 2분 안에 스스로 빌드해서 바꾼다 (`nocturne-update.timer`)
+
+설정(관리자 비밀번호·메일)은 `sudo nano /opt/nocturne/env` 로 바꾸고 `sudo systemctl restart nocturne`.
