@@ -4,6 +4,7 @@ services:
     name: nocturne
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./Dockerfile
     healthCheckPath: /login
     autoDeploy: true
