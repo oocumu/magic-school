@@ -11,7 +11,7 @@ academy:
     history-days: 14             # 시연용 과거 기록 일수 (0 이면 만들지 않음)
   stats:
     interval-ms: 600000          # 통계 자동 가공 주기 (10분)
-  base-url: ${BASE_URL:http://localhost:8080}   # 메일 속 비밀번호 재설정 링크의 앞부분 (운영에서는 https://내도메인)
+  base-url: ${BASE_URL:${RENDER_EXTERNAL_URL:http://localhost:8080}}   # 메일 속 비밀번호 재설정 링크의 앞부분 (운영에서는 https://내도메인)
   mail:
     from: ${MAIL_FROM:}          # 보내는 사람 주소 (비우면 MAIL_USERNAME)
 

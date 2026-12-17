@@ -14,7 +14,7 @@ academy:
     history-days: ${DEMO_HISTORY_DAYS:14}
   # 메일 속 재설정 링크 주소. 꼭 실제 주소로! 예) BASE_URL=https://nocturne.up.railway.app
   # (메일 서버는 application.yml 의 spring.mail 이 MAIL_HOST/MAIL_PORT/MAIL_USERNAME/MAIL_PASSWORD/MAIL_FROM 을 읽음)
-  base-url: ${BASE_URL:http://localhost:8080}
+  base-url: ${BASE_URL:${RENDER_EXTERNAL_URL:http://localhost:8080}}
 
 server:
   # Railway/Render/Fly 같은 곳은 PORT 환경 변수로 포트를 알려 준다
