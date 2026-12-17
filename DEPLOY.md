@@ -270,3 +270,18 @@ VM(방법 B)이라면 같은 값을 systemd 서비스 파일의 `Environment=` �
 | `deploy/Caddyfile` | HTTPS 자동 발급 + 8080 연결 |
 | `deploy/backup.sh` | DB·업로드 매일 백업 |
 | `deploy/fly.toml` | Fly.io 를 쓸 때 (선택) |
+
+---
+
+## 부록. Postgres 로 옮기기 (볼륨 없이, 재배포해도 끊기지 않게)
+
+`DATABASE_URL` 환경변수가 있으면 Postgres 를, 없으면 지금처럼 SQLite 를 쓴다. 업로드 파일도 Postgres 의 `stored_file` 테이블에 저장한다.
+
+1. Railway 프로젝트에서 **+ Create → Database → PostgreSQL** 추가
+2. 앱 서비스 **Variables** 에 추가
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
+   - `MIGRATE_FROM_SQLITE` = `/data/academy.db` (예전 데이터를 옮길 때 한 번만)
+3. 배포 로그에 `SQLite → Postgres 이사 완료` 가 보이면 사이트에서 로그인 확인
+4. `MIGRATE_FROM_SQLITE` 삭제 → 앱 서비스의 **Volume 분리(Detach)** (바로 지우지 말고 며칠 두었다가 삭제)
+
+이사는 Postgres 의 회원 테이블이 비어 있을 때만 실행되므로, 여러 번 재시작해도 데이터가 두 번 들어가지 않는다.

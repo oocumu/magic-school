@@ -23,10 +23,12 @@ public class StorageCheck {
     private final boolean persistent;
 
     public StorageCheck(@Value("${spring.datasource.url}") String url) {
-        String path = url.replaceFirst("^jdbc:sqlite:", "").replaceFirst("\\?.*$", "");
+        String path = !url.startsWith("jdbc:sqlite:") ? "/postgres" : url.replaceFirst("^jdbc:sqlite:", "").replaceFirst("\\?.*$", "");
         this.dbFile = Path.of(path).toAbsolutePath().normalize();
-        this.persistent = !inDocker() || onMountedVolume(dbFile);
-        if (persistent) {
+        this.persistent = !url.startsWith("jdbc:sqlite:") || !inDocker() || onMountedVolume(dbFile);
+        if (!url.startsWith("jdbc:sqlite:")) {
+            log.info("DB: Postgres");
+        } else if (persistent) {
             log.info("DB 파일: {}", dbFile);
         } else {
             log.warn("DB 파일 {} 이(가) 볼륨이 아닌 컨테이너 안에 있어요. 재배포하면 데이터가 사라집니다. "

@@ -31,10 +31,20 @@ public class SchemaUpgrader implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!isSqlite()) return;    // Postgres 에는 옛 DB 가 없다
         try {
             relaxMemberHouse();
         } catch (Exception e) {
             log.warn("member.house NOT NULL 풀기를 건너뜀: {}", e.getMessage());
+        }
+    }
+
+    private boolean isSqlite() {
+        try {
+            return Boolean.TRUE.equals(jdbc.execute((java.sql.Connection c) ->
+                    c.getMetaData().getURL().startsWith("jdbc:sqlite:")));
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 
