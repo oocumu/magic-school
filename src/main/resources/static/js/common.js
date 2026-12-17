@@ -1,5 +1,31 @@
 /* 모든 화면이 쓰는 공통 도우미: REST 호출, 알림(토스트) */
 
+/* 서버가 다시 배포되는 몇십 초 동안은 연결이 안 되거나 502/503 이 온다.
+   그때는 오류를 띄우지 않고 잠깐 기다렸다가 다시 보낸다 (최대 약 90초). */
+async function fetchRetry(url, options) {
+  for (let i = 0; ; i++) {
+    try {
+      const res = await fetch(url, options);
+      if (![502, 503, 504].includes(res.status) || i >= 30) return res;
+    } catch (e) {
+      if (i >= 30) throw new Error('서버에 연결할 수 없어요.');
+    }
+    showUpdating(true);
+    await new Promise(r => setTimeout(r, 3000));
+  }
+}
+function showUpdating(on) {
+  let bar = document.getElementById('updating-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'updating-bar';
+    bar.textContent = '✨ 학교를 잠깐 손보는 중이에요. 곧 이어져요…';
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;padding:8px 16px;border-radius:10px;background:#262046;color:#f3e6c8;border:2px solid #e3b65a;font-size:14px;white-space:nowrap;display:none';
+    document.body.appendChild(bar);
+  }
+  bar.style.display = on ? 'block' : 'none';
+}
+
 /** CSRF 토큰을 실어서 REST API 를 호출하고 JSON 을 돌려준다. 실패하면 서버 메시지로 에러를 던진다. */
 async function api(method, url, body) {
   const headers = { 'Accept': 'application/json' };
@@ -14,7 +40,8 @@ async function api(method, url, body) {
     headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(body);
   }
-  const res = await fetch(url, options);
+  const res = await fetchRetry(url, options);
+  showUpdating(false);
   if (res.status === 401) { location.href = '/login'; throw new Error('로그인이 필요해요.'); }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);

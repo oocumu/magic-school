@@ -15,7 +15,7 @@ ENV TZ=Asia/Seoul \
     DB_PATH=/data/academy.db \
     UPLOAD_DIR=/data/uploads \
     LOG_FILE=/data/logs/academy.log \
-    JAVA_OPTS="-Xmx384m -Dfile.encoding=UTF-8"
+    JAVA_OPTS="-Xmx384m -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8"
 
 # SQLite 는 폴더를 직접 만들지 않아서 미리 만든다.
 # 볼륨은 Railway 화면에서 /data 로 붙인다 (Dockerfile 의 VOLUME 은 Railway 가 막음).

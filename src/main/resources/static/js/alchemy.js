@@ -15,7 +15,8 @@
     if (token && header) headers[header] = token;
     const opt = { method, headers, credentials: 'same-origin' };
     if (body !== undefined) { headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
-    const res = await fetch(url, opt);
+    const res = await (window.fetchRetry ? fetchRetry(url, opt) : fetch(url, opt));
+    if (window.showUpdating) showUpdating(false);
     if (res.status === 401) { location.href = '/login'; throw { status: 401, message: '로그인이 필요해요.' }; }
     const data = await res.json().catch(() => null);
     if (!res.ok) {
