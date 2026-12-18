@@ -49,6 +49,7 @@
         <a sec:authorize="isAuthenticated()" th:href="@{/me/avatar}" th:classappend="${active == 'avatar'} ? 'active'"><i>🎩</i><span th:text="#{nav.avatar}">꾸미기</span></a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/codes}" th:classappend="${active == 'admin'} ? 'active'"><i>🔑</i><span th:text="#{nav.admin}">추천 코드</span></a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" th:classappend="${active == 'adminMembers'} ? 'active'"><i>👥</i><span th:text="#{nav.adminMembers}">회원 관리</span></a>
+        <a sec:authorize="isAuthenticated()" href="#" class="side-out" data-logout><i>🚪</i><span th:text="#{nav.logout}">하교하기</span></a>
         <th:block sec:authorize="isAnonymous()">
             <a th:href="@{/login}" th:classappend="${active == 'login'} ? 'active'"><i>🗝️</i><span th:text="#{nav.login}">로그인</span></a>
             <a th:href="@{/signup}" th:classappend="${active == 'signup'} ? 'active'"><i>✉️</i><span th:text="#{nav.signup}">입학 신청</span></a>
@@ -60,9 +61,7 @@
     </div>
     <div class="side-foot">
         <a class="lang" th:href="${#locale.language == 'en'} ? '?lang=ko' : '?lang=en'" th:text="#{nav.lang}">English</a>
-        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" id="logout-form">
-            <button class="side-logout" type="submit" th:text="#{nav.logout}">로그아웃</button>
-        </form>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" id="logout-form" hidden></form>
     </div>
 </aside>
 <!-- 하교하기(로그아웃) 확인 창: 버튼을 누르면 바로 로그아웃하지 않고 한 번 물어본다 -->
@@ -87,6 +86,7 @@
   const open = () => { modal.hidden = false; setTimeout(() => document.getElementById('lm-yes').focus(), 0); };
   const close = () => { modal.hidden = true; };
   form.addEventListener('submit', (e) => { if (!form.dataset.ok) { e.preventDefault(); open(); } });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-logout]')) { e.preventDefault(); open(); } });
   document.getElementById('lm-yes').addEventListener('click', () => { form.dataset.ok = '1'; form.submit(); });
   modal.querySelectorAll('[data-lm-close]').forEach(b => b.addEventListener('click', close));
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
@@ -119,6 +119,7 @@
             <span class="ts-date" id="ts-date">12월 1일 (월)</span>
             <b class="ts-time" id="ts-time">00:00</b>
         </div>
+        <button sec:authorize="isAuthenticated()" type="button" class="ts-out" data-logout th:title="#{nav.logout}" title="하교하기">🚪 <span th:text="#{nav.logout}">하교하기</span></button>
         <a sec:authorize="isAuthenticated()" class="ts-avatar" th:href="@{/me}" th:title="#{top.mypage}" title="마이페이지">
             <span>🧙</span>
             <img th:if="${navHasAvatar}" th:src="@{/api/members/{id}/avatar(id=${#authentication.principal.id})}" alt="" onerror="this.remove()">

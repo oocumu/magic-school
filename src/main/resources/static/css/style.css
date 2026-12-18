@@ -1145,3 +1145,11 @@ body:has(.guide-home) .castle { opacity: .22; }
 .storage-warn { margin: 0 0 16px; padding: 12px 16px; border: 2px solid #c0642a; border-radius: 10px; background: rgba(192, 100, 42, .15); color: #f3e6c8; word-break: keep-all; }
 .storage-warn small { display: block; opacity: .7; margin-top: 4px; }
 .admin-backup { margin: 0 0 16px; text-align: right; }
+
+/* 하교하기(로그아웃): 메뉴 맨 아래에 항상 보이게, 화면이 낮으면 메뉴가 스크롤 */
+.sidenav { overflow-y: auto; }
+.side-links a.side-out { margin-top: 6px; border-top: 2px dashed rgba(233, 220, 191, .18); padding-top: 12px; }
+@media (max-height: 760px) { .side-tip { display: none; } }
+.ts-out { font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; color: #f3e6c8; background: rgba(0, 0, 0, .35); border: 2px solid #6a5642; border-radius: 10px; padding: 6px 12px; cursor: var(--cur-pointer, pointer); }
+.ts-out:hover { border-color: var(--gold); color: var(--gold); }
+@media (max-height: 760px) { .side-links a { padding-top: 4px; padding-bottom: 4px; } .sidenav { gap: 8px; } }
