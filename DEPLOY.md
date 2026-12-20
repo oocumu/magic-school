@@ -206,6 +206,21 @@ sudo crontab -e
 메일은 두 군데에서 써요. ① 관리자 화면(`/admin/members`)의 **임시 비밀번호** 발송, ② 로그인 화면의 **비밀번호를 잊으셨나요?** 재설정 링크.
 설정하지 않아도 서버는 잘 켜져요. 대신 ①은 관리자 화면에만 한 번 보여 주고(직접 전달), ②는 링크를 보내지 못해요.
 
+**Railway 무료/체험/Hobby 요금제라면: Brevo 로 보내기 (추천)**
+Railway 는 Pro 요금제가 아니면 메일 서버(SMTP) 연결을 막아요. 그래서 아래 Gmail 방법은 Railway Pro 나 VM 에서만 돼요.
+대신 Brevo(무료, 하루 300통)의 웹 API 로 보내면 막히지 않아요. `BREVO_API_KEY` 가 있으면 SMTP 설정보다 먼저 쓰여요.
+1. brevo.com 에 가입합니다.
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender** 에서 보내는 주소(예: 새로 만든 Gmail)를 넣고, 그 메일함에 온 인증 메일의 링크를 누릅니다.
+3. **SMTP & API → API Keys → Generate a new API key** 로 키를 만듭니다. (`xkeysib-` 로 시작)
+4. Railway → 서비스 → Variables 에 넣고 Deploy:
+```
+BREVO_API_KEY=xkeysib-...            # 3번에서 만든 키
+MAIL_FROM=보내는계정@gmail.com        # 2번에서 인증한 주소와 똑같이
+MAIL_FROM_NAME=노크턴                 # 받는 사람에게 보이는 이름 (생략 가능)
+BASE_URL=https://내서비스.up.railway.app
+```
+실패하면 로그에 `메일 보내기 실패(Brevo 400 ...)` 처럼 Brevo 가 알려 준 이유가 찍혀요. 보내는 주소 인증이 안 됐을 때가 가장 흔해요.
+
 **Gmail 로 보내기**
 1. 보낼 Gmail 계정에서 **2단계 인증**을 켭니다. (Google 계정 → 보안 → 2단계 인증) — 켜야 앱 비밀번호 메뉴가 생겨요.
 2. Google 계정 → 보안 → **앱 비밀번호**(검색창에 "앱 비밀번호")에서 이름(예: nocturne)을 적고 만들면 **16자리 앱 비밀번호**가 나와요. 띄어쓰기 없이 그대로 씁니다. (평소 Gmail 비밀번호는 안 돼요)
