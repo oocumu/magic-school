@@ -14,6 +14,8 @@ academy:
   base-url: ${BASE_URL:${RENDER_EXTERNAL_URL:http://localhost:8080}}   # 메일 속 비밀번호 재설정 링크의 앞부분 (운영에서는 https://내도메인)
   mail:
     from: ${MAIL_FROM:}          # 보내는 사람 주소 (비우면 MAIL_USERNAME)
+    from-name: ${MAIL_FROM_NAME:노크턴}   # 받는 사람에게 보이는 보내는 사람 이름
+    brevo-api-key: ${BREVO_API_KEY:}  # 있으면 SMTP 대신 Brevo 웹 API 로 보냄 (Railway 무료 요금제는 SMTP 가 막혀 있음)
 
 server:
   port: 8080
