@@ -1,5 +1,6 @@
 package com.academy.web;
 
+import com.academy.service.WithdrawService;
 import com.academy.domain.Member;
 import com.academy.dto.EmailForm;
 import com.academy.dto.PasswordChangeForm;
@@ -24,9 +25,33 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AccountController {
 
     private final AccountService accountService;
+    private final WithdrawService withdrawService;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(AccountService accountService, WithdrawService withdrawService) {
         this.accountService = accountService;
+        this.withdrawService = withdrawService;
+    }
+
+    /** 회원 탈퇴: 비밀번호 확인 → 개인 정보 지우기 → 로그아웃 → 첫 화면 */
+    @PostMapping("/me/withdraw")
+    public String withdraw(@AuthenticationPrincipal LoginMember me,
+                           @RequestParam(name = "password", required = false) String password,
+                           @RequestParam(name = "agree", required = false) String agree,
+                           jakarta.servlet.http.HttpServletRequest request, RedirectAttributes redirect)
+            throws jakarta.servlet.ServletException {
+        if (agree == null) {
+            redirect.addFlashAttribute("toastError", "안내를 읽고 동의에 체크해 주세요.");
+            return "redirect:/me/account#withdraw";
+        }
+        try {
+            withdrawService.withdraw(me.getId(), password);
+        } catch (BusinessException e) {
+            redirect.addFlashAttribute("toastError", e.getMessage());
+            return "redirect:/me/account#withdraw";
+        }
+        request.logout();
+        redirect.addFlashAttribute("toast", "탈퇴했어요. 그동안 노크턴과 함께해 줘서 고마워요.");
+        return "redirect:/";
     }
 
     @GetMapping("/me/account")

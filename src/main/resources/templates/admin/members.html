@@ -38,13 +38,14 @@
                     <tr th:each="m : ${members}" th:classappend="${m.id == #authentication.principal.id} ? 'me'">
                         <td><code th:text="${m.username}">luna</code>
                             <span class="tag role" th:if="${m.admin}">관리자</span>
+                            <span class="tag" th:if="${m.withdrawn}">탈퇴</span>
                             <span class="tag warn" th:if="${m.mustChangePassword}" title="임시 비밀번호를 받고 아직 안 바꿨어요">변경 대기</span></td>
                         <td th:text="${m.nickname}">루나</td>
                         <td th:text="${m.email ?: '없음'}" th:classappend="${m.email == null} ? 'muted'">luna@example.com</td>
                         <td th:text="${m.house != null} ? ${m.house.label} : '배정 전'">기숙사</td>
                         <td th:text="${#temporals.format(m.createdAt, 'yyyy.MM.dd')}">2026.12.01</td>
                         <td>
-                            <form th:action="@{/admin/members/{id}/temp-password(id=${m.id})}" method="post"
+                            <form th:unless="${m.withdrawn}" th:action="@{/admin/members/{id}/temp-password(id=${m.id})}" method="post"
                                   th:attr="data-confirm=${m.nickname} + ' 님의 비밀번호를 임시 비밀번호로 바꿀까요? 지금 비밀번호는 더 이상 쓸 수 없어요.'">
                                 <input type="hidden" name="q" th:value="${q}">
                                 <button class="btn small ghost" type="submit">🔑 임시 비밀번호</button>

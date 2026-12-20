@@ -60,10 +60,32 @@
                 <div class="form-actions"><button class="btn" type="submit">비밀번호 바꾸기</button></div>
             </form>
         </section>
+        <!-- 탈퇴 -->
+        <section class="pixel-box span-12 withdraw-box" id="withdraw" th:unless="${member.admin}">
+            <h3 class="box-title"><span class="ic">🚪</span>노크턴 떠나기 (회원 탈퇴)</h3>
+            <ul class="admin-note withdraw-list">
+                <li>아이디, 이메일, 프로필 사진, 공유한 하루 표가 지워지고 다시 로그인할 수 없어요.</li>
+                <li>함께 쓴 채팅과 통계는 다른 마법사의 기록이 깨지지 않도록 "떠난 마법사"라는 이름으로 남아요.</li>
+                <li>탈퇴하면 되돌릴 수 없어요. 같은 아이디로 다시 가입할 수는 있어요.</li>
+            </ul>
+            <form th:action="@{/me/withdraw}" method="post" class="withdraw-form" id="withdraw-form">
+                <div class="field">
+                    <label for="withdraw-password">비밀번호 확인</label>
+                    <input class="input" type="password" id="withdraw-password" name="password" autocomplete="current-password" required>
+                </div>
+                <label class="withdraw-agree"><input type="checkbox" name="agree" value="yes" required> 위 내용을 확인했고 탈퇴할게요</label>
+                <div class="form-actions"><button class="btn danger" type="submit">탈퇴하기</button></div>
+            </form>
+        </section>
     </div>
 </main>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <th:block th:replace="~{fragments/layout :: flash}"></th:block>
 <script th:src="@{/js/common.js}"></script>
+<script>
+document.getElementById('withdraw-form')?.addEventListener('submit', (e) => {
+  if (!confirm('정말 노크턴을 떠날까요? 되돌릴 수 없어요.')) e.preventDefault();
+});
+</script>
 </body>
 </html>

@@ -74,6 +74,8 @@ public class Member {
 
     private LocalDateTime passwordChangedAt;    // 마지막으로 비밀번호를 바꾼 시각
 
+    private LocalDateTime withdrawnAt;          // 탈퇴한 시각 (null = 활동 중)
+
     protected Member() { }
 
     public Member(String username, String password, String nickname, House house) {
@@ -159,5 +161,20 @@ public class Member {
     public int getCoins() { return coins; }
 
     /** 골드를 더하거나(+) 뺀다(-). 모자라면 BusinessException 은 서비스에서 먼저 검사한다. */
+    /** 탈퇴: 기록(통계·채팅)은 남기되 누구인지 알 수 없게 개인 정보를 지운다. 다시 로그인할 수 없다 */
+    public void withdraw(String randomEncodedPassword) {
+        this.username = "left_" + id;
+        this.nickname = "떠난 마법사";
+        this.password = randomEncodedPassword;
+        this.email = null;
+        this.bio = null;
+        this.avatarFileName = null;
+        this.mustChangePassword = false;
+        this.withdrawnAt = LocalDateTime.now();
+    }
+
+    public boolean isWithdrawn() { return withdrawnAt != null; }
+    public LocalDateTime getWithdrawnAt() { return withdrawnAt; }
+
     public void addCoins(int amount) { this.coins = Math.max(0, this.coins + amount); }
 }
