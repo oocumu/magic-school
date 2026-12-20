@@ -96,6 +96,12 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <!-- 빌드 시각을 담은 build-info.properties 를 만든다 (새 버전 알림에 사용) -->
+                    <execution>
+                        <goals><goal>build-info</goal></goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

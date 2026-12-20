@@ -38,7 +38,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/login", "/signup", "/stats").permitAll()
                 .requestMatchers("/password/forgot", "/password/reset").permitAll()    // 비밀번호 찾기 (비회원)
                 .requestMatchers(HttpMethod.GET, "/rooms", "/api/rooms", "/api/stats/rankings",
-                                 "/api/members/*/avatar", "/api/members/check-username",
+                                 "/api/members/*/avatar", "/api/members/check-username", "/api/version",
                                  "/timetables/*", "/api/timetables/*", "/invites/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/stats/aggregations").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")

@@ -107,3 +107,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const tip = document.querySelector('#side-tip p[data-tips]');
   if (tip) { const all = tip.dataset.tips.split('|'); tip.textContent = all[Math.floor(Math.random() * all.length)]; }
 });
+
+/* 새 버전 알림: 서버 빌드 번호가 처음 연 뒤 바뀌면 아래쪽에 새로고침 안내를 한 번만 띄운다.
+   - 배포 중에는 옛 서버와 새 서버가 번갈아 답할 수 있어서, 새 번호가 두 번 연달아 보여야 띄운다
+   - 안내는 화면에 하나만, 닫으면 같은 버전으로는 다시 뜨지 않는다 (그다음 새 버전이 오면 다시 뜸) */
+(function watchVersion() {
+  if (window.__versionWatch) return;            // common.js 가 두 번 들어와도 감시는 하나만
+  window.__versionWatch = true;
+  let first = null, candidate = null, handled = null, timer = null;
+  async function fetchVersion() {
+    try {
+      const res = await fetch('/api/version', { cache: 'no-store', credentials: 'same-origin' });
+      if (!res.ok) return null;
+      return (await res.json()).version || null;
+    } catch (e) { return null; }               // 배포 중에는 잠깐 실패할 수 있음
+  }
+  async function check() {
+    if (document.hidden) return;
+    const v = await fetchVersion();
+    if (!v) return;
+    if (first === null) { first = v; return; }
+    if (v === first || v === handled) { candidate = null; return; }
+    if (candidate !== v) {                      // 처음 본 새 번호: 5초 뒤 한 번 더 확인
+      candidate = v;
+      clearTimeout(timer);
+      timer = setTimeout(check, 5000);
+      return;
+    }
+    handled = v;
+    show();
+  }
+  function show() {
+    if (document.querySelector('.update-bar')) return;
+    const bar = document.createElement('div');
+    bar.className = 'update-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>✨ 새로운 내용이 업데이트됐어요</span>'
+      + '<button type="button" class="update-reload">새로고침</button>'
+      + '<button type="button" class="update-later" aria-label="닫기">✕</button>';
+    bar.querySelector('.update-reload').addEventListener('click', (e) => { e.currentTarget.disabled = true; location.reload(); });
+    bar.querySelector('.update-later').addEventListener('click', () => bar.remove());
+    document.body.appendChild(bar);
+  }
+  check();
+  setInterval(check, 60_000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
